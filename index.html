@@ -13,6 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <title>會考小島</title>
 <style>
+.tpic{display:inline-flex;flex:none;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#fffaf0;border:2px solid #e8d9c0;box-sizing:border-box}.tpic img{width:100%;height:100%;object-fit:cover;display:block}
   :root {
     --plum: #741b47; --plum-mid: #c27ba0; --plum-light: #ead1dc;
     --sea: #cfe8f3; --sand: #fdf6ec; --grass: #dff0d8; --ink: #3a2a33; --muted: #6e5f68; /* MUTED_v1 原本 #8a7480，對比不到 4.5:1（美術 10/30） */
@@ -592,12 +593,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.28';
+const APP_VERSION = '2.52.29';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.29', date: '2026-11-29', fam: true, guide: ['智慧島'], items: ['🏝️ 智慧島的七位老師有了自己的畫像，在島上、老師清單裡，還有在小屋說話的時候都看得到。畫像來自 Loose Drawing。'] },
   { v: '2.52.28', date: '2026-11-28', fam: true, guide: ['3D 小島和成長回放'], items: ['🌦️ 點右上角的天氣，會打開台北天氣卡：現在的天氣、接下來 24 小時和這一週；明天比較可能下雨時，會提醒想運動的話可以改在室內。資料來自中央氣象署，卡片下面有連結。', '🍃 天氣旁邊多了 PM2.5：色塊裡是現在的數字，顏色是空氣等級；天氣卡裡有每小時的預估。空氣比較差時，會建議運動改在室內。'] },
   { v: '2.52.27', date: '2026-11-28', guide: '無', items: ['⚡ 國文的快問快答多了新卡：字音 40 張、字形 30 張、字義 50 張、成語 83 張，一共 203 張。以前練過的卡照原來的時間複習；新卡每組一天最多出 10 張，會慢慢加進來。'] },
   { v: '2.52.26', date: '2026-11-28', fam: true, guide: ['島民的訊息和每日新聞'], items: ['🌍 飛船碼頭的「今天的世界遺產」又多了 30 處地點：從台灣的太魯閣、阿里山，到世界各地的古城和自然奇景。台灣的地點是文化部選出的世界遺產潛力點，還不在正式名錄上。'] },
@@ -2425,9 +2427,9 @@ function wisdomScene() {
   const sky = night ? ['#141c36', '#2a3560'] : ph === 'dusk' ? ['#e9875a', '#f5c48f'] : ph === 'dawn' ? ['#f1b48f', '#fbe0c2'] : wet ? ['#8b97a5', '#b9c2cc'] : ['#8fcbea', '#e3f3fa'];
   const sea = night ? '#22325a' : wet ? '#6f8797' : '#5fa8cf', win = `fill="#ffd27a" opacity="${lit}"`;
   const hut = (key, x, y, body) => `<g class="whut" onclick="openWisdomHut('${key}')" transform="translate(${x} ${y})">${body}
-      <rect x="${-wHutHalf(key)}" y="34" width="${2 * wHutHalf(key)}" height="15" rx="7" fill="#fffaf0" opacity=".92"/><text x="0" y="45" text-anchor="middle" font-size="9" font-weight="700" fill="${wHutInk(key)}">${WISDOM_T[key].name}</text>${wHutDot(key, 34)}</g>`;
+      <rect x="${-wHutHalf(key)}" y="34" width="${2 * wHutHalf(key)}" height="15" rx="7" fill="#fffaf0" opacity=".92"/><text x="0" y="45" text-anchor="middle" font-size="9" font-weight="700" fill="${wHutInk(key)}">${WISDOM_T[key].name}</text>${wHutDot(key, 34)}${tPicSvg(key, 34)}</g>`;
   const hutBack = (key, x, y, top, body) => `<g class="whut" onclick="openWisdomHut('${key}')" transform="translate(${x} ${y})">${body}
-      <rect x="${-wHutHalf(key)}" y="${top - 18}" width="${2 * wHutHalf(key)}" height="15" rx="7" fill="#fffaf0" opacity=".92"/><text x="0" y="${top - 7}" text-anchor="middle" font-size="9" font-weight="700" fill="${wHutInk(key)}">${WISDOM_T[key].name}</text>${wHutDot(key, top - 18)}</g>`;   // top：屋頂最高點，名牌底緣在它上面 3
+      <rect x="${-wHutHalf(key)}" y="${top - 18}" width="${2 * wHutHalf(key)}" height="15" rx="7" fill="#fffaf0" opacity=".92"/><text x="0" y="${top - 7}" text-anchor="middle" font-size="9" font-weight="700" fill="${wHutInk(key)}">${WISDOM_T[key].name}</text>${wHutDot(key, top - 18)}${tPicSvg(key, top - 18)}</g>`;   // top：屋頂最高點，名牌底緣在它上面 3
   return `<div class="wscene"><svg viewBox="0 0 400 270" preserveAspectRatio="xMidYMid slice" aria-label="智慧島">
     <defs><linearGradient id="wSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sky[0]}"/><stop offset="1" stop-color="${sky[1]}"/></linearGradient>
       <radialGradient id="wMist"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
@@ -2504,8 +2506,25 @@ const WISDOM_TAP_HINT_2D = '點小屋或名牌就能進去，碼頭邊的立牌�
 function wDockTap(k) { draft.wDock = draft.wDock === k ? '' : k; render(); }
 function wHutCx(key) { return Math.max(23, WISDOM_T[key].name.length * 4.5 + 8); }   // 點和名字之間留 4（美術 11/14：愛因斯坦四個字）
 function wHutHalf(key) { return Math.max(30, wHutCx(key) + 6); }   // 名字長的名牌跟著加寬
+// TPIC_v1：老師畫像（圖在 avatars/t01～t07.webp；載不到就退回 emoji，fail-closed）
+const TPIC_ID = { alu: 't01', einstein: 't02', guo: 't03', kongming: 't04', mi: 't05', xiaomiao: 't06', yirong: 't07' };
+function tPicSrc(k) { return TPIC_ID[k] ? 'avatars/' + TPIC_ID[k] + '.webp' : ''; }
+function tPic(k, px, ic) {
+  const src = tPicSrc(k); if (!src) return `<span style="font-size:${Math.round(px * .68)}px">${ic}</span>`;
+  return `<span class="tpic" style="width:${px}px;height:${px}px;font-size:${Math.round(px * .68)}px"><img src="${src}" alt="" aria-hidden="true" width="${px}" height="${px}" onerror="this.parentNode.textContent=this.parentNode.dataset.ic" ></span>`.replace('<span class="tpic"', `<span class="tpic" data-ic="${ic}"`);
+}
+function tPicSvg(key, top) { const src = tPicSrc(key); if (!src) return '';
+  const cx = (key === 'einstein' ? -1 : 1) * (wHutHalf(key) + 11), cy = top + 7.5, id = 'tpc' + key;
+  return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="11.5"/></clipPath><circle cx="${cx}" cy="${cy}" r="12" fill="#fffaf0" stroke="#e8d9c0" stroke-width="1.5"/><image href="${src}" x="${cx - 11.5}" y="${cy - 11.5}" width="23" height="23" clip-path="url(#${id})" preserveAspectRatio="xMidYMid slice"/>`; }
+function tInk(c) {   // 名牌字色：取代表色深一階，白底（#fffaf0）上至少 4.5:1
+  const m = /^#([0-9a-f]{6})$/i.exec(c); if (!m) return '#5a4636'; let rgb = [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16));
+  const L = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }, lum = a => .2126 * L(a[0]) + .7152 * L(a[1]) + .0722 * L(a[2]);
+  for (let i = 0; i < 30 && 1.0 / 1 * (0.9647 * .2126 + .9 * .7152 + .9 * .0722 + .05) / (lum(rgb) + .05) < 4.5; i++) rgb = rgb.map(v => Math.round(v * .92));
+  return '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('');
+}
+function wisdomKeyOf(t) { return Object.keys(WISDOM_T).find(k => WISDOM_T[k] === t) || ''; }
 function wHutDot(key, top) { const w = wisdomNext(key).why; return !w ? `<circle class="wdot" cx="${-wHutCx(key)}" cy="${top + 7.5}" r="4" fill="#741b47"/>` : w === 'closed' ? `<circle class="wdot" cx="${-wHutCx(key)}" cy="${top + 7.5}" r="3.4" fill="none" stroke="#5f5a55" stroke-width="1.35"/>` : ''; }   // 今天可以上 ●、還沒開門 ○
-function wHutInk(key) { return wisdomNext(key).why === 'closed' ? '#5f5a55' : WISDOM_T[key].color; }   // 還沒開門：鼠色（白名牌上 4.5:1 以上）
+function wHutInk(key) { return wisdomNext(key).why === 'closed' ? '#5f5a55' : tInk(WISDOM_T[key].color); }   // 還沒開門：鼠色（白名牌上 4.5:1 以上）
 function wDockHl(k, x, y, w, h) { return draft.wDock === k ? `<rect class="wdkhl" x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="none" stroke="#741b47" stroke-width="2.7"/>` : ''; }   // 點到的那個：梅色框＋淡梅光暈，0.6 秒淡出
 const WDOCK2D_CSS = '<style>.wdkhl{filter:drop-shadow(0 0 6px #ead1dc);animation:wdkFade .6s ease-out forwards}@keyframes wdkFade{from{opacity:1}to{opacity:0}}</style>';
 function use3DWisdom() { return BETA3D && local.get('wisdomView') !== '2d'; }
@@ -2528,7 +2547,7 @@ async function mountWisdom3D() {
     if (!document.getElementById('w3d')) return;
     el.innerHTML = '';
     Wisdom3D.mount(el, { phase: env.phase, weather: env.weather,
-      huts: WISDOM_ORDER.map(k => { const t = WISDOM_T[k], x = wisdomNext(k); return { key: k, name: t.name, place: t.place, ic: t.ic, color: t.color, st: wisdomStatus(k), can: !x.why, closed: x.why === 'closed' }; }),
+      huts: WISDOM_ORDER.map(k => { const t = WISDOM_T[k], x = wisdomNext(k); return { key: k, name: t.name, place: t.place, ic: t.ic, img: tPicSrc(k), color: t.color, st: wisdomStatus(k), can: !x.why, closed: x.why === 'closed' }; }),
       onHut: k => openWisdomHut(k), welcome: welcomeText(), keeper: (k => k ? { emoji: isLd(k.emoji) ? (Array.from(String(k.name || '').trim())[0] || '🧑‍✈️') : (k.emoji || '🧑‍✈️'), img: ldSrc(k.emoji) || '', ld: isLd(k.emoji), name: k.name } : null)(keeperOf('wisdom')),
       onDock: k => { draft.wDock = draft.wDock === k ? '' : k; render(); } });
   } catch (e) { local.set('wisdomView', '2d'); toast('這支手機開不了 3D，先用插畫'); render(); }
@@ -2543,7 +2562,7 @@ function viewWisdom() {
       ${ferryKeeper(today)}</div>
     ${WISDOM_ORDER.map(k => { const t = WISDOM_T[k], x = wisdomNext(k);
       return `<div class="card whcard" style="border-left:5px solid ${t.color}" onclick="openWisdomHut('${k}')"><div class="row" style="flex-wrap:nowrap">
-        <span style="font-size:30px">${t.ic}</span><div class="grow"><b>${esc(t.place)}</b>・${esc(t.name)}<div class="muted" style="font-size:13px">《${esc((wisdomBook(x.book) || {}).title || '')}》${wisdomCount(k)}／13 講</div></div>
+        ${tPic(k, 44, t.ic)}<div class="grow"><b>${esc(t.place)}</b>・${esc(t.name)}<div class="muted" style="font-size:13px">《${esc((wisdomBook(x.book) || {}).title || '')}》${wisdomCount(k)}／13 講</div></div>
         <span class="st ${x.why ? 'info' : 'todo'}">${wisdomStatus(k)}</span></div></div>`; }).join('')}
     ${wisdomLifeCard()}
     ${wisdomMap()}
@@ -2694,7 +2713,7 @@ function viewWisdomHut() {
   const bookOf = b => (WISDOM_BOOKS.find(w => w.key === b) || {}).title || '', two = past.some(p => p.b !== k);   // 上過下冊才分上下冊列
   return `<div class="card"><h2>${t.ic} ${esc(t.place)}</h2>
       ${t.intro ? `<div class="muted" style="margin:-4px 0 10px;font-size:14px">${esc(t.intro)}</div>` : ''}
-      <div class="row" style="flex-wrap:nowrap"><span style="font-size:34px">${t.ic}</span><div class="speech grow"><b>${esc(t.name)}</b>：${esc(wisdomSay(k))}</div></div>
+      <div class="row" style="flex-wrap:nowrap">${tPic(k, 56, t.ic)}<div class="speech grow"><b>${esc(t.name)}</b>：${esc(wisdomSay(k))}</div></div>
       ${x.why ? `<div class="muted" style="margin-top:10px">${wisdomStatus(k)}</div>`
         : `<button style="width:100%;margin-top:12px;background:${t.color}" onclick="openWisdomLesson('${x.book}',${x.n})">${x.book !== k ? '《' + esc(bookOf(x.book)) + '》' : '上'}第 ${x.n} 講：${esc(x.L.title)}</button>`}</div>
     ${past.length ? `<div class="card"><h3 style="margin-top:0">📚 上過的課</h3>${past.map((p, i) => `${two && (!i || past[i - 1].b !== p.b) ? `<div class="muted" style="margin-top:8px">《${esc(bookOf(p.b))}》</div>` : ''}<button class="opt" style="width:100%;margin-top:6px" onclick="openWisdomLesson('${p.b}',${p.n})">第 ${p.n} 講　${esc(titleOf(p.b, p.n))}<span class="muted" style="float:right;font-size:12px">${short(wisdomDone(p.b)[p.n].at)}</span></button>`).join('')}</div>` : ''}
@@ -2809,11 +2828,11 @@ function wisdomPick(i, k) {
 /** 最後一步：寫一句交給老師，老師（Gemini）回一句；上過的課顯示她寫的和老師的回話 */
 function wisdomNoteHtml(L, t, rec) {
   const w = draft.wl, done = rec;
-  const tail = `${L.closing ? `<div class="row" style="flex-wrap:nowrap;margin-top:10px"><span style="font-size:28px">${t.ic}</span><div class="speech grow"><b>${esc(t.name)}</b>：${esc(L.closing.replace(/^「|」$/g, ''))}</div></div>` : ''}
+  const tail = `${L.closing ? `<div class="row" style="flex-wrap:nowrap;margin-top:10px">${tPic(wisdomKeyOf(t), 44, t.ic)}<div class="speech grow"><b>${esc(t.name)}</b>：${esc(L.closing.replace(/^「|」$/g, ''))}</div></div>` : ''}
     <div class="row" style="margin-top:10px;align-items:center"><span class="hanko" style="border-color:${t.color};color:${t.color}">${w.n}</span><span class="muted grow" style="font-size:13px">集章冊蓋好第 ${w.n} 個章了</span></div>
     ${L.source ? `<div class="muted" style="margin-top:8px;font-size:12px">出處：${esc(L.source)}</div>` : ''}`;
   if (done) return `<div class="wnote"><b>你寫的：</b>${esc(done.note)}</div>
-    ${done.reply ? `<div class="row" style="flex-wrap:nowrap;margin-top:8px"><span style="font-size:28px">${t.ic}</span><div class="speech grow"><b>${esc(t.name)}</b>：${esc(done.reply)}</div></div>` : ''}${ownMode() && done.reply ? flagBtn('fw:' + w.book + ':' + w.n, { subj: '🪶 智慧島', q: L.title + (L.sections && L.sections.length ? '：' + L.sections[L.sections.length - 1].q.join('') : ''), ex: '我寫的：' + done.note + '／' + t.name + '：' + done.reply }) : ''}${wisdomTalkHtml(done, t)}${tail}`;
+    ${done.reply ? `<div class="row" style="flex-wrap:nowrap;margin-top:8px">${tPic(wisdomKeyOf(t), 44, t.ic)}<div class="speech grow"><b>${esc(t.name)}</b>：${esc(done.reply)}</div></div>` : ''}${ownMode() && done.reply ? flagBtn('fw:' + w.book + ':' + w.n, { subj: '🪶 智慧島', q: L.title + (L.sections && L.sections.length ? '：' + L.sections[L.sections.length - 1].q.join('') : ''), ex: '我寫的：' + done.note + '／' + t.name + '：' + done.reply }) : ''}${wisdomTalkHtml(done, t)}${tail}`;
   return `<textarea id="wNote" rows="3" maxlength="200" placeholder="寫一句就好" style="width:100%;margin-top:8px" oninput="draft.wl.note=this.value">${esc(w.note)}</textarea>
     ${ownMode() ? '' : `<div class="muted wtell" style="font-size:12px;line-height:1.5;margin:6px 0 2px">🔒 這句在 App 裡只有你自己看得到。如果寫到讓人擔心的話，${esc(GUARDIAN_)}會收到一則提醒（提醒裡沒有你寫的字），請他找時間關心你。</div>`}<!-- WNOTE_TELL_v1 -->
     ${talkLinks()}<button id="wGo" style="width:100%;margin-top:8px;background:${t.color}" onclick="wisdomSubmit()">交給${esc(t.name)}</button>`;
@@ -2822,7 +2841,7 @@ function wisdomNoteHtml(L, t, rec) {
 function wisdomTalkHtml(done, t) {
   const w = draft.wl, k = done.talk;
   if (k) return `<div class="wnote" style="margin-top:8px"><b>你回的：</b>${esc(k.note)}</div>
-    ${k.reply ? `<div class="row" style="flex-wrap:nowrap;margin-top:8px"><span style="font-size:28px">${t.ic}</span><div class="speech grow"><b>${esc(t.name)}</b>：${esc(k.reply)}</div></div>` : ''}`;
+    ${k.reply ? `<div class="row" style="flex-wrap:nowrap;margin-top:8px">${tPic(wisdomKeyOf(t), 44, t.ic)}<div class="speech grow"><b>${esc(t.name)}</b>：${esc(k.reply)}</div></div>` : ''}`;
   if (!done.reply || done.at !== S.today || isFamily() || ownMode()) return '';
   return `<textarea id="wTalk" rows="2" maxlength="200" placeholder="想回${esc(t.name)}的話，寫一句就好：你同意哪一點，或哪裡想得不一樣？" style="width:100%;margin-top:8px" oninput="draft.wl.talk=this.value">${esc(w.talk || '')}</textarea>
     <button id="wTalkGo" class="ghost" style="width:100%;margin-top:6px" onclick="wisdomTalk()">回${esc(t.name)}一句 ✉️</button>`;
