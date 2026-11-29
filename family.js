@@ -202,7 +202,7 @@
       .map(c => Object.assign({}, c, { items: famPick(c, c.items) })).filter(c => c.items.length);
     return list.some(c => !c.minor) ? list : [];
   }
-  const famNewsN = () => famNews().length ? 1 : 0;
+  const famNewsN = () => (famNews().length ? 1 : 0) + giftNew().length;   // GIFTS_v1：還沒看過的禮物也亮紅點
   const famSeen = "local.set('islandSeenVersion', APP_VERSION); local.set('islandSeenNextUp', nextUpKey());";
   const nextList = (next, head, style) => next.length ? `<div class="muted" style="${style}">${head}<ul style="margin:4px 0 0;padding-left:20px">${next.map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>` : '';
   window.viewMail = function () {
@@ -214,9 +214,10 @@
       <div class="row"><button onclick="${famSeen} go('guide')">看玩法說明</button>
       <button class="ghost" onclick="${famSeen} render()">知道了</button></div></div>`) : '';   // FAM_NEWSCARDS_v1
     return `<div class="card"><div class="row"><span class="avatar">${g.pic}</span>
-      <div class="speech grow"><b>${esc(g.name)}</b>：${news.length ? '小島更新了！我把這次多了什麼都寫在下面。' : '郵便受け現在空空的。小島更新的時候，右上角的 📮 會亮紅點喔。'}</div></div></div>
-    ${card}
-    <div class="row"><button class="grow" onclick="go('home')">回到島上</button></div>`;
+      <div class="speech grow"><b>${esc(g.name)}</b>：${giftNew().length ? '有新的東西寄來了，我都幫你收好了。' : news.length ? '小島更新了！我把這次多了什麼都寫在下面。' : '郵便受け現在空空的。小島更新的時候，右上角的 📮 會亮紅點喔。'}</div></div></div>
+    ${card}${giftMail()}
+    <div class="row"><button class="ghost grow" style="min-height:44px" onclick="go('home')">回到島上</button></div>
+    <div style="height:calc(64px + env(safe-area-inset-bottom))"></div>`;
   };
   function famVersionCard() {
     const cur = CHANGELOG.find(c => c.v === APP_VERSION) || CHANGELOG[0];
@@ -2032,5 +2033,98 @@
     <div class="row"><button class="ghost grow" onclick="go(talkBack && talkBack !== 'talk' ? talkBack : 'more')">回去</button></div></div>`);
   const viewMore0talk = window.viewMore;
   window.viewMore = () => window.card('talkEntry', `<div class="card"><div class="mtop"><button class="ghost mtalk" onclick="openTalk()">🫶 想找人說說</button></div></div>`) + viewMore0talk();
+
+  // ---------- 收到的禮物（GIFTS_v1，爸爸 11/3）：她在書店送你的書。後端 famGetState_ 帶 S.gifts（Gifts.gs，只有你和她看得到） ----------
+  // 每一筆都帶 kind（目前只有 'book'）；之後家人互送時多一種 kind，紅點和郵便受け照用。不推播、不催回、不給獎勵；打開一次郵便受け紅點就熄
+  OWN_TABS.push('book');
+  OWN_CARDS.push('gift');
+  ['myGifts', 'ownAnswerGift', 'saveGiftSeen'].forEach(f => { if (OWN_FNS.indexOf(f) < 0) OWN_FNS.push(f); });
+  const GIFT_EMO = ['😊', '🥹', '📖', '🙏', '⭐', '🐈'];
+  const GIFT_STYLE_C = { indigo: '#2b4a6f', ruled: '#a33a2a', ticket: '#c9a273' };   // 書籤信款式的色條（美術 11/3：ai、beni、hinoki，只是裝飾）；書籤信在郵便受け用 📑（💌 是鼓勵卡）
+  const giftFrom = () => (S && S.herCall) || herCall();   // 她自己填的稱呼；沒填就用關係（女兒／妹妹／姪女）。S.herName 是島名，不拿來叫人
+  const giftTs = g => Number(String(g.key).split(':').pop()) || 0;
+  // book：她送的書（要找得到書）；letter：家人之間的書籤信（爸爸 11/3 要有通知；寄件人看不到你看過沒有，giftSeen 只存在你自己那列）
+  function giftList() { return ((S && Array.isArray(S.gifts)) ? S.gifts : []).filter(g => g && (g.kind === 'book' ? (g.bk || catalogOf(g.book)) : g.kind === 'letter')).sort((a, b) => giftTs(b) - giftTs(a)); }
+  const giftWho = g => g.kind === 'letter' ? String(g.from || '') : giftFrom();   // 書籤信寫寄件人的稱呼（和書籤信卡一樣）
+  const giftHead = g => g.kind === 'letter' ? '📑 ' + esc(giftWho(g)) + '寄給你一張書籤信' : '🎁 ' + esc(giftFrom()) + '送你一本書';
+  window.giftGo = key => { const g = giftList().find(x => x.key === key); if (g && g.kind === 'letter') { if (typeof openFamBooks === 'function') openFamBooks('shiori'); } else giftOpen(key); };
+  function giftNew() { const seen = Number((S && S.save && S.save.giftSeen && S.save.giftSeen.ts) || 0); return giftList().filter(g => giftTs(g) > seen); }
+  const giftBook = g => g.bk ? Object.assign({ id: g.book }, g.bk) : (g.book ? catalogOf(g.book) : null);
+  const giftMd = d => short(String(d || ''));
+  let giftSeenSent = 0;
+  function giftMarkSeen() {   // 打開郵便受け：記最新一筆，紅點和首頁那條一起消失
+    const ts = Math.max(0, ...giftNew().map(giftTs));
+    if (!ts || ts <= giftSeenSent) return;
+    giftSeenSent = ts;
+    S.save.giftSeen = { ts: ts, at: S.today };
+    call('saveGiftSeen', ts).catch(() => { giftSeenSent = 0; });
+  }
+  function giftCover(bk, w) {
+    const h = Math.round(w * 1.4);
+    return `<div class="bkcv" style="flex:0 0 ${w}px;width:${w}px;height:${h}px;background:${bk.color}"><span style="top:${Math.round(h * .12)}px;font-size:${Math.round(w * .36)}px">${bk.ic}</span><div class="t" style="font-size:9px;bottom:6px">${esc(bk.title.replace(/（.*）/, ''))}</div></div>`;
+  }
+  function giftMail() {
+    const fresh = giftNew(), old = giftList().filter(g => fresh.indexOf(g) < 0);
+    if (!fresh.length && !old.length) return '';
+    const cards = fresh.map(g => { const bk = giftBook(g), who = esc(giftWho(g));
+      return `<div class="card" style="border:2px solid var(--gold)"><h3 style="margin-top:0">${giftHead(g)}</h3>
+        <div class="row" style="flex-wrap:nowrap;align-items:flex-start;gap:12px">${bk ? giftCover(bk, 56) : ''}
+          <div class="bknote grow" style="font-size:14px;line-height:1.7;padding:8px 12px 6px;background-image:none;transform:rotate(-.8deg)${g.kind === 'letter' ? ';border-left:4px solid ' + (GIFT_STYLE_C[g.style] || GIFT_STYLE_C.indigo) : ''}"><div class="tape"></div>
+            <div style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(g.note)}</div><div class="who" style="line-height:1.4">—— ${who}</div></div></div>
+        <div class="muted" style="margin-top:10px;font-size:13px">${giftMd(g.at)} ${g.kind === 'letter' ? '寄出' : '送出'}・只有你和${who}看得到這封</div>
+        <div class="row" style="margin-top:10px"><button class="ghost grow" style="min-height:44px" onclick="giftGo('${esc(g.key)}')">${g.kind === 'letter' ? '去書店看' : '打開書'}</button></div></div>`; }).join('');
+    const oldB = old.filter(g => g.kind === 'book');   // 以前的書籤信在書店的「📬 收到的書籤信」，這裡只收書
+    const past = oldB.length ? `<div class="card"><details><summary style="cursor:pointer"><b>📚 以前收到的書（${oldB.length}）</b></summary>
+        ${oldB.map(g => { const bk = giftBook(g); return `<button class="ghost" style="width:100%;margin-top:8px;text-align:left;min-height:44px" onclick="giftOpen('${g.key}')">${bk.ic} ${esc(bk.title)}<span class="muted" style="margin-left:6px;font-size:13px">${giftMd(g.at)}</span></button>`; }).join('')}</details></div>` : '';
+    if (fresh.length) setTimeout(giftMarkSeen, 0);
+    return window.card('gift', cards + past);
+  }
+  // 首頁 HUD 下面一條（美術 11/3：1px hinoki、kinari 底、🎁 跟字一樣大、一般字重、整條可點、高 ≥44px）
+  const hud0 = window.hud;
+  window.hud = function () {
+    const h = hud0.apply(this, arguments), nw = giftNew();
+    if (!nw.length) return h;
+    const top = nw[0], line = top.kind === 'letter' ? esc(giftWho(top)) + '寄給你一張書籤信' : esc(giftFrom()) + '送你一本書';
+    return h + window.card('gift', `<div class="card" role="button" style="background:#f7f1e5;border:1px solid #c9a273;min-height:44px;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer" onclick="go('mail')">
+      <span style="font-size:20px">${top.kind === 'letter' ? '📑' : '🎁'}</span><div class="grow"><div>${line}</div><div class="muted" style="font-size:13px">放在郵便受け，有空再看</div></div><span class="muted">›</span></div>`);
+  };
+  // 打開書（家人島沒有書店，'book' 分頁只用來看收到的書）
+  let giftKey = '';
+  window.giftOpen = key => { giftKey = key; draft = {}; go('book'); window.scrollTo(0, 0); };
+  window.viewBook = function () {
+    const g = giftList().find(x => x.key === giftKey), back = `<button class="ghost" onclick="go('mail')">放回郵便受け</button>`;
+    if (!g) return `<div class="card">找不到這本書。</div><div class="row">${back}</div>`;
+    const bk = giftBook(g), who = esc(giftFrom()), hrs = bk.hours < 1 ? '十幾分鐘就能讀完' : '約 ' + bk.hours + ' 小時讀完';
+    return `<div class="bkdesk"><div class="bkbook">
+      <div class="bkpage">${g.readAt ? '<div class="bkrib"></div>' : ''}<div class="row" style="align-items:flex-start;flex-wrap:nowrap;gap:14px">
+        <div class="bkcv" style="background:${bk.color}"><span>${bk.ic}</span><div class="a">${esc(bk.author)}</div><div class="t">${esc(bk.title.replace(/（.*）/, ''))}</div></div>
+        <div><h2 class="bkh">${esc(bk.title)}</h2><div class="muted" style="margin-top:4px">${esc(bk.author)}</div>
+          <div>${(bk.tags || []).map(t => `<span class="bktag">${esc(t)}</span>`).join('')}<span class="bktag">${hrs}</span></div>
+          <div class="muted" style="margin-top:8px">${giftMd(g.at)} ${who}送的${g.readAt ? '・' + giftMd(g.readAt) + ' 讀完' : ''}</div></div></div></div>
+      <div class="bkpage"><div class="bksec">在講什麼</div><p class="bkp">${esc(bk.about)}</p>
+        <div class="bksec" style="margin-top:16px">為什麼值得讀</div><div class="bkvalue"><p class="bkp">${esc(bk.value)}</p></div></div>
+      <div class="bkpage" style="padding-top:22px"><div class="bknote"><div class="tape"></div>${esc(g.note)}<div class="who">—— ${who}</div></div></div>
+      <div class="bkpage"><div class="muted">回${who}一個表情（${who}看得到）</div>
+        <div class="row" style="margin-top:8px;gap:6px">${GIFT_EMO.map(e => `<button class="bkemo${g.emoji === e ? ' on' : ''}" onclick="giftAnswer('${g.key}', '${g.emoji === e ? '' : e}')">${e}</button>`).join('')}</div>
+        <div class="muted" style="margin-top:12px">再回${who}一句話，可以不回。在 App 裡只有你和${who}看得到。</div>
+        <textarea id="giftReply" maxlength="60" rows="2" style="margin-top:6px" placeholder="60 字內">${esc(g.reply || '')}</textarea>
+        <div class="row" style="margin-top:6px"><button class="ghost" onclick="giftAnswer('${g.key}', null, null, document.getElementById('giftReply').value)">${g.reply ? '改一句' : '回一句'}</button></div>
+        <div class="row" style="margin-top:14px"><button class="grow" onclick="giftAnswer('${g.key}', null, ${g.readAt ? 'false' : 'true'})">${g.readAt ? '↩️ 還沒讀完' : '📖 讀過了'}</button>${back}</div></div>
+    </div></div>`;
+  };
+  // 玩法說明多一張（文案審查 145）：插在「回到島上」那一列前面
+  const guide0 = window.viewGuide;
+  window.viewGuide = function () {
+    const h = guide0.apply(this, arguments), i = h.lastIndexOf('<div class="row">');
+    const c = window.card('gift', `<div class="card"><h3>📮 郵便受け</h3><p style="line-height:1.7">${esc(giftFrom())}在書店送你書時，📮 會亮紅點，信放在郵便受け，打開一次紅點就熄了。${typeof openFamBooks === 'function' ? '家人寄書籤信給你時也一樣。' : ''}</p></div>\n    `);
+    return i < 0 ? h + c : h.slice(0, i) + c + h.slice(i);
+  };
+  window.giftAnswer = async function (key, emoji, read, reply) {
+    try { await flush(); S = await call('ownAnswerGift', key, emoji == null ? null : emoji, read == null ? null : read, reply == null ? null : String(reply).trim()); D = derive(S); }
+    catch (e) { return toast(e.message || String(e)); }
+    if (read === true) toast('🎀 讀過了，' + giftFrom() + '會看到');
+    else if (reply != null) toast(String(reply).trim() ? '回好了，' + giftFrom() + '會看到' : '那一句收回了');
+    render();
+  };
   window.FamIsle = { apply, after, cards: OWN_CARDS };
 })();
