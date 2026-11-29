@@ -427,7 +427,7 @@
   // ---------- 島の屋台（爸爸 10/28：姐姐開島時就有）：她的屋台，換成家人的字；素材照她的規則，不能買、不能賣 ----------
   KEEP_PLACE.push('yatai'); OWN_TABS.push('yatai');
   if (OWN_FNS.indexOf('saveCraft') < 0) OWN_FNS.push('saveCraft');
-  PLACES.yatai = Object.assign({}, PLACES.yatai, { about: ['每完成一個項目，那個方向的島民會塞一個素材給你（每個方向一天最多 3 個）', '某個方向這週排的項目全部做完，會拿到稀有素材', '料理大多要兩三個方向的素材，湊齊了按「做」就好', '拿到新的素材，我就教你一道用得到它的料理'] });
+  PLACES.yatai = Object.assign({}, PLACES.yatai, { about: ['每完成一個項目，那個方向的島民會塞一個素材給你（每個方向一天最多 3 個）', '某個方向這週排的項目全部做完，會拿到稀有素材', '料理大多要兩三個方向的素材，湊齊了按「做」就好', '拿到新的素材，我就教你一道用得到它的料理', '某個方向當天用專心計時（補登也算）加起來滿 30 分鐘，那個方向的島民也會塞一個素材給你（一天一個）。和完成項目拿到的合起來算，每個方向一天最多 3 個。'] });   // FAM_MATTIME_v1
   window.matStreet = m => { const s = MATS[m].s; return s === '智' ? '智慧島的老師' : resident(s).name + '（' + SUBJECT_NAME[s] + '）'; };
   function yataiSay() {
     const ready = DISHES.filter(canCook), n = Object.values(D.mats.have).reduce((a, x) => a + x, 0);

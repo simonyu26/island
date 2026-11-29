@@ -593,12 +593,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.32';
+const APP_VERSION = '2.52.33';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.33', date: '2026-11-29', fam: true, guide: ['島の屋台（素材與料理）'], items: ['🧺 家人自己的島：某個方向當天用專心計時（補登也算）加起來滿 30 分鐘，那個方向的島民會塞一個素材給你（一天一個）。和完成項目拿到的合起來算，每個方向一天最多 3 個。'] },
   { v: '2.52.32', date: '2026-11-29', fam: true, guide: '無', items: ['⏱️ 家人自己的島：「更多」多了「各方向的專心時間」，把專心計時和補登的時間照方向加起來，可以看今天、本週和最近 4 週。'] },
   { v: '2.52.31', date: '2026-11-29', minor: true, fam: true, guide: '無', items: ['🧺 屋台和島民介紹裡，把稀有素材怎麼拿到寫清楚了：做完 Boss 項目、某一科這週的計畫全部做完、燈塔海灘的漂流瓶都撿過、同一天五個領域都有做完的計畫格。'] },
   { v: '2.52.30', date: '2026-11-29', fam: true, guide: '無', items: ['🎁 家人自己的島：家人在書店送你書，或寄書籤信給你時，📮 會亮紅點，信放在郵便受け，打開一次紅點就熄了。'] },
@@ -4362,6 +4363,7 @@ function matHash(str) { let h = 7; for (const c of String(str)) h = (h * 31 + c.
 function iqMat(date) { const L = Object.keys(MATS).filter(m => !MATS[m].rare && MATS[m].s !== '智'); return L[matHash(date + ':iq') % L.length]; }
 /* LH_RARE_v1 */ // 燈塔稀有素材：回傳 [{ m, d }]，一天最多一個
 const LH_RARE_START = '2026-11-17';
+const MATTIME_START = '2026-11-29', MATTIME_MIN = 30;   /* FAM_MATTIME_v1 */ // 11/24 決策：家人島計時加補登滿 30 分鐘給 1 個素材，上線日起算，之前不補發
 const RARE5_START = '2026-11-21';   /* RARE_ALL5_v1 */ // 五領域稀有素材：上線日起算，之前的竹籃不變
 function lhRareDays(today) {
   if (today < LH_RARE_START || isFamily() || ownMode()) return [];
@@ -4382,9 +4384,9 @@ function lhRareDays(today) {
   return out;
 }
 function matsOf(save, itemsByRow, today) {
-  const got = {}, by = [], add = (m, date, why) => { got[m] = (got[m] || 0) + 1; by.push({ m, date, why }); };
+  const got = {}, by = [], add = (m, date, why) => { got[m] = (got[m] || 0) + 1; by.push({ m, date, why }); }, nDay = {};   /* FAM_MATTIME_v1 */ // nDay：每天各條街已拿的計畫格素材數
   Object.keys(save).filter(k => k.startsWith('log:') && k.slice(4) >= MAT_START && k.slice(4) <= today).sort().forEach(k => {
-    const date = k.slice(4), rows = (save[k] && save[k].rows) || {}, n = {};
+    const date = k.slice(4), rows = (save[k] && save[k].rows) || {}, n = nDay[date] = {};
     Object.keys(rows).sort((a, b) => a - b).forEach(r => {
       const it = itemsByRow[r]; if (!it || rows[r] !== 2) return;
       const g = GROUP[it.subject] || it.subject, list = MAT_BY[it.subject] || MAT_BY[g];
@@ -4394,6 +4396,11 @@ function matsOf(save, itemsByRow, today) {
       add(rare ? MAT_RARE[g][h % MAT_RARE[g].length] : list[h % list.length], date, rare ? 'boss' : 'plan');
     });
   });
+  /* FAM_MATTIME_v1 */ // 11/24 決策：家人島某方向當天專心計時（含補登）滿 30 分鐘，給 1 個那個方向的常見素材；每方向一天最多 3 個，和完成的計畫格合計
+  if (ownMode()) Object.keys(save).filter(k => /^focus:\d{4}-\d{2}-\d{2}$/.test(k) && k.slice(6) >= MATTIME_START && k.slice(6) <= today).sort().forEach(k => {
+    const date = k.slice(6), n = nDay[date] || {}, mins = {};
+    ((save[k] && save[k].list) || []).forEach(x => { const it = x && itemsByRow[x.row]; if (!it) return; const g = GROUP[it.subject] || it.subject; if (MAT_RARE[g]) mins[g] = (mins[g] || 0) + Math.max(0, Math.round(Number(x.min) || 0)); });
+    Object.keys(mins).sort().forEach(g => { const list = MAT_BY[g]; if (!list || mins[g] < MATTIME_MIN || (n[g] || 0) >= MAT_CAP) return; add(list[matHash(date + ':t:' + g) % list.length], date, 'timer'); }); });
   // 某科這週計畫全部做完：多一個那條街的稀有素材
   weekList().filter(w => addD(w, 6) >= MAT_START && w <= today).forEach(w => {
     const wd = weekData(w), plan = {}, ok = {};
