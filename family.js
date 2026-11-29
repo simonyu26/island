@@ -2126,5 +2126,30 @@
     else if (reply != null) toast(String(reply).trim() ? '回好了，' + giftFrom() + '會看到' : '那一句收回了');
     render();
   };
+  // FAM_STUDYTIME_v1（11/23 決策）：各方向的專心時間（唯讀）。專心計時和補登都寫在本人的 focus:日期（{ list: [{ row, min }] }），row 對到任務項目，項目的 subject 對到方向（畫面上是方向名，後端給欄位代號，兩種都認）；row 0 或對不到的算「沒指定項目」
+  OWN_CARDS.push('studyTime');
+  function studyTimes() {
+    const dirs = liveDirs(), items = {}; ((S && (S.allItems || S.items)) || []).forEach(it => { items[it.row] = it; });
+    const today = S.today, wk = mondayOf(today), d28 = addD(today, -27), per = {}, add = (key, date, m) => { const o = per[key] || (per[key] = { t: 0, w: 0, f: 0 }); if (date === today) o.t += m; if (date >= wk) o.w += m; if (date >= d28) o.f += m; };
+    Object.keys((S && S.save) || {}).forEach(k => {
+      if (!/^focus:\d{4}-\d{2}-\d{2}$/.test(k)) return; const date = k.slice(6); if (date > today || date < d28) return;
+      ((S.save[k] && S.save[k].list) || []).forEach(x => { const m = Math.max(0, Math.round(Number(x && x.min) || 0)); if (!m) return;
+        const it = items[x.row], d = it && (dirs.find(e => SLOT[e.slot] === it.subject) || dirs.find(e => e.name === it.subject)); add(d ? 's' + d.slot : 'none', date, m); });
+    });
+    return { dirs, per };
+  }
+  function studyFmt(m) { return m <= 0 ? '—' : m < 60 ? m + ' 分' : Math.floor(m / 60) + ' 小時' + (m % 60 ? ' ' + (m % 60) + ' 分' : ''); }
+  function studyCard() {
+    const { dirs, per } = studyTimes(); if (!dirs.length) return '';
+    const rows = dirs.map(d => [esc(d.ic + ' ' + d.name), per['s' + d.slot] || { t: 0, w: 0, f: 0 }]).concat(per.none ? [['<span style="display:inline-block;width:1.7em"></span>沒指定項目', per.none]] : []);   // 沒指定項目沒有 emoji，留一個 emoji 寬的空位對齊（美術 11/23）
+    const all = rows.reduce((a, r) => a + r[1].f, 0);
+    return `<div class="card"><h3>⏱️ 各方向的專心時間</h3>
+      <div class="muted" style="margin-bottom:6px">專心計時和補登的時間，照方向加起來。本週從週一算起。</div>
+      ${all ? rows.map(([n, o]) => `<div style="margin-top:8px"><div class="row" style="flex-wrap:nowrap"><b class="grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n}</b><b style="white-space:nowrap${o.w > 0 ? '' : ';color:var(--muted)'}"${o.w > 0 ? '' : ' aria-label="本週 沒有紀錄"'}>本週 ${studyFmt(o.w)}</b></div>
+        <div class="muted">今天 ${studyFmt(o.t)}・最近 4 週 ${studyFmt(o.f)}</div></div>`).join('') : '<div class="muted">用專心計時或補登記下時間後，這裡就會照方向加起來。</div>'}
+      <div class="muted" style="font-size:12px;margin-top:10px">這張卡在 App 裡只有你自己看得到。</div></div>`;   // 文案 271：App 管理員的讀數工具（readStats）讀的是她的存檔，讀不到家人的 focus:，所以只寫這一句
+  }
+  const viewMore0study = window.viewMore;
+  window.viewMore = () => { const h = viewMore0study(), c = window.card('studyTime', studyCard()), k = '<div class="card"><h3>📈 每週達成率</h3>'; return h.indexOf(k) >= 0 ? h.replace(k, () => c + k) : c + h; };
   window.FamIsle = { apply, after, cards: OWN_CARDS };
 })();
