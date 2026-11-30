@@ -1541,6 +1541,101 @@
     if (Array.isArray(d.badges)) d.badges = d.badges.map(b => b.name === '島嶼 Lv.10' ? Object.assign({}, b, { ok: d.level >= 10 }) : b);
     return d;
   };
+  // ---------- 我的航程 PORTS2_v1（爸爸 11/1 定：家族航海圖 v2 第一步；美術、文案、工程顧問 11/1 審過）：家人自己島的航海日誌週頁，接在「📅 照計畫做」後面 ----------
+  // 存檔 ports = [{ kind, name, date, share }]（自己的列，整份覆寫；後端 FamPorts.gs 驗格式）。只看、只記，不加分。
+  // share 這一步只是記號，12/10 第二步家族匯整才用；ports 不進互訪、乘船券的快照。
+  if (OWN_FNS.indexOf('savePorts') < 0) OWN_FNS.push('savePorts');
+  const PORT_KIND = { exam: ['🖊️', '考試'], trip: ['🧳', '出遊'], event: ['🎪', '活動'], other: ['🗂️', '其他'] };   // 美術 11/1 定：📝 是讀書計畫、📌 是公告，不能用；🔸 實機太小，11/2 改 🗂️
+  const PORT_MAX = 12, PORT_NAME_MAX = 20, PORT_MAP_MAX = 6;   // 海圖一次最多 6 個港：最近走過的 1 個＋接下來 5 個（爸爸 11/1）
+  const P_NEZ = '#5f5a55', P_HINOKI = '#c9a273', P_PLUM = '#7b2d5c', P_LINE = '#e8dcc6';
+  let portUi = '', portForm = null;   // 表單狀態不放 draft：換週（logGo 會重設 draft）要保留填到一半的字；存檔、取消、離開航海日誌分頁才清（工程顧問 11/2）
+  function myPorts() { const l = S.save && S.save.ports; return Array.isArray(l) ? l.filter(x => x && x.date && x.name).slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0) : []; }
+  const portMd = d => { const q = String(d).split('-'); return Number(q[1]) + '/' + Number(q[2]); };
+  const portShift = (d, n) => { const t = new Date(d + 'T00:00:00'); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+  // 海圖：和聚會所的家族航海圖（VOYAGE_v1）同一套畫法，讀 index.html 的 PORT_PIN、PORT_RING（沒有就只留清單）；PORT_BEND、PORT_WAVE 有才用；12/6 抽 portChart 時一起收斂
+  function portMapHtml(all) {
+    if (typeof PORT_PIN === 'undefined' || typeof PORT_RING === 'undefined' || !all.length) return '';
+    const today = S.today, past = P => today >= P.date;
+    const pastN = all.filter(past).length, start = Math.max(0, Math.min(pastN - 1, all.length - PORT_MAP_MAX));
+    const ports = all.slice(start, start + PORT_MAP_MAX), n = ports.length, hid = all.length - n, tall = n > 4;   // 5 個港以上港名一上一下交錯排（美術 11/1）
+    const X = i => n > 1 ? i * 100 / (n - 1) : 50, Y = 22, B = typeof PORT_BEND !== 'undefined' && Array.isArray(PORT_BEND) ? PORT_BEND : [];
+    const at = x => `left:calc(18px + (100% - 36px) * ${x / 100})`;
+    const seg = ports.slice(1).map((P, k) => { const b = B[k % (B.length || 1)] || [.5, 0, .5, 0], x1 = X(k), x2 = X(k + 1);
+      const look = past(P) ? 'stroke="#2b4a6f" stroke-width="2"' : 'stroke="#8a8580" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"';
+      return `<path fill="none" vector-effect="non-scaling-stroke" ${look} d="M${x1} ${Y} C${x1 + (x2 - x1) * b[0]} ${Y + b[1] * .5} ${x2 - (x2 - x1) * b[2]} ${Y + b[3] * .5} ${x2} ${Y}"/>`; }).join('');
+    const w = ports.findIndex((P, i) => i && !past(P));
+    const wave = w > 0 && typeof PORT_WAVE !== 'undefined' ? `<span style="position:absolute;top:36px;${at((X(w - 1) + X(w)) / 2)};transform:translateX(-50%);line-height:0">${PORT_WAVE}</span>` : '';
+    const shortName = x => x.length > 4 ? x.slice(0, 4) + '…' : x;   // 海圖上最多 4 字，全名在清單
+    const pin = sv => String(sv).replace('width="16" height="16"', 'width="13.6" height="13.6"');
+    const pt = ports.map((P, i) => { const first = n > 1 && i === 0, last = n > 1 && i === n - 1, alt = tall && i % 2 === 1, px = first ? 7.2 : last ? 23.2 : 15.2;
+      return `<span style="position:absolute;top:0;${at(X(i))};width:44px;margin-left:${first ? -14 : last ? -30 : -22}px;padding-top:${alt ? 78 : 46}px;display:flex;flex-direction:column;align-items:${first ? 'flex-start' : last ? 'flex-end' : 'center'}">`
+        + (alt ? `<span style="position:absolute;top:34px;left:${px + 6.8}px;height:42px;border-left:1px dotted #a9c7dc"></span>` : '')   // 下排港名：從港口拉一條細點線到字（美術 11/1 選做）
+        + `<span style="position:absolute;top:15.2px;left:${px}px;line-height:0">${pin(past(P) ? PORT_PIN : PORT_RING)}</span>`
+        + `<b style="font-size:12px;line-height:1.3;white-space:nowrap">${esc(shortName(P.name))}</b><small style="font-size:12px;line-height:1.3;color:${P_NEZ};white-space:nowrap">${portMd(P.date)}</small></span>`; }).join('');
+    return `<div aria-hidden="true" style="position:relative;height:${tall ? 116 : 84}px;margin-top:6px;border-radius:12px;overflow:hidden;border:1.5px solid ${P_HINOKI};background-color:#f6efe0;background-image:linear-gradient(#e3d7bf 1px,transparent 1px),linear-gradient(90deg,#e3d7bf 1px,transparent 1px);background-size:100% 36px,36px 100%">`
+      + `<svg viewBox="0 0 100 44" preserveAspectRatio="none" style="position:absolute;top:0;left:18px;width:calc(100% - 36px);height:44px;overflow:visible">${seg}</svg>${wave}${pt}</div>`
+      + `<span style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">${ports.map(P => esc(P.name) + ' ' + portMd(P.date) + (past(P) ? '，已到' : '，還沒到')).join('；')}</span>`
+      + (hid > 0 ? `<div class="muted" style="font-size:12px;margin-top:4px"><span style="white-space:nowrap;display:inline-block">海圖只畫最近的 ${PORT_MAP_MAX} 個港，</span><span style="white-space:nowrap;display:inline-block">其他 ${hid} 個在下面的清單裡。</span></div>` : '');
+  }
+  function portsCardHtml() {
+    const all = myPorts(), ui = portUi, f = portForm || {};
+    const lnk = (t, on, extra, id) => `<button class="ghost"${id ? ` id="${id}"` : ''} style="background:none;border:0;color:${P_NEZ};font-size:14px;min-height:44px;min-width:44px;padding:0 8px;${extra || ''}" onclick="${on}">${t}</button>`;
+    const rows = all.map((P, i) => { const K = PORT_KIND[P.kind] || PORT_KIND.other, asking = ui === 'del:' + i;
+      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 2px;min-height:44px;border-bottom:${asking ? 0 : '1px solid ' + P_LINE};${asking ? 'background:#fbf4f7' : ''}"><span style="font-size:20px;line-height:1">${K[0]}</span>`
+        + `<span style="flex:1;display:flex;flex-direction:column"><b>${esc(P.name)}</b><small style="font-size:12px;color:${P_NEZ}">${portMd(P.date)}・${K[1]}${P.share ? '・給家族看' : ''}</small></span>`
+        + (asking ? '' : lnk('刪除', `famPortAsk(${i})`)) + '</div>'
+        + (asking ? `<div style="display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:14px;color:${P_NEZ};padding:0 2px 6px;border-bottom:1px solid ${P_LINE};background:#fbf4f7">要刪除「${esc(P.name)}」嗎？${lnk('刪除', `famPortDel(${i})`, `color:${P_PLUM};font-weight:700`, 'famPortDelGo')}${lnk('先不要', 'famPortAsk(-1)')}</div>` : ''); }).join('');
+    const empty = `<div style="opacity:.55">${typeof PORT_PIN !== 'undefined' ? `<div aria-hidden="true" style="position:relative;height:84px;margin-top:6px;border-radius:12px;overflow:hidden;border:1.5px solid ${P_HINOKI};background-color:#f6efe0;background-image:linear-gradient(#e3d7bf 1px,transparent 1px),linear-gradient(90deg,#e3d7bf 1px,transparent 1px);background-size:100% 36px,36px 100%"><span style="position:absolute;top:0;left:18px;width:44px;margin-left:-14px;padding-top:46px;display:flex;flex-direction:column;align-items:flex-start"><span style="position:absolute;top:15.2px;left:7.2px;line-height:0">${String(PORT_PIN).replace('width="16" height="16"', 'width="13.6" height="13.6"')}</span><b style="font-size:12px;line-height:1.3">出發</b></span></div>` : ''}</div>`
+      + `<div class="muted" style="font-size:12px;margin-top:6px">還沒有航程。把考試、出遊的日子加進來，日子到了港口就會亮燈。</div>`;
+    const note = `<div class="muted" style="font-size:12px;margin-top:6px">${['最多 12 筆，', '日期要在今天前後一年內。', '記下的航程，', '在 App 裡只有你自己看得到。'].map(x => `<span style="white-space:nowrap;display:inline-block">${x}</span>`).join('')}</div>`;
+    const seg = Object.keys(PORT_KIND).map(k => { const on = (f.kind || 'exam') === k;
+      return `<button type="button" style="flex:1;min-height:44px;padding:6px 2px;white-space:nowrap;line-height:1.2;border-radius:10px;border:1.5px solid ${on ? P_PLUM : P_HINOKI};background:${on ? P_PLUM : '#fffdf8'};color:${on ? '#fff' : '#2f2a26'};font-size:15px" onclick="famPortKind('${k}')"><span style="display:block;font-size:18px">${PORT_KIND[k][0]}</span>${PORT_KIND[k][1]}</button>`; }).join('');
+    const inp = `font-size:15px;padding:8px;border-radius:10px;border:1px solid ${P_HINOKI};background:#fffdf8;width:100%;box-sizing:border-box`;
+    const form = ui === 'add' ? `<div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:#f6efe0;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;gap:6px">${seg}</div>
+      <input id="famPortName" maxlength="${PORT_NAME_MAX}" placeholder="名稱（${PORT_NAME_MAX} 字內）" value="${esc(f.name || '')}" style="${inp}" oninput="famPortField('name',this.value)">
+      <input id="famPortDate" type="date" value="${esc(f.date || S.today)}" min="${portShift(S.today, -366)}" max="${portShift(S.today, 366)}" style="${inp}" onchange="famPortField('date',this.value)">
+      <label style="font-size:13px;color:${P_NEZ};display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" ${f.share ? 'checked' : ''} style="width:20px;height:20px;margin:0;flex:none;accent-color:#741b47" onchange="famPortField('share',this.checked)"><span>給家族看<span style="white-space:nowrap;display:inline-block">（準備中）</span></span></label>
+      <div class="row" style="gap:8px;margin-top:2px"><button id="famPortGo" style="font-size:15px;padding:8px 14px;border-radius:12px;border:0;background:${P_PLUM};color:#fff" onclick="famPortSave()">加進航程</button><button class="ghost" style="font-size:15px;padding:8px 14px;border-radius:12px;border:0;background:#f1e4ea;color:${P_PLUM}" onclick="famPortOpen(false)">取消</button></div></div>`
+      : all.length >= PORT_MAX ? `<div class="muted" style="font-size:12px;margin-top:10px">已經有 ${PORT_MAX} 筆了，要先刪掉一筆才能再加。</div>`
+      : `<div class="row" style="margin-top:10px"><button class="ghost" style="font-size:15px;padding:8px 14px;border-radius:12px;border:0;background:#f1e4ea;color:${P_PLUM}" onclick="famPortOpen(true)">＋ 新增航程</button></div>`;
+    return `<div class="card" id="famPortsCard"><h3>⚓ 我的航程</h3>${all.length ? portMapHtml(all) + `<div style="margin-top:8px;border-top:1px solid ${P_LINE}">${rows}</div>` : empty}${note}${form}</div>`;
+  }
+  window.famPortField = function (k, v) { if (portForm) portForm[k] = v; };
+  window.famPortOpen = function (on) { portUi = on ? 'add' : ''; portForm = on ? { kind: 'exam', name: '', date: S.today, share: false } : null; render(); if (on) { const el = document.getElementById('famPortsCard'); if (el) el.scrollIntoView({ block: 'nearest' }); } };
+  window.famPortKind = function (k) { if (!portForm) return; portForm.kind = k; render(); };
+  window.famPortAsk = function (i) { portUi = i >= 0 ? 'del:' + i : ''; render(); };
+  async function famPortsWrite(list, done) {
+    try { await flush(); S = await call('savePorts', list); D = derive(S); } catch (e) { return toast('沒有存到：' + (e.message || e)); }
+    portUi = ''; portForm = null; toast(done); render();
+  }
+  window.famPortSave = async function () {
+    const f = portForm || {}, name = String((document.getElementById('famPortName') || {}).value || f.name || '').replace(/\s+/g, ' ').trim().slice(0, PORT_NAME_MAX);
+    const date = String((document.getElementById('famPortDate') || {}).value || f.date || '');
+    if (!name) return toast('先寫名稱');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return toast('選一個日期');
+    if (date < portShift(S.today, -366) || date > portShift(S.today, 366)) return toast('日期要在今天前後一年內');
+    const all = myPorts();
+    if (all.length >= PORT_MAX) return toast('最多 ' + PORT_MAX + ' 筆');
+    if (all.some(P => P.date === date && P.name === name)) return toast('同一天已經有「' + name + '」了');
+    const go = document.getElementById('famPortGo'); if (go) go.disabled = true;
+    await famPortsWrite(all.concat([{ kind: PORT_KIND[f.kind] ? f.kind : 'exam', name: name, date: date, share: f.share === true }]), '⚓ 加進航程了');
+    if (go) go.disabled = false;
+  };
+  window.famPortDel = async function (i) { const all = myPorts(); if (!all[i]) return; all.splice(i, 1); await famPortsWrite(all, '刪掉了'); };
+  const goPorts0 = window.go;   // 離開航海日誌分頁就把表單收掉；換週（logGo）不經過 go，表單留著
+  window.go = function (t, ...a) { if (t !== 'log') { portUi = ''; portForm = null; } return goPorts0(t, ...a); };
+  const viewLogPorts0 = window.viewLog;
+  OWN_CARDS.push('ports');   // 登記在載入時（apply() 取交集前）；card() 包起來，test_own_buttons 規定新卡片要有 data-card
+  window.viewLog = function () {
+    const h = viewLogPorts0();
+    if (draft.logMode === 'month' || draft.logMode === 'port') return h;   // 月末繪卷、航路那兩頁不動
+    const box = document.createElement('div'); box.innerHTML = h;
+    const plan = [...box.querySelectorAll('.card')].find(c => { const t = c.querySelector('h3'); return t && t.textContent.trim() === '📅 照計畫做'; });
+    if (!plan) return h;
+    plan.insertAdjacentHTML('afterend', window.card('ports', portsCardHtml()));
+    return box.innerHTML;
+  };
   if (typeof S !== 'undefined' && S) D = derive(S);   // family.js 載入前畫面已經用快取算過一次 D，這裡用家人版重算
   OWN_CARDS.push('famask');   // ASK_FAM_v1：家人想跟你一起檢討
   shopMarks();   // FAM_SHOP_v1
