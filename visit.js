@@ -220,6 +220,7 @@
         home: snap.home || null, onHome: () => openRoom('me'), grade: () => null, onSelect: showInfo,
         ...(FAM ? { subjIc: FAM_IC,   // 家人島：方向的圖示、沒用到的位置是空地、島主選的背景
           layout: { lanes: false, light: false, off: ['國', '英', '數', '自', '社'].filter(k => SUBJECTS.indexOf(k) < 0), bg: snap.bg }, islets: snap.islets || [] } : {}),
+        islets: snap.islets || [],   // VISITORS_v1：衛星小島（家人島快照原本就有；她的島的快照從 islandSnapshot 帶）
         garden: snap.garden || null,  // v2.10：她種的植物（不含小木牌）
         book: snap.book || null,      // v2.17：獨立書店（訪客只看外觀）
         yatai: snap.yatai || null,    // v2.30.3：島の屋台（訪客只看外觀）
