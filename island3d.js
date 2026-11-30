@@ -386,7 +386,7 @@
     rain.visible = false; scene.add(rain);
     // 雲
     clouds = new THREE.Group();
-    const cm = std(0xffffff, { transparent: true, opacity: 0.92 });
+    const cm = std(0xffffff, { transparent: true, opacity: 0.92 }); cloudMat0 = cm;
     for (let i = 0; i < 7; i++) {
       const c = new THREE.Group(), n = 3 + Math.floor(r() * 3);
       for (let k = 0; k < n; k++) {
@@ -488,11 +488,14 @@
     if (floatBg) framed = false;
     floatBg = BG();
     if (floatLayer) { root.remove(floatLayer); drop(floatLayer); floatLayer = null; }
+    if (stars.userData.seaMat) stars.material = stars.userData.seaMat;   // 宇宙的星星換過材質，回來先換回去
     if (!stars.userData.seaGeo) stars.userData.seaGeo = stars.geometry;
+    if (stars.geometry !== stars.userData.seaGeo) stars.geometry.dispose();
     stars.geometry = stars.userData.seaGeo; stars.material.size = 0.7;
     water.visible = foam.visible = floatBg === 'sea';
     if (controls) controls.maxDistance = 50;
     if (floatBg !== 'sea') buildFloat();
+    if (mainIsle) { dropMainIsle(); buildMainIsle(); }
   }
   function buildFloat() {
     floatLayer = new THREE.Group(); root.add(floatLayer);
@@ -508,25 +511,165 @@
     if (BG() === 'space') {
       const planet = new THREE.Mesh(new THREE.SphereGeometry(9, 24, 16), std(0xd9a066, { roughness: 1 }));
       planet.position.set(-12, 20, -75); floatLayer.add(planet);
-      const ring = new THREE.Mesh(new THREE.RingGeometry(12, 17, 48, 1), new THREE.MeshBasicMaterial({ color: 0xe8cfa0, side: THREE.DoubleSide, transparent: true, opacity: 0.55, fog: false })); lin(ring.material.color);
-      ring.position.copy(planet.position); ring.rotation.set(-1.2, 0.3, 0); floatLayer.add(ring);
+      floatLayer.add(moodRing(planet.position));   // 行星環（和以前一樣的形狀、顏色）＋天の川光帶＋流星，一個網格
       const moonB = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 12), std(0xbfc6d6)); moonB.position.set(24, 14, -70); floatLayer.add(moonB);
       // 宇宙：上下四周都有星星；沿用原本那一個星星 Points，只換形狀（1,100 顆，工程顧問上限 1,500）
       const sg = new THREE.BufferGeometry(), sp = Array.from(stars.userData.seaGeo.attributes.position.array);
       for (let i = 0; i < 700; i++) { const u = r() * 2 - 1, a = r() * Math.PI * 2, d = 90 + r() * 15, c = Math.sqrt(1 - u * u); sp.push(Math.cos(a) * c * d, u * d, Math.sin(a) * c * d); }
-      sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
-      stars.geometry = sg; stars.material.size = 1.0;
+      const n0 = sp.length / 3, ms = [];   // 每顆星：相位（單雙數相反）、大小倍數、是不是天の川的暗星
+      for (let i = 0; i < n0; i++) ms.push(i % 2 ? Math.PI : 0, 1, 0);
+      const rm = rng(19), [mu, mv, mw] = MW_BASIS;   // 天の川：沿一條斜跨天空的大圓撒 320 顆暗星（只在氣氛開著時看得到）
+      for (let i = 0; i < 320; i++) { const t = rm() * Math.PI * 2, off = (rm() + rm() + rm() - 1.5) * 9, c = Math.cos(t) * 100, sn = Math.sin(t) * 100;
+        sp.push(mu.x * c + mv.x * sn + mw.x * off, mu.y * c + mv.y * sn + mw.y * off, mu.z * c + mv.z * sn + mw.z * off); ms.push(rm() * Math.PI * 2, 0.55, 1); }
+      sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute('ms', new THREE.Float32BufferAttribute(ms, 3));
+      stars.geometry = sg; stars.material = moodStarMat(); stars.material.size = 1.0;
     } else {
-      const cm = std(0xffffff, { transparent: true, opacity: 0.95 });
-      for (let i = 0; i < 26; i++) {
+      const cm = std(0xffffff, { transparent: true, opacity: 0.95 }), pos = [], ctr = [], o = new THREE.Object3D();
+      for (let i = 0; i < 26; i++) {   // 雲海 26 朵併成一個網格（位置、大小的亂數順序和以前一樣）
         const a = (i / 26) * Math.PI * 2 + r() * 0.2, d = i % 3 ? 19 + r() * 22 : 32 + r() * 12;   // 和島一樣高的雲放遠一點，不擋住島
-        const c = new THREE.Mesh(new THREE.IcosahedronGeometry(3 + r() * 3, 0), cm);
-        c.scale.set(1.6, 0.5, 1.2); c.position.set(Math.cos(a) * d, (i % 3 ? -6 - r() * 3 : -1 + r() * 3), Math.sin(a) * d); floatLayer.add(c);
+        const g = new THREE.IcosahedronGeometry(3 + r() * 3, 0), y = i % 3 ? -6 - r() * 3 : -1 + r() * 3;
+        o.position.set(Math.cos(a) * d, y, Math.sin(a) * d); o.scale.set(1.6, 0.5, 1.2); o.updateMatrix(); g.applyMatrix4(o.matrix);
+        pos.push(...g.attributes.position.array); ctr.push(o.position.clone()); g.dispose();
       }
+      // 半透明裡最先畫（renderOrder -1）：燈塔光束、遠處的雲這些在它前面的，照樣疊在雲海上
+      const mid = ctr.reduce((a, c) => a.add(c), new THREE.Vector3()).multiplyScalar(1 / ctr.length);   // 頂點存相對 26 朵質心的座標（數值小、捨入才和各自的網格一樣），網格放在質心
+      for (let i = 0; i < pos.length; i += 3) { pos[i] -= mid.x; pos[i + 1] -= mid.y; pos[i + 2] -= mid.z; }
+      ctr.forEach(c => c.sub(mid));
+      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); sg.computeVertexNormals();
+      sg.setIndex(Array.from({ length: 26 * 60 }, (_, i) => i));
+      const sea = new THREE.Mesh(sg, cm); sea.position.copy(mid); sea.userData.ctr = ctr; sea.onBeforeRender = cloudSort; sea.renderOrder = -1;
+      const pivot = new THREE.Group(); pivot.add(sea); floatLayer.add(pivot); floatLayer.userData.cloudSea = pivot;   // 整組繞島轉用 pivot（在島中心）
       floatLayer.userData.cloudMat = cm;
+      floatLayer.userData.kasumi = buildKasumi(); floatLayer.add(floatLayer.userData.kasumi);
     }
     floatLayer.traverse(o => { o.raycast = () => {}; });   // 岩塊、雲海、行星都點不到，不會擋住剪影和小島
   }
+  // ---------- 背景氣氛（美術 11/1 樣稿）：霞、雲海流動、星星眨眼、天の川、流星、行星環慢轉 ----------
+  // 「減少動態效果」或 FpsGuard 降級時全部不做，畫面和沒有氣氛時逐像素一樣；都點不到、不給獎勵、不計任何東西
+  const MW_BASIS = (() => {   // 天の川那條大圓的座標：從浮島的預設鏡頭看過去斜跨天空（固定不動）
+    const dv = new THREE.Vector3(0, -3, 0).sub(new THREE.Vector3(0, 9, 26).normalize().multiplyScalar(52)).normalize();
+    const w = new THREE.Vector3().crossVectors(dv, new THREE.Vector3(1, 0.9, 0).normalize()).normalize();
+    const u = new THREE.Vector3(0, 1, 0).cross(w).normalize(), v = new THREE.Vector3().crossVectors(w, u);
+    return [u, v, w];
+  })();
+  const MOOD_V = new THREE.Vector2(), SORT_M = new THREE.Matrix4(), SORT_V = new THREE.Vector3(), SORT_Z = [];
+  function cloudSort(renderer, scene, cam, geometry) {   // 併成一個網格的雲海每幀照遠近排 index（半透明：遠的先畫），和 26 個各自的網格畫出來一樣
+    const ctr = this.userData.ctr, idx = geometry.index.array; let same = true;
+    SORT_M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(this.matrixWorld);
+    for (let i = 0; i < ctr.length; i++) { const z = SORT_V.copy(ctr[i]).applyMatrix4(SORT_M).z; if (!SORT_Z[i]) SORT_Z[i] = { i, z }; else SORT_Z[i].z = z; }
+    SORT_Z.sort((a, b) => b.z - a.z || a.i - b.i);
+    for (let k = 0; k < SORT_Z.length; k++) if (idx[k * 60] !== SORT_Z[k].i * 60) { same = false; break; }
+    if (same) return;
+    for (let k = 0; k < SORT_Z.length; k++) { const b = SORT_Z[k].i * 60; for (let j = 0; j < 60; j++) idx[k * 60 + j] = b + j; }
+    geometry.index.needsUpdate = true;
+  }
+  let moodT = 0, moodWas = null, meteorT = -1, meteorNext = 30 + Math.random() * 30;
+  const MET = { from: new THREE.Vector3(), dir: new THREE.Vector3(), side: new THREE.Vector3(), head: new THREE.Vector3() };
+  function moodOn() { return !CALM && floatBg && floatBg !== 'sea' && !(window.FpsGuard && FpsGuard.level() > 0); }
+  // 霞：三條橫長條（一個網格、一張貼圖），每幀改 12 個頂點
+  const KASUMI = [{ y: -3.2, d: 17, w: 23, ph: 0, sp: 1 }, { y: -6, d: 20, w: 31, ph: 2.2, sp: 0.8 }, { y: -11, d: 15, w: 19.5, ph: 4.1, sp: 1.15 }];   // 美術 11/2 複檢：半徑收到 17／20／15（寬度等比例），從島緣底下的崖面前飄過、不高過島頂
+  function buildKasumi() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 96; const g = c.getContext('2d');
+    // 霞的樣子（爸爸 11/2：要自然一點，不要像兩個橢圓物體在動）：三十個橫向拉長的大柔光團沿著帶子撒，中間密、兩端疏，沒有硬輪廓；上下各 25%、左右各 15% 淡出
+    const rr = rng(5);
+    for (let i = 0; i < 30; i++) {   // 三十個橫向拉長（1.6:1）的大柔光團，單個較淡、靠疊加出濃淡，團和團連成一片橫著飄的霧（美術 11/2）
+      const x = 20 + rr() * 472, yc = 48 + (rr() - 0.5) * 44 * (1 - Math.abs(x - 256) / 320), rad = 18 + rr() * 30;
+      g.save(); g.translate(x, yc); g.scale(1.6, 1); const rg = g.createRadialGradient(0, 0, 0, 0, 0, rad); rg.addColorStop(0, 'rgba(255,255,255,0.51)'); rg.addColorStop(0.5, 'rgba(255,255,255,0.255)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.beginPath(); g.arc(0, 0, rad, 0, 7); g.fill(); g.restore(); }
+    g.globalCompositeOperation = 'destination-in'; let gr = g.createLinearGradient(0, 0, 0, 96); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.25, 'rgba(0,0,0,1)'); gr.addColorStop(0.75, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 96);
+    gr = g.createLinearGradient(0, 0, 512, 0); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(0.15, 'rgba(0,0,0,1)'); gr.addColorStop(0.85, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, 512, 96);
+    const tex = new THREE.CanvasTexture(c), geo = new THREE.BufferGeometry(), uv = [], idx = [];
+    for (let i = 0; i < 3; i++) { uv.push(0, 0, 1, 0, 1, 1, 0, 1); idx.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); }
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(36), 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.72, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+    m.renderOrder = 2; m.frustumCulled = false; m.visible = false; return m;
+  }
+  function kasumiStep(m, t) {
+    const p = m.geometry.attributes.position.array;
+    KASUMI.forEach((b, i) => {
+      const a = b.ph + t * (Math.PI * 2 / 90) * b.sp, cx = Math.cos(a) * b.d, cz = Math.sin(a) * b.d, cy = b.y + Math.sin(t * 0.3 + b.ph) * 0.4;
+      const ry = Math.atan2(camera.position.x - cx, camera.position.z - cz), rx = Math.cos(ry) * b.w / 2, rz = -Math.sin(ry) * b.w / 2, h = b.w * 96 / 512 / 2;
+      p.set([cx - rx, cy - h, cz - rz, cx + rx, cy - h, cz + rz, cx + rx, cy + h, cz + rz, cx - rx, cy + h, cz - rz], i * 12);
+    });
+    m.geometry.attributes.position.needsUpdate = true;
+  }
+  // 星星：和 PointsMaterial 一樣的畫法，多了每顆一個相位的眨眼和天の川暗星；關著時（twinkle 0）和以前逐像素一樣
+  function moodStarMat() {
+    if (stars.userData.moodMat) return stars.userData.moodMat;
+    const base = stars.userData.seaMat || (stars.userData.seaMat = stars.material);
+    const m = new THREE.ShaderMaterial({ transparent: true, fog: false,
+      uniforms: { diffuse: { value: base.color }, dim: { value: lin(new THREE.Color(0xdfe6ff)) }, opacity: { value: 1 }, size: { value: 1 }, scale: { value: 300 }, time: { value: 0 }, twinkle: { value: 0 } },
+      vertexShader: ['attribute vec3 ms; uniform float size, scale, time, twinkle; varying float vA, vDim;',
+        'void main() { vec4 mvPosition = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mvPosition;',
+        '  float k = 0.8 + 0.2 * sin(time * 1.5707963 + ms.x); vA = ms.z > 0.5 ? 0.7 * twinkle : mix(1.0, k, twinkle); vDim = ms.z;',
+        '  gl_PointSize = size * ms.y * (scale / -mvPosition.z); }'].join('\n'),
+      fragmentShader: ['uniform vec3 diffuse, dim; uniform float opacity; varying float vA, vDim;',
+        'void main() { if (vA < 0.004) discard; gl_FragColor = vec4(mix(diffuse, dim, vDim), opacity * vA);',
+        '  #include <tonemapping_fragment>', '  #include <encodings_fragment>', '}'].join('\n') });
+    m.size = 1.0;
+    stars.onBeforeRender = r => { const u = m.uniforms; u.size.value = m.size * r.getPixelRatio(); u.scale.value = r.getSize(MOOD_V).y * 0.5; u.opacity.value = m.opacity; };
+    stars.userData.moodMat = m; return m;
+  }
+  // 行星環＋天の川光帶＋流星：一個網格、頂點色帶 alpha。頂點順序：光帶 147、環 98、流星 4；index 順序：環、光帶、流星（關著時 drawRange 只畫環）
+  function moodRing(at) {
+    const pos = [], col = [], idx = [], [mu, mv, mw] = MW_BASIS, bc = [200 / 255, 210 / 255, 1];
+    for (let j = 0; j < 3; j++) for (let i = 0; i <= 48; i++) { const t = i / 48 * Math.PI * 2, c = Math.cos(t) * 98, sn = Math.sin(t) * 98, y = (j - 1) * 8;   // 半高 8（工程顧問 11/2：13 時 4× 降速 fps 掉 6.7～8%，是填色量；美術接受）
+      pos.push(mu.x * c + mv.x * sn + mw.x * y - at.x, mu.y * c + mv.y * sn + mw.y * y - at.y, mu.z * c + mv.z * sn + mw.z * y - at.z); col.push(bc[0], bc[1], bc[2], j === 1 ? 0.26 : 0); }
+    const rc = lin(new THREE.Color(0xe8cfa0)), R0 = 147;
+    for (let j = 0; j < 2; j++) for (let i = 0; i <= 48; i++) { pos.push(0, 0, 0); col.push(rc.r, rc.g, rc.b, 0.55); }
+    for (let i = 0; i < 4; i++) { pos.push(0, -500, 0); col.push(1, 250 / 255, 230 / 255, 0); }
+    for (let j = 0; j < 1; j++) for (let i = 0; i < 48; i++) { const a = R0 + i + 49 * j, b = R0 + i + 49 * (j + 1), c = R0 + i + 1 + 49 * (j + 1), d = R0 + i + 1 + 49 * j; idx.push(a, b, d, b, c, d); }
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 48; i++) { const a = i + 49 * j, b = i + 49 * (j + 1); idx.push(a, b, a + 1, b, b + 1, a + 1); }
+    idx.push(R0 + 98, R0 + 99, R0 + 100, R0 + 98, R0 + 100, R0 + 101);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); g.setIndex(idx);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, fog: false }));   // 和以前的環一樣會寫深度：環後面的星星不會透出來
+    m.position.copy(at); m.userData.at = at.clone(); m.userData.rot = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-1.2, 0.3, 0));
+    floatLayer.userData.ring = m; ringSet(m, 0, false); return m;
+  }
+  const RING_V = new THREE.Vector3();
+  function ringSet(m, rz, all) {   // 環的 98 個頂點（和 RingGeometry(12, 17, 48, 1) 一樣的點，轉了 rz）；all：連流星那 4 個頂點一起上傳
+    const p = m.geometry.attributes.position, a = p.array, rot = m.userData.rot;
+    for (let j = 0; j < 2; j++) for (let i = 0; i <= 48; i++) { const t = i / 48 * Math.PI * 2 + rz, r = 12 + j * 5, k = (147 + i + 49 * j) * 3;
+      RING_V.set(r * Math.cos(t), r * Math.sin(t), 0).applyMatrix4(rot); a[k] = RING_V.x; a[k + 1] = RING_V.y; a[k + 2] = RING_V.z; }
+    p.updateRange.offset = 147 * 3; p.updateRange.count = (all ? 102 : 98) * 3; p.needsUpdate = true;
+  }
+  function meteorSet(m, show) {   // 流星的 4 個頂點：頭兩個、尾兩個；alpha 頭亮尾透明
+    const p = m.geometry.attributes.position.array, c = m.geometry.attributes.color, k = 245 * 3, kc = 245 * 4;
+    if (!show) { for (let i = 0; i < 12; i += 3) { p[k + i] = 0; p[k + i + 1] = -500; p[k + i + 2] = 0; } c.array[kc + 3] = c.array[kc + 7] = 0; }
+    else { const t = Math.min(meteorT, 1), al = t < 0.15 ? t / 0.15 : 1 - (t - 0.15) / 0.85, H = MET.head.copy(MET.from).addScaledVector(MET.dir, t * 26).sub(m.userData.at), S = MET.side;
+      p.set([H.x + S.x, H.y + S.y, H.z + S.z, H.x - S.x, H.y - S.y, H.z - S.z, H.x - S.x - MET.dir.x * 13, H.y - S.y - MET.dir.y * 13, H.z - S.z - MET.dir.z * 13, H.x + S.x - MET.dir.x * 13, H.y + S.y - MET.dir.y * 13, H.z + S.z - MET.dir.z * 13], k);
+      c.array[kc + 3] = c.array[kc + 7] = al; }
+    c.updateRange.offset = kc; c.updateRange.count = 16; c.needsUpdate = true;
+  }
+  function meteorFire() {   // 在鏡頭看得到的天空裡，從左上往右下劃過（不經過島的正上方中央）
+    const fw = new THREE.Vector3(), rt = new THREE.Vector3(), up = new THREE.Vector3();
+    camera.getWorldDirection(fw); rt.crossVectors(fw, camera.up).normalize(); up.crossVectors(rt, fw).normalize();
+    MET.from.copy(camera.position).addScaledVector(fw, 70).addScaledVector(rt, -17.5 + Math.random() * 11.7).addScaledVector(up, 15.2 + Math.random() * 4.7);   // 鏡頭前 70（光帶半徑 98 的裡面），樣稿的 120 等比例縮小
+    MET.dir.copy(rt).addScaledVector(up, -0.45 - Math.random() * 0.2).normalize(); MET.side.crossVectors(fw, MET.dir).normalize().multiplyScalar(0.2); meteorT = 0;
+  }
+  function moodStep(dt) {
+    if (!floatLayer) return;
+    const on = moodOn(), U = floatLayer.userData;
+    if (on !== moodWas || U.moodBg !== floatBg) {   // 開關切換、或剛換了背景：先全部回到「現在」的樣子
+      moodWas = on; U.moodBg = floatBg; moodT = 0; meteorT = -1;
+      if (U.cloudSea) U.cloudSea.rotation.y = 0;
+      if (U.kasumi) U.kasumi.visible = on;
+      if (U.ring) { ringSet(U.ring, 0, true); meteorSet(U.ring, false); U.ring.geometry.setDrawRange(0, on ? Infinity : 288);
+        U.ring.geometry.boundingSphere = on ? new THREE.Sphere(U.ring.userData.at.clone().negate(), 130) : new THREE.Sphere(new THREE.Vector3(), 17); }   // 關著時和以前的環一樣會被視錐剔除
+      if (stars.userData.moodMat) { stars.userData.moodMat.uniforms.twinkle.value = on ? 1 : 0; stars.userData.moodMat.uniforms.time.value = 0; }
+    }
+    if (!on) return;
+    moodT += dt; const t = moodT;
+    if (U.cloudSea) U.cloudSea.rotation.y = t * (Math.PI * 2 / 600);   // 雲海約 10 分鐘一圈
+    if (U.kasumi) kasumiStep(U.kasumi, t);
+    if (stars.userData.moodMat) stars.userData.moodMat.uniforms.time.value = t;
+    if (U.ring) {
+      if (meteorT < 0) { meteorNext -= dt; if (meteorNext <= 0) { meteorFire(); meteorNext = 30 + Math.random() * 30; } }
+      else { meteorT += dt; }
+      ringSet(U.ring, t * 0.02, meteorT >= 0);
+      if (meteorT >= 0) { meteorSet(U.ring, meteorT < 1); if (meteorT >= 1) meteorT = -1; }
+    }
+  }
+  window.__i3dMoodFire = () => { if (moodOn() && floatLayer && floatLayer.userData.ring) meteorFire(); };   // 測試用：馬上來一顆流星
   let fixLayer = null;
   function floatFix() {   // 在 mount／setWeek 之後跑一次（不在每一幀）
     if (fixLayer) { root.remove(fixLayer); drop(fixLayer); fixLayer = null; }
@@ -555,6 +698,8 @@
     scene.fog.near = Math.max(scene.fog.near, 50); scene.fog.far = Math.max(scene.fog.far, 110);
     const cm = floatLayer && floatLayer.userData.cloudMat;
     if (cm) lin(cm.color.setHex(ph === 'night' ? 0x4a5370 : ph === 'dusk' ? 0xf4c2a8 : ph === 'dawn' ? 0xf8d8c4 : 0xffffff));
+    const km = floatLayer && floatLayer.userData.kasumi && floatLayer.userData.kasumi.material;   // 霞：白天 washi 白、黃昏與黎明粉橘、晚上淡藍灰（美術 11/1）
+    if (km) { lin(km.color.setHex(ph === 'night' ? 0x8e9ab8 : ph === 'dusk' || ph === 'dawn' ? 0xf9d2bd : 0xfffdf8)); km.opacity = ph === 'night' ? 0.5 : 0.72; }
   }
   // 海浪與潮汐（v2.22）：海面用三組正弦波起伏，離岸越遠浪越大，下雨、颱風浪更大；岸邊的浪花一波一波湧上沙灘
   function animateSea(t) {
@@ -607,6 +752,7 @@
       });
     }
     if (beam && beam.visible) beam.rotation.y += dt * 0.7;
+    moodStep(dt);
     if (floats.length) { const t = CALM ? 0 : performance.now() / 1000; floats.forEach(f => { f.position.y = waterY + 0.05 + Math.sin(t * 1.2 + f.userData.phase) * 0.06; f.rotation.y = Math.sin(t * 0.4 + f.userData.phase) * 0.3; }); }
     // 雷雨偶爾閃電
     if (envNow.weather === 'storm') {
@@ -1978,18 +2124,47 @@
     if (ctx.onSelect) ctx.onSelect(s);
   }
 
+  // 幾個小 geometry 併成一個（都轉成非索引，只留位置和法線）
+  function mergeGeo(list) {
+    const pos = [], nor = [];
+    list.forEach(g => { const n = g.index ? g.toNonIndexed() : g; n.computeVertexNormals(); pos.push(...n.attributes.position.array); nor.push(...n.attributes.normal.array); if (n !== g) n.dispose(); g.dispose(); });
+    const m = new THREE.BufferGeometry(); m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); m.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); return m;
+  }
+  let mainLabel = null, cloudMat0 = null;
+  function fixMainLabel() {   // 名牌字 44px 畫在 76px 高的板子上：要 12px 字，板子就是 12×76/44 px 高；不隨距離縮放時 scale 是「離鏡頭 1 的大小」
+    if (!mainLabel || !camera || !renderer) return;
+    const h = renderer.domElement.clientHeight || 600, y = 12 * 76 / 44 / h * 2 * Math.tan(camera.fov * Math.PI / 360) / 1.6;   // 整組放大 1.6 倍，先除掉
+    mainLabel.scale.set(y * mainLabel.userData.fixed, y, 1);
+  }
+  function dropMainIsle() {   // 換背景重做：geometry、材質、名牌貼圖都還回去；和背景共用的雲材質不丟
+    root.remove(mainIsle);
+    mainIsle.traverse(x => { if (x.geometry && !x.isSprite) x.geometry.dispose(); if (x.material && !x.userData.shared) { if (x.material.map) x.material.map.dispose(); x.material.dispose(); } });
+    mainIsle = null; mainLabel = null;
+  }
   // 主島剪影：簡化的台灣外形（12 點）＋三座小山，浮在遠海上空、底下一塊岩塊，名牌小而淡
   function buildMainIsle() {
     const P = [[0.4, -2.6], [0.95, -2.2], [1.0, -1.2], [0.85, 0.2], [0.55, 1.4], [0.2, 2.6], [-0.05, 2.5], [-0.5, 1.2], [-0.95, 0.2], [-0.85, -0.9], [-0.55, -1.8], [-0.1, -2.5]];
     const sh = new THREE.Shape(); P.forEach((p, i) => i ? sh.lineTo(p[0], -p[1]) : sh.moveTo(p[0], -p[1]));
     const g = new THREE.ExtrudeGeometry(sh, { depth: 0.35, bevelEnabled: false, curveSegments: 1 }); g.rotateX(-Math.PI / 2);
     mainIsle = new THREE.Group(); mainIsle.userData.mainIsle = true;
-    const UP = 0.6;   // 浮起來的高度（剪影自己的單位，整組會再放大 1.6 倍）
+    const UP = 1.8;   // 浮起來的高度（剪影自己的單位，整組會再放大 1.6 倍）；草地底離海面約 2.6，岩塊整個在海面上（爸爸 10/30：主島在天上）
     const land = new THREE.Mesh(g, std(0x9cb89a)); land.position.y = -0.55 + UP; mainIsle.add(land);
-    const under = new THREE.Mesh(new THREE.ConeGeometry(0.85, 1.4, 5, 1), std(0x8a7a6a)); under.rotation.x = Math.PI; under.scale.set(1, 1, 2.6); under.position.y = -0.9 + UP; mainIsle.add(under);
+    const at = (g, x, y, z, sx, sy, sz, rx) => { const o = new THREE.Object3D(); o.position.set(x, y, z); o.scale.set(sx, sy, sz); if (rx) o.rotation.x = rx; o.updateMatrix(); return g.applyMatrix4(o.matrix); };
+    const under = new THREE.Mesh(mergeGeo([at(new THREE.ConeGeometry(0.85, 1.4, 5, 1), 0, -0.9 + UP, 0, 1, 1, 2.6, Math.PI),   // 岩塊＋吊在尖端旁的兩顆小石頭，一個網格
+      at(new THREE.OctahedronGeometry(0.26, 0), 0.25, UP - 1.75, -0.8, 1, 1.7, 1), at(new THREE.OctahedronGeometry(0.2, 0), -0.2, UP - 1.68, 0.7, 1, 1.7, 1)]), std(0x8a7a6a)); mainIsle.add(under);
     [[0.1, -1.0, 0.9], [0.0, 0.0, 1.3], [-0.15, 1.0, 0.8]].forEach(m => { const c = new THREE.Mesh(new THREE.ConeGeometry(0.55, m[2], 5, 1), std(0x7f9f80)); c.position.set(m[0], m[2] / 2 - 0.2 + UP, m[1]); mainIsle.add(c); });
-    const sp = labelSprite('⛰️ 主島', null, { scale: 0.6, bg: 'rgba(255,255,255,0.6)', color: '#5a6a7a' }); sp.position.y = 1.5 + UP; mainIsle.add(sp);
-    const a = Math.PI * (ctx.mainIsle.a != null ? ctx.mainIsle.a : -0.5), R = 28;   // 主島在遠海的哪個方位：預設是島的正後方，打開就看得到（工程顧問 2a 完工審查）
+    const bg = BG(), ring = bg === 'space', cm = ring ? std(0xb9bfd0) : bg === 'sky' && floatLayer && floatLayer.userData.cloudMat || cloudMat0;   // 托雲和背景的雲同一個材質；宇宙沒有背景雲，用藍灰、吃和島一樣的光，不比島亮（美術 10/30）
+    const puffs = ring ? [0, 1, 2, 3, 4].map(i => { const a = i / 5 * Math.PI * 2 + 0.3; return [Math.cos(a) * 0.95, UP - 0.95, Math.sin(a) * 2.1, 0.62]; })
+      : [[0.95, UP - 0.55, -1.5, 0.6], [-0.95, UP - 0.55, -0.2, 0.66], [0.8, UP - 0.55, 1.2, 0.54]];
+    const cl = new THREE.Mesh(mergeGeo(puffs.map(([x, y, z, r]) => at(new THREE.IcosahedronGeometry(r, 0), x, y, z, 1.4, 0.5, 1.4))), cm); cl.userData.shared = !ring; mainIsle.add(cl);   // 海上、天空 3 朵；宇宙 5 朵圍一圈托在島底下
+    if (bg === 'sea') {   // 海面一塊影子，往太陽的反方向偏一點：看得出島和海中間隔了一段天空
+      const sd = new THREE.Vector2(-sun.position.x, -sun.position.z).normalize().multiplyScalar(0.8);
+      const sh = new THREE.Mesh(new THREE.CircleGeometry(1, 12), new THREE.MeshBasicMaterial({ color: 0x2f2a26, transparent: true, opacity: 0.18, depthWrite: false })); lin(sh.material.color);
+      sh.rotation.x = -Math.PI / 2; sh.scale.set(1.2, 3.0, 1); sh.position.set(sd.x, (waterY + 0.04) / 1.6, sd.y); mainIsle.add(sh);
+    }
+    const sp = labelSprite('⛰️ 主島', null, { scale: 0.6, color: '#5a6a7a' }); sp.position.y = 1.5 + UP; mainIsle.add(sp);   // 和其他名牌一樣不透明白底（美術 10/30）
+    sp.material.sizeAttenuation = false; sp.material.fog = false; sp.userData.fixed = sp.scale.x / sp.scale.y; mainLabel = sp; fixMainLabel();   // 名牌固定 12px 字，不隨距離縮放
+    const a = Math.PI * (ctx.mainIsle.a != null ? ctx.mainIsle.a : -0.5), R = 24;   // 主島在遠海的哪個方位：預設是島的正後方，打開就看得到（工程顧問 2a 完工審查）
     mainIsle.position.set(Math.cos(a) * R, 0, Math.sin(a) * R); mainIsle.scale.setScalar(1.6);
     root.add(mainIsle);
   }
@@ -1999,7 +2174,7 @@
   function resize() {
     if (!container) return;
     const w = container.clientWidth, h = container.clientHeight;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); fitLaneTags(); laneDeclutter.mark();
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); fixMainLabel(); fitLaneTags(); laneDeclutter.mark();
     if (!framed && w && h) {      // 直式手機畫面要拉遠一點，整座島才放得下
       framed = true;
       const d = Math.min(62, 31 * Math.pow(Math.max(1, h / w), 0.9) * (ctx.islets && ctx.islets.length ? 1.32 : 1));   // 有衛星小島時再拉遠一點
