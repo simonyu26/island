@@ -1,5 +1,5 @@
 /**
- * 會考小島：訪客參觀頁（visit.html?c=邀請碼）
+ * 實實島：訪客參觀頁（visit.html?c=邀請碼）
  * 訪客只拿得到島主確認過的快照，沒有配對碼，也不能改任何東西。
  * 參觀進度（暱稱、集到的章）只存在訪客自己的瀏覽器。
  */
@@ -87,7 +87,7 @@
   }
   function roommate(sub) { const r = (snap.roommates && snap.roommates[sub]) || {}; return { name: r.name || '', emoji: r.emoji || '' }; }
   function guide() { const g = snap.guide || {}; return { name: g.name || '嚮導', emoji: g.emoji || '🦉' }; }
-  function islandName() { return snap.title || '會考小島'; }
+  function islandName() { return snap.title || '實實島'; }
 
   // 參觀紀錄：每張邀請各自一份
   const progKey = 'visit:' + code;
@@ -133,7 +133,7 @@
         <div class="grow"><b>${esc(g.name)}</b><div class="speech">${esc(V.welcome || '歡迎來到我的小島！')}</div></div></div>
         <label>你的暱稱（只存在這支手機，用來寫在紀念明信片上）</label>
         <input id="nick" maxlength="12" placeholder="例如：小美" value="${esc(p.nick || '')}">
-        <button style="width:100%;margin-top:12px" id="board">🪧 登島參觀</button>
+        <button style="width:100%;margin-top:12px" id="board">🪧 登島拜訪</button>
         <div class="muted" style="margin-top:8px">這是島主確認過、願意分享的樣子。你可以自由逛，但不會改到任何東西。</div></div>`;
     document.getElementById('board').onclick = () => {
       const q = prog(); q.nick = document.getElementById('nick').value.trim().slice(0, 12); saveProg(q);
@@ -324,7 +324,7 @@
     try {
       V = await fetchVisit(); snap = V.snapshot || {};
       if (V.by === 'fam' && snap.kind === 'fam') famSetup();   // FAM_TICKET_v1
-      document.title = islandName() + '・登島參觀';
+      document.title = islandName() + '・登島拜訪';
       viewDock();
     } catch (e) { fail(e.message || String(e)); }
   }

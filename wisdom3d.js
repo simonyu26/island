@@ -1,5 +1,5 @@
 /**
- * 會考小島 3D 智慧島（v2.25）：坐渡船上岸後看到的小島，四位導師的小屋
+ * 實實島 3D 智慧島（v2.25）：坐渡船上岸後看到的小島，四位導師的小屋
  * 依賴 three.min.js 與 OrbitControls.js（同資料夾），由 index.html 在需要時才載入。寫法和 island3d.js 一樣：
  * 顏色用 sRGB 16 進位寫、std() 轉線性再算光，輸出 sRGB＋ACES；標籤 toneMapped:false 才不會變淡。
  * Wisdom3D.mount(container, opts)

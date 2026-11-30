@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="會考小島">
+<meta name="apple-mobile-web-app-title" content="實實島">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>會考小島</title>
+<title>實實島</title>
 <style>
 .tpic{display:inline-flex;flex:none;align-items:center;justify-content:center;border-radius:50%;overflow:hidden;background:#fffaf0;border:2px solid #e8d9c0;box-sizing:border-box}.tpic img{width:100%;height:100%;object-fit:cover;display:block}
   :root {
@@ -593,12 +593,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.35';
+const APP_VERSION = '2.52.36';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.36', date: '2026-11-30', fam: true, guide: '無', items: ['🏝️ App 改名叫「實實島」了，島上的東西都不會變。手機主畫面上的圖示可能還是舊的名字，不影響使用。想換成新名字的話，可以刪掉圖示再重新加入；有的手機重新加入後，要再輸入一次配對碼或家人碼，刪掉之前請先確認配對碼或家人碼記在別的地方。畫面右上角如果顯示『同步中…』，也等它變成『✓ 已存到試算表』再刪。'] },
   { v: '2.52.35', date: '2026-11-30', guide: '無', items: ['🏝️ 從別的島看過去，主島浮在天空裡，下面托著雲，海上看得到它的影子。', '🌌 島的背景多了一點氣氛：天空背景多了幾朵雲；宇宙背景的星星會眨眼，也看得到銀河和流星。設定了減少動態效果，或手機跑起來比較吃力時，會回到原本的樣子：沒有多出來的雲、銀河和流星，星星也不眨。'] },
   { v: '2.52.34', date: '2026-11-30', fam: true, guide: '無', items: ['⚓ 家人自己的島：航海日誌多了「我的航程」，可以記下接下來的旅行、活動和要完成的事；海圖上最多畫 6 個港口，每個港口標上日期。記下的航程，在 App 裡只有你自己看得到。'] },
   { v: '2.52.33', date: '2026-11-29', fam: true, guide: ['島の屋台（素材與料理）'], items: ['🧺 家人自己的島：某個方向當天用專心計時（補登也算）加起來滿 30 分鐘，那個方向的島民會塞一個素材給你（一天一個）。和完成項目拿到的合起來算，每個方向一天最多 3 個。'] },
@@ -2647,7 +2648,7 @@ function wisdomDockCard() {
     const w = welcomeText();
     if (fam) return `<div class="speech" style="margin-top:8px">🪧 ${w ? esc(w) : '歡迎來到智慧島'}<div style="margin-top:6px">${close}</div></div>`;
     return `<div class="speech" style="margin-top:8px">🪧 碼頭的歡迎黑板：訪客上岸第一眼會看到這段話。不用寫名字或聯絡方式喔。
-      <textarea id="wdWelcome" maxlength="120" style="margin-top:6px" placeholder="例如：歡迎來到我的會考小島！這裡每一棟房子都是我讀書蓋出來的，慢慢逛～">${esc(draft.welcome != null ? draft.welcome : w)}</textarea>
+      <textarea id="wdWelcome" maxlength="120" style="margin-top:6px" placeholder="例如：歡迎來到我的實實島！這裡每一棟房子都是我讀書蓋出來的，慢慢逛～">${esc(draft.welcome != null ? draft.welcome : w)}</textarea>
       <div class="row" style="margin-top:6px"><button style="padding:6px 12px;font-size:13px" onclick="saveDockWelcome()">寫上黑板</button>${close}</div></div>`;
   }
   if (k === 'house') {
@@ -8791,7 +8792,7 @@ function viewVisits() {
   return `<div class="card"><h2>🎟️ 邀請朋友來島上</h2><div class="muted">朋友會拿到一張乘船券（連結），可以逛你的 3D 小島、走進你和島民的家。他們不能改任何東西。</div></div>
     <div class="card"><h3>✍️ 歡迎詞</h3><div class="muted">每位訪客到碼頭時，${esc(g.name)}會先唸這段話。</div>
       <div class="row" style="align-items:flex-start;margin-top:8px;flex-wrap:nowrap"><span class="avatar">${g.pic}</span>
-        <textarea id="welcome" maxlength="120" placeholder="例如：歡迎來到我的會考小島！這裡每一棟房子都是我讀書蓋出來的，慢慢逛～">${esc(draft.welcome != null ? draft.welcome : w)}</textarea></div>
+        <textarea id="welcome" maxlength="120" placeholder="例如：歡迎來到我的實實島！這裡每一棟房子都是我讀書蓋出來的，慢慢逛～">${esc(draft.welcome != null ? draft.welcome : w)}</textarea></div>
       <button style="margin-top:8px" onclick="saveWelcomeText()">${w ? '更新歡迎詞' : '存好歡迎詞'}</button></div>
     ${asks.map(v => `<div class="card" style="border:2px solid var(--plum)"><h3>📨 ${esc(v.by)}想邀請「${esc(v.note)}」</h3>
       <div class="muted">同意後連結才會生效，從今天起有效 ${v.days || 7} 天。</div>

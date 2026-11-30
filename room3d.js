@@ -1,5 +1,5 @@
 /**
- * 會考小島 3D 房間：我的家、島民的家的室內
+ * 實實島 3D 房間：我的家、島民的家的室內
  * 依賴 three.min.js 與 OrbitControls.js（同資料夾），由 index.html 在需要時才載入。
  * Room3D.mount(container, opts)
  *   opts = { wall: '#rrggbb', accent: '#rrggbb', items: [{ ic, z: 'wall'|'floor'|'out', cell?, flip? }], visitor: { emoji, img }, visitorCell?, night }

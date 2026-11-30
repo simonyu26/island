@@ -1,5 +1,5 @@
 /**
- * 會考小島 3D 視圖（原型）
+ * 實實島 3D 視圖（原型）
  * 依賴 three.min.js 與 OrbitControls.js（同資料夾），由 index.html 在需要時才載入。
  * Island3D.mount(container, ctx)：把 3D 小島放進 container；ctx 由主程式提供資料與回呼。
  */
