@@ -593,12 +593,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.36';
+const APP_VERSION = '2.52.37';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.37', date: '2026-11-30', fam: true, guide: '無', items: ['🗺️ 3D 小島上，每個地方的名牌改成固定大小，用一條線連到屋頂；點名牌或房子，畫面會先飛過去再打開。設定了減少動態效果的話就不飛；手機跑起來比較吃力時，不飛也不畫線。'] },
   { v: '2.52.36', date: '2026-11-30', fam: true, guide: '無', items: ['🏝️ App 改名叫「實實島」了，島上的東西都不會變。手機主畫面上的圖示可能還是舊的名字，不影響使用。想換成新名字的話，可以刪掉圖示再重新加入；有的手機重新加入後，要再輸入一次配對碼或家人碼，刪掉之前請先確認配對碼或家人碼記在別的地方。畫面右上角如果顯示『同步中…』，也等它變成『✓ 已存到試算表』再刪。'] },
   { v: '2.52.35', date: '2026-11-30', guide: '無', items: ['🏝️ 從別的島看過去，主島浮在天空裡，下面托著雲，海上看得到它的影子。', '🌌 島的背景多了一點氣氛：天空背景多了幾朵雲；宇宙背景的星星會眨眼，也看得到銀河和流星。設定了減少動態效果，或手機跑起來比較吃力時，會回到原本的樣子：沒有多出來的雲、銀河和流星，星星也不眨。'] },
   { v: '2.52.34', date: '2026-11-30', fam: true, guide: '無', items: ['⚓ 家人自己的島：航海日誌多了「我的航程」，可以記下接下來的旅行、活動和要完成的事；海圖上最多畫 6 個港口，每個港口標上日期。記下的航程，在 App 裡只有你自己看得到。'] },
@@ -802,7 +803,7 @@ function perfShow() {
   let el = document.getElementById('perfBox');
   if (!el) { el = document.createElement('div'); el.id = 'perfBox'; el.style.cssText = 'position:fixed;right:8px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:9999;background:rgba(58,42,51,.88);color:#fff;font:12px/1.5 ui-monospace,monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre'; document.body.appendChild(el); }
   const f = ms => ms == null ? '…' : ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : Math.round(ms) + ' ms';
-  el.textContent = 'getState 來回 ' + f(PERF.gs) + (PERF.n > 1 ? '（第 ' + PERF.n + ' 次）' : '') + '\n3D 第一幀　 ' + f(PERF.f3d) + '（從開頁算）';
+  el.textContent = 'getState 來回 ' + f(PERF.gs) + (PERF.n > 1 ? '（第 ' + PERF.n + ' 次）' : '') + '\n問天氣來回 ' + f(PERF.wx) + '（後端幾乎不做事＝固定開銷）' + '\n3D 第一幀　 ' + f(PERF.f3d) + '（從開頁算）';   // PERF_PROBE_v1
 }
 if (PERF) {
   const seen = () => { if (PERF.f3d != null || !document.querySelector('#i3d canvas')) return false;
@@ -812,7 +813,7 @@ if (PERF) {
 }
 async function call(fn, ...args) {
   let res;
-  const t0 = PERF && fn === 'getState' ? performance.now() : null;
+  const t0 = PERF && (fn === 'getState' || fn === 'getWeather') ? performance.now() : null;   // PERF_PROBE_v1：getWeather 也量
   try {
     res = await fetch(window.ISLAND_API_URL, {
       method: 'POST',
@@ -823,7 +824,8 @@ async function call(fn, ...args) {
     throw new Error('連不上小島伺服器，檢查一下網路再試一次');
   }
   const j = await res.json();
-  if (t0 != null) { PERF.gs = performance.now() - t0; PERF.n = (PERF.n || 0) + 1; perfShow(); }
+  if (t0 != null && fn === 'getWeather') { PERF.wx = performance.now() - t0; perfShow(); }   // PERF_PROBE_v1
+  else if (t0 != null) { PERF.gs = performance.now() - t0; PERF.n = (PERF.n || 0) + 1; perfShow(); }
   if (j.error === 'unauthorized') { store.del('islandToken'); showPair('配對碼不對或已經更換，請重新輸入'); throw new Error('需要重新配對'); }
   if (j.error) throw new Error(j.error);
   if (j.result && j.result.weeks) store.set('islandCache', JSON.stringify(j.result));
@@ -7042,7 +7044,7 @@ async function mount3D() {
       ferry: wisdomOn() || mainOpen() ? { open: wisdomOn() && !wisdomTodayDone(), label: '🎈 飛船碼頭', sub: herPortSub(), far: wisdomOn() } : null, onFerry: () => herPort(),
       yatai: !isFamily() || keeperOf('yatai') ? { name: '島の屋台', sub: DISHES.some(canCook) ? '今天可以做料理' : null } : null, onYatai: () => openYatai(),
       hall: !isFamily() || keeperOf('hall') ? (w => ({ name: '音樂廳', lit: w.min > 0, sub: moveActive() && moveActive().k === 'art' ? '計時中 🎵' : null }))(hallWeek()) : null, onHall: () => openHall(),
-      islets: islets().map(x => { const k = keeperOf(x.key); return { key: x.key, slot: x.slot, style: x.style, name: isletName(x), ic: ISLET_STYLES[x.style].ic, keeper: k ? (avText(k.emoji) ? k.emoji + ' ' : '') + k.name : '' }; }), onIslet: openIsle,
+      islets: islets().map(x => { const k = keeperOf(x.key); return { key: x.key, slot: x.slot, style: x.style, name: isletName(x), ic: ISLET_STYLES[x.style].ic, keeper: k ? (avText(k.emoji) ? k.emoji + ' ' : '') + k.name : (isFamily() ? '' : '還沒有管理員') }; }), onIslet: openIsle,
       book: { name: bookTitle(), sub: newCards().length ? '📮 ' + newCards().length + ' 張新明信片' : null }, onBook: () => go('bookstore'),
       marks: landmarkList().map(m => ({ id: m.id, model: m.model, s: m.s, at: m.at })), onMark: id => { const m = landmarkList().find(x => x.id === id); if (m) openBook(m.key); },
       grade: s => D.grades[s] && D.grades[s].level,

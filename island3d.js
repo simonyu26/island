@@ -71,6 +71,147 @@
     buildLayer.children.forEach(m => { if (m.userData.laneTag) m.children.forEach(c => { if (c.visible) out.push(c); }); else if (m.userData.avatar === undefined && m.isGroup) m.children.forEach(c => { if (c.userData.declutter || (m.userData.subject && c.isSprite && c.material.map)) { c.userData.dcKeep = true; out.push(c); } }); });   // 島民名牌、頭像：不淡，小巷名牌讓它們
     return out; });
   const isOff = s => (LY().off || []).indexOf(s) >= 0;
+  // ---------- 首頁方案 B（PLACE_PICK_v1）：島就是選單 ----------
+  // 可以點的地方，照原本 onUp 的先後順序。test：往上找到哪個 userData 就算這個地方；direct：只看被點到的那個物件本身（燈室窗框）；
+  // swallow：比街近就吞掉這一下（她的家：沒有 callback 也不往下判斷，和原本一樣）；arg：帶給 callback 的參數；pick：植木屋一組裡分植物和小屋
+  const PLACE_CB = { mainIsle: 'onMainIsle', home: 'onHome', lamp: 'onLamp', light: 'onLight', mark: 'onMark', book: 'onBook', ferry: 'onFerry', yatai: 'onYatai', hall: 'onHall', islet: 'onIslet', plant: 'onPlant', garden: 'onGarden' };
+  const PICKS = [
+    { key: 'home', test: u => u.home, swallow: true },
+    { key: 'lamp', direct: u => u.lampRoom },
+    { key: 'light', test: u => u.light },
+    { key: 'mark', test: u => u.mark != null, arg: u => u.mark },
+    { key: 'book', test: u => u.book }, { key: 'ferry', test: u => u.ferry }, { key: 'yatai', test: u => u.yatai }, { key: 'hall', test: u => u.hall },
+    { key: 'islet', test: u => u.islet, arg: u => u.islet },
+    { key: 'garden', test: u => u.garden || u.plant, pick: u => [u.plant && ['plant', u.plant], u.garden && ['garden']].filter(Boolean) }];
+  function canPlace(key) { return ctx.onPlace ? !ctx.places || !!ctx.places[key] : !!ctx[PLACE_CB[key]]; }
+  function firePlace(key, arg, at) {
+    const goNow = () => { if (ctx.onPlace) ctx.onPlace(key, arg); else ctx[PLACE_CB[key]](arg); };
+    if (at && flyOk()) flyTo(at, goNow); else goNow();
+  }
+  // 往上找：stopAtSubject 時遇到街（subject）就停，跟原本一樣
+  function upTo(o, test, stopAtSubject) { while (o && !test(o.userData) && !(stopAtSubject && o.userData.subject)) o = o.parent; return o && test(o.userData) ? o : null; }
+  // 名牌（Sprite）屬於哪個地方：照 PICKS 的順序找第一個對得上的
+  function tagPlace(sp) { for (const P of PICKS) { const o = P.direct ? (P.direct(sp.userData) ? sp : null) : upTo(sp, P.test, false); if (!o) continue;
+      if (P.pick) { const c = P.pick(o.userData).find(x => canPlace(x[0])); return c ? { key: c[0], arg: c[1], o } : null; }
+      return canPlace(P.key) || P.swallow ? { key: P.key, arg: P.arg ? P.arg(o.userData) : undefined, o, swallow: P.swallow } : null; }
+    return null; }
+  // ② 名牌連線
+  let tags = [], tagLines = null, tagDots = null, tagDirty = true, tagLast = -1e9, tagNight = null;
+  const TAG_GAP = 16;   // 名牌底邊離屋頂幾個 CSS 像素（連線的長度）
+  const TAG_INK = 0x2f2a26, TAG_INK_A = 0.55, TAG_NIGHT = 0xfffdf8, TAG_NIGHT_A = 0.6, TAG_PX = 2, TAG_DOT = 5, TAG_TIP = 5;   // 色票：美術 10/29（墨、和紙白）
+  const placeDeclutter = labelDeclutter(() => tags.filter(t => t.sp.visible).map(t => t.sp));
+  // 名牌重畫：和紙底 #fffdf8 0.9（美術 10/30）；一行 74 高（字 44，畫在螢幕 20px 高時字約 12px）、兩行 120 高
+  function tagTex(text, sub, color) {
+    const cv = document.createElement('canvas'), g = cv.getContext('2d'), font = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+    g.font = `700 44px ${font}`; const w1 = g.measureText(text).width; let w2 = 0; if (sub) { g.font = `500 32px ${font}`; w2 = g.measureText(sub).width; }
+    const W = Math.ceil(Math.max(w1, w2) + 44), H = sub ? 120 : 74; cv.width = W; cv.height = H;
+    g.fillStyle = 'rgba(255,253,248,0.9)'; roundRect(g, 2, 2, W - 4, H - 4, sub ? 22 : 18); g.fill();
+    g.fillStyle = color || '#741b47'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 44px ${font}`; g.fillText(text, W / 2, sub ? 40 : H / 2);
+    if (sub) { g.font = `500 32px ${font}`; g.fillStyle = '#8a6a7a'; g.fillText(sub, W / 2, 88); }
+    const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4; if (CM) tex.encoding = THREE.sRGBEncoding; tex.userData = { ar: W / H, px: sub ? 42 : 20 }; return tex;
+  }
+  // 副標出不出現：看鏡頭到中心的距離，跟預設距離比；進 0.6 倍、出 0.66 倍（遲滯，不在門檻附近閃，工程顧問 10/30）
+  let tagD0 = 0, tagTwo = false, tagTexs = [];
+  function tagLines2(force) {
+    const d = camera.position.distanceTo(controls.target); if (!tagD0) tagD0 = d;
+    const two = tagTwo ? d < tagD0 * 0.66 : d < tagD0 * 0.6; if (two === tagTwo && !force) return; tagTwo = two;
+    tags.forEach(t => { const sp = t.sp, want = two && sp.userData.tex2 ? sp.userData.tex2 : sp.userData.tex1; if (sp.userData.two === want) return; sp.userData.two = want;
+      sp.material.map = want; sp.material.needsUpdate = true; sp.userData.px = want.userData.px; sp.userData.ar = want.userData.ar; fitFlat(sp); });
+    tagDirty = true; placeDeclutter.mark();
+  }
+  function collectTags() {
+    const oldTexs = tagTexs; tagTexs = []; tags = []; scene.updateMatrixWorld(true);   // 剛蓋好的東西還沒畫過，先把位置算好
+    const sps = []; root.traverse(o => { if (o.isSprite && o.visible && o.parent !== mainIsle && PICKS.some(P => (P.direct || P.test)(o.userData))) sps.push(o); });   // 只收自己帶地方旗標的名牌（先收齊再搬進錨點，不在走訪中改樹）
+    sps.forEach(o => {
+      const pl = tagPlace(o); if (!pl || pl.swallow && !canPlace(pl.key)) return;
+      // 不隨距離縮放；重畫成和紙底兩種：一行（20px 高、字 12px、左右留白 6px）、兩行（42px，副標約 11px）。預設鏡頭只顯示一行，拉近到 0.6 倍以內才出副標（美術 10/30）
+      if (!o.userData.tex1) { const L = o.userData.lbl || {}; o.userData.tex1 = tagTex(L.text || '', null, L.color); o.userData.tex2 = L.sub ? tagTex(L.text || '', L.sub, L.color) : null;
+        if (o.material.map) o.material.map.dispose(); o.material.sizeAttenuation = false; o.renderOrder = 11; o.userData.two = null; }
+      tagTexs.push(o.userData.tex1); if (o.userData.tex2) tagTexs.push(o.userData.tex2);
+      // 錨點（給 12/10 搬建物）：同一層裡帶同一個地方旗標、離名牌水平最近的 group；名牌搬進錨點底下，搬建物只要動錨點，名牌、連線、點選都跟著走
+      const flagOf = u => PICKS.find(P => (P.direct || P.test)(u)), F = flagOf(o.userData), at = new THREE.Vector3(); if (o.userData.base) at.copy(o.parent.localToWorld(o.userData.base.clone())); else o.getWorldPosition(at);   // 用名牌原本的位置（不是推過、抬高過的）
+      let anchor = o.userData.anchor || null, best = 1e9;
+      if (!anchor) { const want = F.arg ? F.arg(o.userData) : F.key; anchor = o.parent.children.find(c => c !== o && c.userData.placeRoot != null && (c.userData.placeRoot === want || F.key === 'light' && c.userData.placeRoot === 'lamp')) || null; }   // 12/10 主串在最外層 group 標 userData.placeRoot（小島標小島 key），優先用它
+      if (!anchor) o.parent.children.forEach(c => {   // 備案：沒標 placeRoot 時，挑同一層帶同一個旗標、離名牌最近的 group
+        if (c === o || c.isSprite || !c.isObject3D || flagOf(c.userData) !== F || (F.arg && F.arg(c.userData) !== F.arg(o.userData))) return;
+        const w = c.getWorldPosition(new THREE.Vector3()), dd = Math.hypot(w.x - at.x, w.z - at.z); if (dd < best) { best = dd; anchor = c; } });
+      if (anchor && o.parent !== anchor) { anchor.attach(o); o.userData.anchor = anchor; }
+      // 屋頂：名牌正下方（水平 1.2 以內）同一層網格的最高點
+      const b = new THREE.Box3(); let top = null; const grp = anchor ? anchor.parent : o.parent;
+      grp.traverse(m => { if (!m.isMesh || !m.visible || m.userData.tagLine) return; b.setFromObject(m);
+        if (at.x < b.min.x - 1.2 || at.x > b.max.x + 1.2 || at.z < b.min.z - 1.2 || at.z > b.max.z + 1.2) return; const y = Math.min(b.max.y, at.y - 0.3); top = top == null ? y : Math.max(top, y); });
+      if (top == null) return;
+      tags.push({ sp: o, key: pl.key, arg: pl.arg, top, anchor, dy: anchor ? top - anchor.getWorldPosition(new THREE.Vector3()).y : 0 }); });
+    oldTexs.forEach(x => { if (tagTexs.indexOf(x) < 0) x.dispose(); });   // 被拆掉的名牌，另外畫的那一張也還給 GPU
+    tagLines2(true);
+    const n = tags.length;
+    if (!tagLines) {
+      tagLines = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: TAG_INK, transparent: true, opacity: TAG_INK_A, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+      tagDots = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: TAG_INK, size: TAG_DOT, sizeAttenuation: false, toneMapped: false }));
+      tagLines.renderOrder = 9; tagLines.frustumCulled = false; tagDots.frustumCulled = false; tagLines.userData.tagLine = tagDots.userData.tagLine = true;
+      lin(tagLines.material.color); lin(tagDots.material.color); scene.add(tagLines); scene.add(tagDots); }
+    tagLines.geometry.dispose(); tagDots.geometry.dispose();
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 9 * 3), 3)); tagLines.geometry = lg;   // 每條：長條 2 個三角形＋尖角 1 個
+    const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); tagDots.geometry = dg;
+    tagDirty = true; placeDeclutter.mark();
+  }
+  const _r = new THREE.Vector3(), _p = new THREE.Vector3(), _ws = new THREE.Vector3();
+  let tagEdgeAt = -1e9, tagEdgeDirty = true;
+  function tagEdges(now) {
+    if (!tagEdgeDirty || now - tagEdgeAt < 100) return; tagEdgeDirty = false; tagEdgeAt = now;
+    const W = container.clientWidth || 1, H = container.clientHeight || 1; let moved = false;
+    // 沒推之前的位置：直接投影屋頂上那一點（不用「現在位置減 shift」反推，透視下推得很遠時會越推越偏）；離畫面太遠的不推
+    tags.forEach(t => { const U = t.sp.userData; if (U.base) { _p.copy(U.base); t.sp.parent.localToWorld(_p); _p.y = t.top; } else t.sp.getWorldPosition(_p); _p.project(camera);
+      const x = (_p.x + 1) / 2 * W, half = (U.px || 20) * (U.ar || 1) / 2, far = _p.z > 1 || _p.z < -1 || x < -W || x > 2 * W || Math.abs(_p.y) > 1.2;
+      const s = far ? 0 : x - half < 8 ? 8 - (x - half) : x + half > W - 8 ? (W - 8) - (x + half) : 0; if (Math.abs(s - (t.sp.userData.shift || 0)) > 0.5) { t.sp.userData.shift = s; moved = true; } });
+    if (moved) { tagDirty = true; placeDeclutter.mark(); }
+  }
+  function updateTags(now) {
+    if (!tagLines) return;
+    const low = window.FpsGuard && FpsGuard.level() >= 2; tagLines.visible = tagDots.visible = !low && tags.length > 0; if (low) return;
+    const night = envNow.phase === 'night'; if (night !== tagNight) { tagNight = night;
+      tagLines.material.color.setHex(night ? TAG_NIGHT : TAG_INK); tagLines.material.opacity = night ? TAG_NIGHT_A : TAG_INK_A; tagDots.material.color.setHex(night ? TAG_NIGHT : TAG_INK); lin(tagLines.material.color); lin(tagDots.material.color); }
+    if (!tagDirty && !flyAnim) return; tagDirty = false; tagLast = now;   // 鏡頭動了才算（工程顧問 10/29：頂點只在 change 時算；淡化另外每 100ms 一次）
+    const H = container.clientHeight || 1, k = 2 * Math.tan(camera.fov * Math.PI / 360) / H;   // 一個 CSS 像素在距離 1 的世界長度
+    _r.setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
+    const L = tagLines.geometry.attributes.position.array, D = tagDots.geometry.attributes.position.array;
+    tags.forEach((t, i) => { if (t.anchor) t.top = t.anchor.getWorldPosition(_p).y + t.dy;   // 錨點被搬了，屋頂高度跟著
+      t.sp.getWorldPosition(_p); const d = _p.distanceTo(camera.position), px = d * k, hp = t.sp.userData.px || 22;
+      // 名牌浮在屋頂上方 TAG_GAP 像素（螢幕上的距離固定，拉遠拉近都看得到連線）
+      // 錨點正上方（貼邊的名牌照 userData.shift 像素往內推，連線斜過去還是指到屋頂）
+      const U = t.sp.userData; if (!U.base) U.base = t.sp.position.clone(); const sh = (U.shift || 0) * px;   // base：名牌原本的位置（只記一次）
+      const root0 = t.sp.parent.localToWorld(U.base.clone()); root0.y = t.top;
+      _p.set(root0.x + _r.x * sh, t.top + (TAG_GAP + hp / 2) * px, root0.z + _r.z * sh); t.sp.position.copy(t.sp.parent.worldToLocal(_p.clone())); t.sp.updateMatrixWorld();
+      const yb = _p.y - hp / 2 * px, y0 = t.top + 0.05, w = TAG_PX / 2 * px, tw = 4 * px, th = TAG_TIP * px;
+      const x = _p.x, z = _p.z, x0 = root0.x, z0 = root0.z, rx = _r.x, rz = _r.z, ys = Math.max(y0, yb - th), o = i * 27;
+      const put = (j, bx, bz, y, sx) => { L[o + j * 3] = bx + rx * sx; L[o + j * 3 + 1] = y; L[o + j * 3 + 2] = bz + rz * sx; };
+      put(0, x0, z0, y0, -w); put(1, x0, z0, y0, w); put(2, x, z, ys, w); put(3, x0, z0, y0, -w); put(4, x, z, ys, w); put(5, x, z, ys, -w);   // 連線（屋頂到尖角）
+      put(6, x, z, yb, -tw); put(7, x, z, yb, tw); put(8, x, z, ys, 0);   // 名牌底邊中央的小尖角
+      D[i * 3] = x0; D[i * 3 + 1] = y0; D[i * 3 + 2] = z0;
+    });
+    tagLines.geometry.attributes.position.needsUpdate = true; tagDots.geometry.attributes.position.needsUpdate = true;
+    tagLines.geometry.computeBoundingSphere();
+  }
+  // 名牌的點擊範圍：螢幕上的方框，至少 44px 高、44px 寬（被房子擋住也點得到）；淡掉的（重疊在後面的）不算
+  function placeTagAt(cx, cy) {
+    const rect = renderer.domElement.getBoundingClientRect(); let best = null;
+    tags.forEach(t => { if (!t.sp.visible || t.sp.material.opacity < 0.7) return; t.sp.getWorldPosition(_p); const d = _p.distanceTo(camera.position); _p.project(camera); if (_p.z > 1) return;
+      const x = rect.left + (_p.x + 1) / 2 * rect.width, y = rect.top + (1 - _p.y) / 2 * rect.height, h = Math.max(44, t.sp.userData.px || 0), w = Math.max(44, (t.sp.userData.px || 0) * (t.sp.userData.ar || 1));
+      if (Math.abs(cx - x) * 2 <= w && Math.abs(cy - y) * 2 <= h && (!best || d < best.d)) best = { t, d }; });
+    return best && best.t;
+  }
+  // ③ 鏡頭飛過去：約 0.6 秒、ease-in-out；回首頁時從那裡飛回原本的位置
+  let flyAnim = null, flyBack = null;
+  function flyOk() { return !CALM && ctx.fly !== false && !(window.FpsGuard && FpsGuard.level() >= 2) && !!controls; }
+  function flyTo(at, done) {
+    const t0 = controls.target.clone(), c0 = camera.position.clone(), t1 = at.clone(), c1 = t1.clone().add(c0.clone().sub(t0).multiplyScalar(0.42));
+    flyBack = { t: t0, c: c0 }; flyAnim = { t0, c0, t1, c1, s: performance.now(), d: 600, done }; controls.enabled = false; controls.autoRotate = false;
+  }
+  function flyStep() {
+    if (!flyAnim) return; const f = flyAnim, k = Math.min(1, (performance.now() - f.s) / f.d), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+    controls.target.lerpVectors(f.t0, f.t1, e); camera.position.lerpVectors(f.c0, f.c1, e);
+    if (k >= 1) { flyAnim = null; controls.enabled = true; if (f.done) f.done(); }
+  }
   // 天色與天氣
   let homeLayer, homeSig = '', walkLayer, walkSig = '';
   // 燈塔（學習中心）：岬角上的燈塔、海灘的漂流瓶、海上的紙燈籠
@@ -200,7 +341,7 @@
     g.font = `700 44px ${font}`; g.fillText(text, W / 2, sub ? 40 : H / 2);
     if (sub) { g.font = `500 ${subPx}px ${font}`; g.fillStyle = '#8a6a7a'; g.fillText(sub, W / 2, 88); }
     const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4; if (CM) tex.encoding = THREE.sRGBEncoding;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, toneMapped: false }));
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, toneMapped: false })); sp.userData.lbl = { text, sub, color: opts.color };   // PLACE_PICK_v1
     const k = (opts.scale || 1) * 0.012;
     sp.scale.set(W * k, H * k, 1); sp.renderOrder = 10;
     if (opts.px) { sp.material.sizeAttenuation = false; sp.userData.px = opts.px; sp.userData.ar = W / H; sp.renderOrder = 12; fitFlat(sp); }   // FAM_LANES_v1
@@ -1329,7 +1470,7 @@
       g.position.set(Math.cos(a) * ISLET_R, 0, Math.sin(a) * ISLET_R); g.rotation.y = -a + Math.PI / 2;
       isletLayer.add(g);
       const br = drumBridge(a); br.userData.islet = it.key; isletLayer.add(br);
-      const lb = labelSprite(it.ic + ' ' + it.name, it.keeper || '還沒有管理員', { scale: 0.75, color: '#3a2a33' });
+      const lb = labelSprite(it.ic + ' ' + it.name, it.keeper || '', { scale: 0.75, color: '#3a2a33' });   // KEEPER_SUB_v1：沒有管理員時不補字（她的島由 index.html 傳「還沒有管理員」，家人島、訪客留空）
       lb.position.set(Math.cos(a) * ISLET_R, 3.0, Math.sin(a) * ISLET_R); lb.userData.islet = it.key; isletLayer.add(lb);
     });
     if (controls) controls.maxDistance = L.length ? 66 : 50;
@@ -2078,33 +2219,18 @@
     const hits = ray.intersectObjects(root.children, true);
     const tagAt = hits.findIndex(h => h.object.visible && h.object.parent && h.object.parent.userData.laneTag);   // FAM_LANES_v1
     if (tagAt > 0) hits.unshift(Object.assign({}, hits.splice(tagAt, 1)[0], { distance: 0 }));
-    if (hits.length && ctx.onMainIsle) { let o = hits[0].object; while (o && !o.userData.mainIsle) o = o.parent; if (o) { ctx.onMainIsle(); return; } }
-    const homeHit = hits.find(h => { let o = h.object; while (o && !o.userData.home && !o.userData.subject) o = o.parent; return o && o.userData.home; });
-    const hit = hits.find(h => {
-      let o = h.object; while (o && !o.userData.subject) o = o.parent; return !!o;
-    });
-    if (homeHit && (!hit || homeHit.distance <= hit.distance)) { if (ctx.onHome) ctx.onHome(); return; }
-    const lampHit = hits.find(h => h.object.userData.lampRoom);
-    if (lampHit && ctx.onLamp && (!hit || lampHit.distance <= hit.distance)) { ctx.onLamp(); return; }
-    const lightHit = hits.find(h => { let o = h.object; while (o && !o.userData.light && !o.userData.subject) o = o.parent; return o && o.userData.light; });
-    if (lightHit && ctx.onLight && (!hit || lightHit.distance <= hit.distance)) { ctx.onLight(); return; }
-    const mHit = hits.find(h => { let o = h.object; while (o && o.userData.mark == null && !o.userData.subject) o = o.parent; return o && o.userData.mark != null; });
-    if (mHit && ctx.onMark && (!hit || mHit.distance <= hit.distance)) { let o = mHit.object; while (o.userData.mark == null) o = o.parent; ctx.onMark(o.userData.mark); return; }
-    const bHit = hits.find(h => { let o = h.object; while (o && !o.userData.book && !o.userData.subject) o = o.parent; return o && o.userData.book; });
-    if (bHit && ctx.onBook && (!hit || bHit.distance <= hit.distance)) { ctx.onBook(); return; }
-    const fHit = hits.find(h => { let o = h.object; while (o && !o.userData.ferry && !o.userData.subject) o = o.parent; return o && o.userData.ferry; });
-    if (fHit && ctx.onFerry && (!hit || fHit.distance <= hit.distance)) { ctx.onFerry(); return; }
-    const yHit = hits.find(h => { let o = h.object; while (o && !o.userData.yatai && !o.userData.subject) o = o.parent; return o && o.userData.yatai; });
-    if (yHit && ctx.onYatai && (!hit || yHit.distance <= hit.distance)) { ctx.onYatai(); return; }
-    const hHit = hits.find(h => { let o = h.object; while (o && !o.userData.hall && !o.userData.subject) o = o.parent; return o && o.userData.hall; });
-    if (hHit && ctx.onHall && (!hit || hHit.distance <= hit.distance)) { ctx.onHall(); return; }
-    const iHit = hits.find(h => { let o = h.object; while (o && !o.userData.islet && !o.userData.subject) o = o.parent; return o && o.userData.islet; });
-    if (iHit && ctx.onIslet && (!hit || iHit.distance <= hit.distance)) { let o = iHit.object; while (!o.userData.islet) o = o.parent; ctx.onIslet(o.userData.islet); return; }
-    const gHit = hits.find(h => { let o = h.object; while (o && !o.userData.garden && !o.userData.plant && !o.userData.subject) o = o.parent; return o && (o.userData.garden || o.userData.plant); });
-    if (gHit && (!hit || gHit.distance <= hit.distance)) {
-      let o = gHit.object; while (!o.userData.garden && !o.userData.plant) o = o.parent;
-      if (o.userData.plant && ctx.onPlant) { ctx.onPlant(o.userData.plant); return; }
-      if (o.userData.garden && ctx.onGarden) { ctx.onGarden(); return; }
+    const tg = placeTagAt(e.clientX, e.clientY);   // PLACE_PICK_v1：名牌（44px 方框）先算
+    if (tg) { tg.sp.getWorldPosition(_p); firePlace(tg.key, tg.arg, _p.clone().setY(tg.top)); return; }
+    for (let i = hits.length - 1; i >= 0; i--) if (tags.some(t => t.sp === hits[i].object)) hits.splice(i, 1);   // 名牌只用上面的方框判斷（淡掉的名牌不擋下面的東西）
+    if (hits.length && canPlace('mainIsle')) { let o = hits[0].object; while (o && !o.userData.mainIsle) o = o.parent; if (o) { firePlace('mainIsle'); return; } }
+    const hit = hits.find(h => { let o = h.object; while (o && !o.userData.subject) o = o.parent; return !!o; });
+    for (const P of PICKS) {
+      const h = hits.find(x => P.direct ? P.direct(x.object.userData) : upTo(x.object, P.test, true));
+      if (!h || hit && h.distance > hit.distance) continue;
+      const o = P.direct ? h.object : upTo(h.object, P.test, true);
+      if (P.pick) { const c = P.pick(o.userData).find(x => canPlace(x[0])); if (c) { firePlace(c[0], c[1], h.point); return; } continue; }
+      if (canPlace(P.key)) { firePlace(P.key, P.arg ? P.arg(o.userData) : undefined, h.point); return; }
+      if (P.swallow) return;
     }
     if (!hit) { unselect(); return; }   // 點空白處：收起拱橋和選取
     let o = hit.object; while (!o.userData.subject) o = o.parent;
@@ -2174,7 +2300,7 @@
   function resize() {
     if (!container) return;
     const w = container.clientWidth, h = container.clientHeight;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); fixMainLabel(); fitLaneTags(); laneDeclutter.mark();
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); fixMainLabel(); fitLaneTags(); laneDeclutter.mark(); tags.forEach(t => fitFlat(t.sp)); tagDirty = true;
     if (!framed && w && h) {      // 直式手機畫面要拉遠一點，整座島才放得下
       framed = true;
       const d = Math.min(62, 31 * Math.pow(Math.max(1, h / w), 0.9) * (ctx.islets && ctx.islets.length ? 1.32 : 1));   // 有衛星小島時再拉遠一點
@@ -2199,7 +2325,7 @@
       else { const e = 1 - Math.pow(1 - t, 3); p.m.scale.setScalar(Math.max(0.01, e * (p.to || 1) * (1 + 0.15 * Math.sin(t * Math.PI)))); }
       return t < 1;
     });
-    controls.update();
+    flyStep(); controls.update(); if (tags.length) { tagEdges(performance.now()); tagLines2(); placeDeclutter.tick(performance.now(), realDt); } updateTags(performance.now());   // PLACE_PICK_v1
     if (laneTags.length) { const far = camera.position.length() > 42;   // FAM_LANES_v1：拉遠時只顯示小巷名
       if (far !== laneFar) { laneFar = far; laneTags.forEach(t => t.children.forEach(c => { c.visible = c.userData.laneFull ? !far : far; })); laneDeclutter.mark(); }
       laneDeclutter.tick(performance.now(), realDt); }
@@ -2225,6 +2351,7 @@
       controls.minDistance = 12; controls.maxDistance = 50; controls.maxPolarAngle = 1.25;
       controls.autoRotate = true; controls.autoRotateSpeed = 0.5;
       controls.addEventListener('change', () => laneDeclutter.mark());   // FAM_LANES_v1
+      controls.addEventListener('change', () => { tagDirty = true; tagEdgeDirty = true; placeDeclutter.mark(); });   // PLACE_PICK_v1
       renderer.domElement.addEventListener('pointerdown', onDown);
       renderer.domElement.addEventListener('pointerup', onUp);
       window.addEventListener('resize', resize);
@@ -2243,6 +2370,8 @@
     floatFix();
     shadowDirty = true;
     if (selected && ctx.onSelect) ctx.onSelect(selected);
+    collectTags();   // PLACE_PICK_v1
+    if (flyBack && flyOk()) { const fb = flyBack; flyBack = null; flyAnim = { t0: controls.target.clone(), c0: camera.position.clone(), t1: fb.t, c1: fb.c, s: performance.now(), d: 600 }; controls.enabled = false; } else if (flyBack) { controls.target.copy(flyBack.t); camera.position.copy(flyBack.c); flyBack = null; }
     if (!running) { running = true; clock.getDelta(); loop(); }
   }
 
@@ -2250,7 +2379,7 @@
   function setWeek(i, animate) {
     weekIdx = i;
     signature = '';
-    buildDynamic(animate !== false); floatFix(); shadowDirty = true;
+    buildDynamic(animate !== false); floatFix(); shadowDirty = true; collectTags();
   }
 
   // 主島剪影在畫面上的位置（看不到時是 null），端到端測試點剪影用
@@ -2270,5 +2399,9 @@
     }
     return null;
   }
-  window.Island3D = { HQ, mount, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
+  function tagsAt() { const r = renderer.domElement.getBoundingClientRect(); return tags.map(t => { t.sp.getWorldPosition(_p); _p.project(camera); return { key: t.key, arg: t.arg, x: r.left + (_p.x + 1) / 2 * r.width, y: r.top + (1 - _p.y) / 2 * r.height, on: _p.z < 1 && t.sp.visible, op: t.sp.material.opacity, h: Math.max(44, t.sp.userData.px || 0), w: Math.max(44, (t.sp.userData.px || 0) * (t.sp.userData.ar || 1)) }; }); }
+  // 12/10 搬建物的介面（PLACE_PICK_v1）：placeAnchor(key, arg) 回傳那個地方的錨點 group；只改它的 position／rotation.y，改完呼叫 placesMoved()
+  function placeAnchor(key, arg) { const t = tags.find(x => x.key === key && (arg == null || x.arg === arg)); return t ? t.anchor : null; }
+  function placesMoved() { scene.updateMatrixWorld(true); tagDirty = true; placeDeclutter.mark(); }
+  window.Island3D = { HQ, mount, tagsAt, flying: () => !!flyAnim, placeAnchor, placesMoved, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
 })();
