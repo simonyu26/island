@@ -334,6 +334,7 @@
   .hanko { display: inline-flex; width: 30px; height: 30px; border: 2px solid #c0392b; border-radius: 50%; color: #c0392b; font-weight: 700; align-items: center; justify-content: center; transform: rotate(-8deg); }
   .greet { position: fixed; inset: 0; background: rgba(60, 20, 45, .35); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; animation: fadeIn .3s; }
   .greet-card { background: #fff; border-radius: 24px; padding: 22px 18px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.2); animation: popIn .45s cubic-bezier(.2,1.4,.4,1); }
+  .pollx{position:relative}.pollx::after{content:'';position:absolute;inset:-13px -2px}.pollo{display:block;width:100%;min-height:44px;text-align:left;margin-top:6px;padding:8px 12px;border:2px solid transparent}.pollo.on{border-color:var(--plum)}#poll .greet-card{max-height:92vh;overflow-y:auto;box-sizing:border-box}
   .greet-pic { font-size: 64px; line-height: 1; } .greet-pic .pic { width: 84px; height: 84px; }
   @keyframes fadeIn { from { opacity: 0; } } @keyframes popIn { from { transform: scale(.7); opacity: 0; } }
   .exq img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--plum-light); border-radius: 10px; margin: 10px 0 6px; }
@@ -596,12 +597,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.40';
+const APP_VERSION = '2.52.41';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.41', date: '2026-12-02', guide: '無', items: ['💬 12/9 起，快問快答做滿 3 輪以後，首頁會出現幾個小問題，問你快問快答的倒數和秒數、理化的單元，還有功能好不好找。可以晚點再填，也可以不填。你的答案先只存在你填問卷的那支手機裡，按了「分享給爸爸」，爸爸才看得到。'] },
   { v: '2.52.40', date: '2026-12-02', guide: ['島の屋台（素材與料理）'], items: ['🏮 屋台多了 16 道新料理：紅豆湯圓、跨年蕎麥麵、刈包、年糕、三色糰子、櫻餅、潤餅，只在節日前後出現，過了就收起來，到時候會再來；另外有虱目魚粥、紫蘇飯糰、鹽烤魚定食，一年四季都能做；還有六位智慧島老師的私房菜，拿到老師給的珍品就學得會。做好的料理還是可以送人、賣掉。'] },
   { v: '2.52.39', date: '2026-12-01', guide: '無', items: ['🔒 從這一版起，問卷填完後，答案先只存在你填問卷的那支手機裡，在 App 裡只有你自己看得到。要不要分享給爸爸，由你決定：按了「分享」才會送出去，分享之後就沒辦法再收回來。想看自己的答案，或想分享，到「更多」裡的「我的問卷」。11/3 填的那一份，是在這之前就交出去的，爸爸看得到。'] },
   { v: '2.52.38', date: '2026-12-01', fam: true, guide: '無', items: ['🏝️ 你邀請來的訪客，也看得到你的衛星小島了：名牌上寫著小島的名字，請了管理員的話，也會寫管理員的名字。'] },
@@ -3264,7 +3266,102 @@ function greetFallback() {
 }
 const GUARDIAN_ = '爸爸';   // 監護人稱謂（只定義一次）
 // POLL1102_OFF：11/2 家長問卷已收回（她填好了；後端 savePoll 先留著）
+// POLL_RECALL_v1
+// 問卷複選題（理化單元問卷 q4／q5，週會 D2；美術、文案 168 定）。快問快答串的 pollDraw 遇到 q.multi 就呼叫 pollMultiHtml。
+// 依賴外框的兩個全域：pollA（答案物件，這裡存字母陣列）、pollDraw()（重畫）。
+// 同一個選項不能和 q.excl 那題同時勾：那題勾了的列 aria-disabled、變灰、右邊（≤360px 時下一行）寫 q.exclNote。取消後立刻恢復可勾。
+const POLL_MULTI_CSS = `.pq{display:flex;align-items:center;width:100%;min-height:44px;box-sizing:border-box;text-align:left;margin-top:6px;padding:8px 12px;border-radius:12px;background:#fff;border:1px solid #d8d4ce;color:var(--ink);font-size:15px;cursor:pointer}
+.pq[aria-checked="true"]{border:2px solid var(--plum);background:var(--plum-light);padding:7px 11px}
+.pq[aria-checked="true"]::before{content:'✓';color:var(--plum);font-weight:700;margin-right:6px}
+.pq[aria-disabled="true"]{background:#f3f1ee;color:#5f5a55;border-style:dashed;cursor:default}
+.pq .why{margin-left:auto;font-size:12px;color:var(--muted);padding-left:8px;white-space:nowrap}
+@media (max-width:360px){.pq[aria-disabled="true"]{flex-direction:column;align-items:flex-start}.pq .why{margin-left:0;padding-left:0}}
+.pbar{position:sticky;bottom:0;background:#fff;border-top:1px solid #d8d4ce;margin-top:10px;padding-top:10px}`;
+function pollMultiCss() { if (!document.getElementById('pollMultiCss')) document.head.appendChild(Object.assign(document.createElement('style'), { id: 'pollMultiCss', textContent: POLL_MULTI_CSS })); }
+function pollMultiHtml(q, ans, other) {
+  pollMultiCss();
+  const a = Array.isArray(ans) ? ans : [], o = Array.isArray(other) ? other : [];
+  return (q.sub ? `<div class="muted" style="font-size:12px">${esc(q.sub)}</div>` : '') + `<div role="group" aria-label="${esc(q.title)}">` + q.options.map(([k, t]) => {
+    const off = o.indexOf(k) >= 0, on = !off && a.indexOf(k) >= 0, did = 'pqw_' + q.id + '_' + k;
+    return `<div class="pq" role="checkbox" tabindex="${off ? -1 : 0}" aria-checked="${on}"${off ? ` aria-disabled="true" aria-describedby="${did}"` : ''} data-q="${q.id}" data-k="${k}" onclick="pollMultiTap(this)" onkeydown="if(event.key===' '||event.key==='Enter'){event.preventDefault();pollMultiTap(this)}"><span>${esc(t)}</span>${off ? `<span class="why" id="${did}">${esc(q.exclNote || '')}</span>` : ''}</div>`;
+  }).join('') + '</div>';
+}
+function pollMultiTap(el) {
+  if (el.getAttribute('aria-disabled') === 'true') return;
+  const q = el.dataset.q, k = el.dataset.k, cur = Array.isArray(pollA[q]) ? pollA[q].slice() : [];
+  const i = cur.indexOf(k); if (i >= 0) cur.splice(i, 1); else cur.push(k);
+  pollA[q] = cur; pollDraw();
+  const again = document.querySelector(`.pq[data-q="${q}"][data-k="${k}"]`); if (again) again.focus();   // 重畫後焦點留在同一列
+}
+// 11/30 v2（POLL_HOLD 先看後分享，R2 新檔名；ff10f5f3 作廢）：第 4 題說明改成「答案先只存在這支手機…」
+// 理化單元問卷（週會 D2）：併進 poll:2026-12-09 的第 4、5 題。快問快答串的問卷外框讀這份資料。
+// 欄位：id 題號鍵；head 這題前面的小標（只有第 4 題有）；intro 小標下的說明；title 題目；multi 可複選；
+// none 可以都不勾就下一題；excl 互斥的另一題 id（同一個選項不能兩題都勾，畫面上變灰、不能點）；exclNote 被擋時右邊的註明；
+// options [字母, 文字]。答案存成字母陣列，例如 q4: ['a','d']、q5: []。
+const POLL_PHYS = (() => {
+  const U = ['基本測量與密度', '物質的分類、溶液與溶解度', '波動與聲音', '光（反射、折射、透鏡成像）', '溫度與熱（比熱、熱的傳播、熱膨脹）',
+    '原子、元素與化學反應', '氧化與還原', '電解質與酸鹼鹽', '反應速率與化學平衡', '有機化合物', '直線運動與牛頓運動定律', '功與能、簡單機械',
+    '力與壓力（浮力、大氣壓力）', '電路與歐姆定律、電流的效應'];
+  const opts = U.map((t, i) => [String.fromCharCode(97 + i), t]);   // a～n
+  return [
+    { id: 'q4', head: '魏老想先問你一件事', get intro() { const g = typeof GUARDIAN_ === 'string' ? GUARDIAN_ : '家人'; return '魏老的實驗桌 1/2 開張，一週一個實驗。先告訴我你對哪些單元比較熟，我好排順序，從你熟的開始。這不是考試，沒有對錯，可以都不勾。你的答案先只存在這支手機，要不要分享給' + g + '由你決定；分享之後，' + g + '才會用來排實驗的順序，排的時候會請 AI 幫忙看。家人島看不到，也不會放進任何報告。'; },   // POLL_HOLD_v1：先看後分享（文案審查要看；GUARDIAN_ 在畫面用到時才讀）
+      title: '哪幾個單元你比較熟，可以先從那裡開始？', multi: true, none: true, excl: 'q5', exclNote: '第 5 題勾了', options: opts },
+    { id: 'q5', title: '哪幾個單元，你希望魏老講慢一點？', sub: '第 4 題勾了的單元這裡不能勾；回上一題取消，就可以勾。',
+      multi: true, none: true, excl: 'q4', exclNote: '第 4 題勾了', options: opts }];
+})();
+// 送出後（整份問卷的最後一頁，接在快問快答的謝詞後面）：
+const POLL_PHYS_DONE = ['1/2 實驗桌開張後，頁面上有「改一下我的答案」。', '已經排好的那幾講不會再動。'];
+// POLL_RECALL 第 6 題（找功能）：照 POLL_PHYS 的物件格式，接在 POLL_Q 後面。單選（不寫 multi）、答案存單一字母 'a'～'e'。
+// 文案 259（11/21）：選項照 App 字樣、補「有的沒用過，不知道」；隱私句要寫成「第 6 題…」且寫出誰看得到（背誦串在外框處理）。
+const POLL_Q6 = { id: 'q6', title: '在島上找這些功能，你覺得哪一個最不好找？', options: [['a', '拍單字出題'], ['b', '快問快答'], ['c', '漂流瓶'], ['d', '都很好找'], ['e', '有的沒用過，不知道']] };
+const POLL_Q6_PRIVACY = '第 6 題只用來調整入口位置，不會給 AI 看；答案爸爸看得到，用來決定入口放在哪裡。';
+// POLL_RECALL_v1 問卷外框（12 月）：key poll:2026-12-09。題目＝快問快答 3 題（本檔）＋理化 2 題（POLL_PHYS，複選）＋找功能 1 題（POLL_Q6）。
+// 條件：只在她自己的島、首頁；12/9 起、12/19 前；快問快答做滿 3 輪（rk.c）；沒填過、沒按「不用了」、「晚點再填」少於 3 次。
+// v2（POLL_HOLD_v1 之後，爸爸 11/23「先看後分享」）：送出不再呼叫 savePoll，改呼叫 POLL_HOLD 的 pollFinish(日期, 答案)（答案先只存手機，按分享才寫後端）；
+// 已填過看 pollState(日期)；POLL_DEFS 在執行時加 '2026-12-09'（POLL_HOLD 那段程式在檔案後面，載入時還沒宣告）。
+// 依賴：esc、local、S、isFamily、ownMode、tab、rcRk、pollMulti*（poll_multi.js）、POLL_PHYS、POLL_Q6，以及 POLL_HOLD 的 pollFinish、pollState、POLL_DEFS、GUARDIAN_。
+const POLL_K = 'poll:2026-12-09', POLL_FROM = '2026-12-09', POLL_UNTIL = '2026-12-19', POLL_NEED = 3, POLL_MAXSKIP = 3;
+const POLL_PRIV = '答案先只存在這支手機裡，在 App 裡只有你自己看得到。要不要分享給' + GUARDIAN_ + '，由你決定。';   // 隱私句共用尾巴（文案 292 定稿）
+const POLL_TXT = { title: '幾個小問題想問你', later: '晚點再填', off: '不用了', thanks: '謝謝，收到了', next: '下一題', prev: '上一題', send: '送出', hint: '選一個就可以到下一題', hintLast: '選一個就可以送出' };
+const POLL_Q = [
+  { id: 'q1', head: '國文街區的管理員想先問你三件事', intro: '這三題是用來調整倒數和秒數的顯示，不會給 AI 看。' + POLL_PRIV, title: '快問快答每題的倒數時間，你覺得：', options: [['a', '常常來不及，想再長一點'], ['b', '剛剛好'], ['c', '太長了，可以再短一點']] },
+  { id: 'q2', title: '有倒數的時候，你的感覺比較接近：', options: [['a', '比較專心，記得比較牢'], ['b', '有一點緊張，但還可以'], ['c', '壓力太大，想關掉倒數']] },
+  { id: 'q3', title: '答完顯示用了幾秒、和自己上次比，你覺得：', options: [['a', '有幫助，想繼續看'], ['b', '沒什麼感覺'], ['c', '不想看到秒數']] }
+].concat(POLL_PHYS, [Object.assign({ head: '最後一題', intro: '第 6 題是用來調整入口的位置，不會給 AI 看。' + POLL_PRIV }, POLL_Q6)]);
+// POLL_HOLD 的 POLL_DEFS：載入後（setTimeout 0）才加，我的問卷頁才看得到題目和答案文字
+function pollDefs() { if (typeof POLL_DEFS !== 'undefined' && !POLL_DEFS['2026-12-09']) POLL_DEFS['2026-12-09'] = { title: '12 月問卷', qs: POLL_Q.map(q => ({ k: q.id, q: q.title, o: Object.fromEntries(q.options) })) }; }
+setTimeout(pollDefs, 0);
+let pollT = 0, pollA = {}, pollI = 0, pollSnooze = false; const $p = () => document.getElementById('poll');
+function pollSkips() { return +(local.get('islandPoll1209Skip') || 0); }
+function pollDue() {
+  return tab === 'home' && !isFamily() && !ownMode() && !pollSnooze && S.today >= POLL_FROM && S.today <= POLL_UNTIL && (+rcRk().c || 0) >= POLL_NEED
+    && pollState(POLL_K.slice(5)) === 'none' && !local.get('islandPoll1209Off') && pollSkips() < POLL_MAXSKIP && !$p();
+}
+function pollSoon() { pollDefs(); if (pollT || !pollDue()) return; pollT = setTimeout(() => { pollT = 0; if (pollDue()) document.getElementById('greet') ? pollSoon() : (pollI = 0, pollDraw()); }, 1000); }
+function pollOk(q) { return q.multi ? true : !!pollA[q.id]; }   // 複選題 none:true 可以都不勾
+function pollDraw() {
+  const card = ($p() || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'poll', className: 'greet', innerHTML: '<div class="greet-card" style="text-align:left"></div>' }))).firstChild;
+  const top = card.scrollTop;
+  const q = POLL_Q[pollI], last = pollI === POLL_Q.length - 1, ok = pollOk(q);
+  const body = q.multi ? pollMultiHtml(q, pollA[q.id], pollA[q.excl])
+    : q.options.map(([k, t]) => `<button onclick="pollA.${q.id}='${k}';pollDraw()" class="ghost pollo${pollA[q.id] === k ? ' on">✓ ' : '">'}${esc(t)}</button>`).join('');
+  card.innerHTML = `<div class="row" style="flex-wrap:nowrap"><b class="grow">${POLL_TXT.title}</b><button class="ghost pollx" style="padding:4px 10px;font-size:13px" onclick="pollLater()">${POLL_TXT.later}</button><button class="ghost pollx" style="padding:4px 10px;font-size:13px" onclick="pollOff()">${POLL_TXT.off}</button></div>
+    <div class="muted" style="margin-top:8px">第 ${pollI + 1}／${POLL_Q.length} 題</div>
+    ${q.head ? `<b style="display:block;margin-top:6px">${esc(q.head)}</b>` : ''}${q.intro ? `<div class="muted" style="font-size:13px;margin-top:2px">${esc(q.intro)}</div>` : ''}
+    <b style="display:block;margin:6px 0 8px">${esc(q.title)}</b>${body}
+    ${ok ? '' : `<div class="muted" style="margin-top:8px">${last ? POLL_TXT.hintLast : POLL_TXT.hint}</div>`}
+    <div class="row pbar" style="margin-top:8px">${pollI ? `<button class="ghost" onclick="pollI--;pollDraw()">${POLL_TXT.prev}</button>` : ''}<button class="grow" ${ok ? '' : 'disabled'} onclick="${last ? 'pollSend()' : 'pollI++;pollDraw()'}">${last ? POLL_TXT.send : POLL_TXT.next}</button></div>`;
+  card.scrollTop = top;
+}
+// 晚點再填：這次打開不再跳，下次打開再出現，最多 3 次（第 4 次起不再出現）；不用了：不再追問，只記在這支手機，不送後端
+function pollLater() { local.set('islandPoll1209Skip', pollSkips() + 1); pollSnooze = true; $p().remove(); }
+function pollOff() { local.set('islandPoll1209Off', '1'); $p().remove(); }
+function pollSend() {
+  const a = {}; POLL_Q.forEach(q => { a[q.id] = q.multi ? (Array.isArray(pollA[q.id]) ? pollA[q.id] : []) : pollA[q.id]; });
+  pollDefs(); $p().remove(); pollFinish(POLL_K.slice(5), a);   // 答案先只存手機，pollFinish 跳「先不分享／分享給爸爸」
+}
 function maybeGreet() {
+  pollSoon();
   if (tab !== 'home' || !D.cfg || local.get('islandGreeted') === S.today || dailyState === 'loading' || document.getElementById('greet')) return;
   const g = guide(), d = S.save['daily:' + S.today], h = taipeiClock().h;
   const plan = (planOf(mondayOf(S.today)).days[dayIdx(S.today)] || []).length;
