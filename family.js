@@ -30,7 +30,7 @@
   const OWN_TABS = ['home', 'mail', 'house', 'walk', 'moveStop', 'focus', 'plan', 'pick', 'confirm', 'shop', 'coins', 'more', 'guide', 'setup', 'keeper', 'kizuna', 'mainisle', 'garden', 'isle', 'isleNew', 'wisdom', 'whut', 'wlesson', 'famvisit'];   // famvisit：互訪   // wisdom、whut、wlesson：2c-1   // garden、isle、isleNew：2b-1
   // 家人島畫得出來的卡片（白名單）：Index.html 用 card('key', html) 包起來的卡片，key 不在這裡就不畫；要開放新卡片時把 key 加進來，後端 OWN_API 也要有對應的函式
   //   不在這裡、家人島看不到的：diaryShare（日めくり的分享按鈕，等拜訪家人島那一版）、link（跨科連結）、lightWord（燈塔的話）、adv（學習顧問）、keeperImg（管理員上傳圖片）、hallLink（v2.44 我的家去音樂廳的按鈕，家人島沒有音樂廳）
-  const OWN_CARDS = ['diaryShare', 'kairan', 'timeline', 'homeMate', 'moveArt', 'habit', 'move', 'islet', 'xpEx', 'water', 'medit', 'diary', 'news', 'version'];   // water、diary：2b-1   // medit：冥想計時（MEDIT_v1）   // news、version：版本說明的兩張卡（FAM_NEWSCARDS_v1）
+  const OWN_CARDS = ['diaryShare', 'kairan', 'timeline', 'homeMate', 'moveArt', 'habit', 'move', 'islet', 'xpEx', 'water', 'medit', 'diary', 'news', 'version', 'famlog'];   // FAMVER_BTN_v1：   // water、diary：2b-1   // medit：冥想計時（MEDIT_v1）   // news、version：版本說明的兩張卡（FAM_NEWSCARDS_v1）
   let OWN_FNS_ALL = null;   // FAM_MODS_v1：index.html 和各 patch push 進 OWN_FNS 的全部，第一次 apply 時留一份，之後每次照模組重算
   function apply() {
     b1Open();   // B1
@@ -183,7 +183,7 @@
     return '你的計畫、每天的紀錄、運動和商店，在 App 裡只有你自己看得到；' + (S && S.visitOk ? '沒打開「讓家人來我的島看看」的話，' : '') + '其他家人和' + her + '都看不到你的島。'   // 文案審查 131：有互訪選項時不寫死
     + '這些資料存在 App 管理員的 Google 試算表裡，和' + her + '的紀錄放在同一份試算表、不同的隱藏分頁，每天也會備份一份；App 管理員技術上打得開，但答應過不會去讀你沒分享的內容。'
     + (b2On() ? '會送給 AI 的只有：你在智慧島同意後寫給老師的那一句、你拍的手寫計畫的照片、島民每天的信裡島民的名字、個性、說話方式、負責的方向和跟你的交情、單字卡的照片和字、挑戰和故事的方向類別、難度和第幾章。你取的島名和夥伴名字、打字寫的計畫和紀錄都不會送。' : '除了你在智慧島同意後寫給老師的那一句，不會把任何內容送給 AI。')   // FAM_B2_v1
-    + '沒按分享的日めくり，和喝水紀錄也一樣：在 App 裡只有你自己看得到。有疑問，隨時可以直接問 App 管理員。'
+    + '日めくり在 App 裡只有你自己看得到。' + (S && S.visitOk ? '你按了分享的那一頁，所有家人都看得到' + (S.ticketOk ? '；' : '。') : '') + (S && S.ticketOk ? '勾了「也放進乘船券」的那一頁，拿到乘船券的朋友也看得到。' : '') + '喝水紀錄在 App 裡也只有你自己看得到。有疑問，隨時可以直接問 App 管理員。'   // FAM_DIARYNOTE_v1：文案審查 276 定稿，承諾那句 WHO_ 前面已經有
     + '在聚會所貼的公告，家人走進聚會所都看得到；用乘船券來拜訪的訪客看不到，也不會推到任何人的首頁。'   // 2b-2（爸爸 10/27；文案審查 19）
     + '在主島的列島地圖上，其他家人看得到你的稱呼、有沒有開島和你選的島背景（海上、宇宙、天空），看不到島名和島上的任何東西。'; };
   function privacy() {
@@ -223,7 +223,7 @@
     const cur = CHANGELOG.find(c => c.v === APP_VERSION) || CHANGELOG[0];
     return window.card('version', `<div class="card" style="border:2px solid var(--plum-light)"><div class="row"><b class="grow">🏷️ 目前版本 v${APP_VERSION}</b><span class="muted">${esc(cur ? cur.date : '')}</span></div>
       ${nextList(famNext(), `下次更新：${esc(NEXT_UP && NEXT_UP.when || '')}，預計會有：`, 'margin-top:4px;font-size:13px')}
-      <button class="ghost" style="margin-top:8px;padding:4px 10px;font-size:13px" onclick="local.del('islandSeenVersion');go('mail')">看這次更新了什麼 ›</button></div>`);   // FAM_NEWSCARDS_v1
+      ${CHANGELOG.some(c => famPick(c, c.items).length) ? `<button class="ghost" style="margin-top:8px;padding:4px 10px;font-size:13px" onclick="const e = document.querySelector('[data-card=famlog]'); if (e) e.scrollIntoView({ block: 'start' })">看這次更新了什麼 ›</button>` : ''}</div>`);   // FAMVER_BTN_v1   // FAM_NEWSCARDS_v1
   }
   // FAM_CHANGELOG_v1：玩法說明頁最下面的完整更新紀錄（只列家人看得到的條目；一版都沒有就不畫）
   function famLogCard() {
@@ -247,6 +247,43 @@
     <div class="row"><button class="grow" onclick="go('home')">回到島上</button></div>`;
   };
 
+  // ---------- FAM_MODS_P2_v1：設定頁「🧩 這座島有的功能」（11/23 決策；樣稿 p2c2；文案審查 231、280 定稿）----------
+  const modTable = () => (window.MOD_TABLE && window.MOD_TABLE.modules) || {};
+  const modFlagOk = id => !(S && S.modFlags && S.modFlags[id] === false);   // 管理員沒開旗標：只顯示、不能勾
+  const modListed = () => { const T = modTable(); return Object.keys(T).filter(id => id !== 'core' && !T[id].auto && T[id].desc).sort(); };
+  function modsInit(first) {
+    const T = modTable(); if (!Object.keys(T).length) return null;
+    if (first) return modListed().filter(id => (T[id].default || {})['一般'] === true && modFlagOk(id));   // 開島只有「一般」一個範本，不多一步（設計 §7）
+    return (window.modsOf ? window.modsOf(isle()) : []).filter(id => id !== 'core' && T[id] && !T[id].auto);
+  }
+  const modsPayload = f => f.mods ? f.mods.filter(modFlagOk) : undefined;
+  function modToggle(f, id, on) {
+    const T = modTable(); let m = (f.mods || []).slice();
+    if (on) { const add = x => { if (x === 'core' || !T[x] || m.indexOf(x) >= 0) return; m.push(x); (T[x].needs || []).forEach(add); }; add(id); }
+    else {
+      const drop = [id];
+      for (let k = 0; k < drop.length; k++) m.forEach(x => { if (drop.indexOf(x) < 0 && ((T[x] || {}).needs || []).indexOf(drop[k]) >= 0) drop.push(x); });
+      if (drop.length > 1) toast(drop.slice(1).map(x => T[x].name).join('、') + '也會一起關');
+      m = m.filter(x => drop.indexOf(x) < 0);
+    }
+    f.mods = m;
+  }
+  function modSetupCard(f) {
+    const T = modTable(), ids = modListed(); if (!ids.length || !f.mods) return '';
+    if (!document.getElementById('modCss')) document.head.insertAdjacentHTML('beforeend', `<style id="modCss">#modCard .mrow{display:flex;align-items:flex-start;gap:12px;min-height:44px;margin-top:8px;padding:8px 4px;box-sizing:border-box;cursor:pointer;position:relative}
+      #modCard .mrow input{position:absolute;opacity:0;width:24px;height:24px;margin:0}
+      #modCard .box{flex:none;width:24px;height:24px;box-sizing:border-box;border:2px solid var(--plum);border-radius:6px;background:#fff;margin-top:2px;display:flex;align-items:center;justify-content:center;color:var(--plum);font-weight:700;line-height:1}
+      #modCard input:checked + .box{background:var(--plum-light)} #modCard input:checked + .box:after{content:'✓'} #modCard input:focus-visible + .box{outline:2px solid var(--plum);outline-offset:2px}
+      #modCard .mname{font-size:16px;font-weight:700;color:inherit} #modCard .mdesc{font-size:14px;color:var(--muted);margin-top:2px} #modCard .msmall{font-size:12px;color:var(--muted);margin-top:2px}
+      #modCard .mrow.off{background:#f7f1e5;border:1px dashed #d8d4ce;border-radius:10px;padding:8px 10px;cursor:default} #modCard .mrow.off .box{border:2px dashed #5f5a55;background:#f7f1e5;color:#5f5a55}
+      #modCard .mrow.off .mname,#modCard .mrow.off .mdesc,#modCard .mrow.off .msmall{color:#5f5a55}</style>`);
+    const row = (id, i) => { const m = T[id], off = !modFlagOk(id), on = f.mods.indexOf(id) >= 0 && !off;
+      return `<label class="mrow${off ? ' off' : ''}"${i === 0 ? ' style="margin-top:10px"' : ''}><input type="checkbox" data-mod="${esc(id)}" ${on ? 'checked' : ''} ${off ? 'disabled' : ''}><span class="box"></span>
+        <span style="flex:1;min-width:0"><div class="mname">${m.ic ? esc(m.ic) + ' ' : ''}${esc(m.name)}</div>${m.ai ? '<div class="msmall">🤖 會用到 AI：拍的照片會交給 AI 辨識</div>' : ''}<div class="mdesc">${esc(m.desc)}</div>${off ? '<div class="mdesc">這一項要 App 管理員打開才能用。</div>' : ''}</span></label>`; };
+    return `<div class="card" id="modCard"><h3>🧩 這座島有的功能</h3><div class="muted">打勾的功能會出現在島上，不想用的取消勾選就好。</div>
+      ${ids.map(row).join('')}
+      <div class="muted" style="margin-top:12px">取消勾選後，這項功能不會出現，也不會再提醒；已經有的紀錄都留著，再勾回來就看得到。</div></div>`;
+  }
   // ---------- 開島與修改：同意、島名、島主夥伴、方向與項目、商店 ----------
   function initDraft() {
     if (draft.fam) return draft.fam;
@@ -258,6 +295,7 @@
         lanes: (d.lanes || []).map(l => ({ name: l.name, who: Object.assign({ name: '', emoji: '🙂', personality: '' }, l.who || {}) })) };   // FAM_SHOP_v1
     });
     draft.fam = { cfg, dirs, consent: !!(isle() && isle().consent), first: !isle() };
+    draft.fam.mods = modsInit(draft.fam.first);   // FAM_MODS_P2_v1
     if (!cfg.shop || !cfg.shop.length) cfg.shop = [{ name: '', price: 10 }];
     return draft.fam;
   }
@@ -295,6 +333,7 @@
       ${left ? `<div style="margin-top:12px"><div class="muted">加一個方向：</div><div class="row" style="gap:6px;margin-top:4px">
         ${SUGGEST.filter(x => !f.dirs.some(d => d.name === x.name)).map((x, k) => `<button type="button" class="ghost" data-sug="${SUGGEST.indexOf(x)}">${x.ic} ${x.name}</button>`).join('')}
         <button type="button" class="ghost" data-sug="-1">＋ 自己訂</button></div></div>` : ''}</div>
+    ${f.first ? '' : modSetupCard(f)}
     <div class="card"><h3>${f.first ? '6. ' : ''}島嶼商店（選填）</h3><div class="muted">島幣可以換什麼？價格你自己訂。島幣是慢慢存下來的，不用急著一次用完。</div>
       ${c.shop.map((x, i) => `<div class="row" style="margin-top:6px"><input class="grow" data-c="shop.${i}.name" value="${esc(x.name)}" placeholder="例如：週末睡晚一點"><input style="width:80px" type="number" min="1" data-c="shop.${i}.price" value="${x.price}"></div>`).join('')}
       <div style="margin-top:8px"><button class="ghost" type="button" id="famShop">＋ 新增商品</button></div></div>
@@ -325,6 +364,7 @@
       const x = SUGGEST[Number(el.dataset.sug)] || { name: '', ic: '⭐', items: [''] };
       f.dirs.push({ slot, name: x.name, ic: x.ic, who: { name: '', emoji: '🙂', personality: '' }, items: x.items.map(n => ({ name: n })) });
     });
+    document.querySelectorAll('[data-mod]').forEach(el => el.onchange = () => { modToggle(f, el.dataset.mod, el.checked); render(); });   // FAM_MODS_P2_v1
     const consent = document.getElementById('famConsent'); if (consent) consent.onchange = () => { f.consent = consent.checked; };
     document.getElementById('famShop').onclick = () => { c.shop.push({ name: '', price: 10 }); render(); };
     document.getElementById('famSave').onclick = async () => {
@@ -346,7 +386,7 @@
       f.dirs.forEach(d => { const s = SLOT[d.slot]; cfg.residents[s] = { name: String(d.who.name || '').trim() || d.name + '島民', emoji: d.who.emoji || '🙂', personality: String(d.who.personality || '').trim(), relation: '', speech: '', intro: '', food: FOOD_DEFAULT[s] }; });
       const btn = document.getElementById('famSave'); btn.disabled = true;
       try {
-        S = await call('saveIsle', { consent: f.consent, dirs: dirs });
+        S = await call('saveIsle', { consent: f.consent, dirs: dirs, mods: modsPayload(f) });   // FAM_MODS_P2_v1
         S = await call('saveConfig', cfg); D = derive(S);
       } catch (e) { btn.disabled = false; return toast('沒有存到：' + (e.message || e)); }
       toast(f.first ? '🏝️ ' + cfg.islandName + ' 開島成功！' : '存好了');
@@ -392,10 +432,12 @@
       const box = b.tagName === 'INPUT' ? b.closest('label') : (b.tagName === 'BUTTON' ? b : null);   // FAM_SEECHK_v1：分享重整起是勾選框（她那邊的字是乘船券），家人島換成互訪的字
       if (!box) return rm(b);   // 認不出來的寫法（沒有 label 的勾選框、不是按鈕的東西）就拿掉，不留她那邊的字
       famGuestBox(b);   // FAM_TICKET_v1：日めくり「也放進乘船券」
-      if (!S.visitOk) return rm(box);
+      const dn = `<div class="muted famDiaryNote" style="font-size:12px;width:100%;text-align:right">${DIARY_NOTE}</div>`;   // FAM_DIARYNOTE_v1
+      if (!S.visitOk) { if (!box.parentNode.querySelector('.famDiaryNote')) box.insertAdjacentHTML('afterend', dn); return rm(box); }
       if (box !== b) { [...box.childNodes].forEach(n => { if (n.nodeType === 3) n.remove(); }); box.insertAdjacentText('beforeend', ' 分享給來看的家人'); }
       else b.textContent = /已分享/.test(b.textContent) ? '👀 已分享（按一下收回）' : '分享給來看的家人';
       if (!box.parentNode.querySelector('.famShareNote')) box.insertAdjacentHTML('afterend', `<div class="muted famShareNote" style="font-size:12px;width:100%;text-align:right">${SHARE_NOTE}</div>`);
+      if (!box.parentNode.querySelector('.famDiaryNote')) (box.parentNode.querySelector('.famShareNote') || box).insertAdjacentHTML('afterend', dn);   // FAM_DIARYNOTE_v1
     });
     if (t === 'home' && D.cfg && local.get('famMet:' + S.who.name) !== '1') {
       const g = guide(), hudEl = document.getElementById('hudCard');
@@ -496,6 +538,7 @@
   }
   // 日めくり分享：家人島的字（爸爸 10/28：分享以後所有家人都看得到，包括她）
   const SHARE_NOTE = '分享後，所有家人都看得到；已經被看過的收不回';
+  const DIARY_NOTE = '沒分享的頁，在 App 裡只有你自己看得到。日記存在 App 管理員的試算表，App 管理員技術上打得開，但答應過不會去讀沒分享的頁。';   // FAM_DIARYNOTE_v1 11/24 決策、文案審查 276
   window.shareDiaryPage = function (date) {
     const d = Object.assign({}, S.save['diary:' + date]); if (!d.text) return;
     d.shared = !d.shared; S.save['diary:' + date] = d;
