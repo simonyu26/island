@@ -597,12 +597,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.43';
+const APP_VERSION = '2.52.44';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.44', date: '2026-12-03', fam: [1], guide: ['智慧島'], items: ['🔬 自然街巷口開了「魏老的實驗桌」：魏老的《換一個條件》，12/5（六）開第一講，之後大多是週六開一講，停課的週實驗桌上會先寫。每講最後有一題挑戰題，提示和解答自己決定要不要看，看了也不會被記下來；家人看得到你上過哪幾講的課頁，看不到挑戰題。', '🔬 家人自己的島：去島主的島時，自然街巷口多了「魏老的實驗桌」：魏老的《換一個條件》，大多是週六開一講。島主上過的課可以在書架回看，每講最後的挑戰題不會顯示。'] },
   { v: '2.52.43', date: '2026-12-03', fam: [1], guide: ['我的家'], items: ['🧹 我的家多了每週一件家事：夥伴會問這週要不要幫家裡做一件事，6 件挑一件，做好了自己勾，🌱 +10 綠點。沒勾也沒關係，過了週日就會自己收起來。家人本來看不到；做好了按「📨 告訴家人」選人，那位家人的島上才會出現，這週之內都可以收回。', '🏠 家人自己的島：家人在「我的家」做好家事、選了告訴你的那一週，首頁會多一行，可以接著寫一張鼓勵卡。'] },
   { v: '2.52.42', date: '2026-12-02', fam: true, guide: '無', items: ['🧩 家人自己的島：「修改我的島」多了「這座島有的功能」，可以自己決定要不要用健康作息（喝水、運動、吃藥提醒）。取消勾選只是不顯示，已經有的紀錄都留著。', '🔒 家人自己的島：日めくり下面多了一行小字，說明誰看得到、日記存在哪裡。'] },
   { v: '2.52.41', date: '2026-12-02', guide: '無', items: ['💬 12/9 起，快問快答做滿 3 輪以後，首頁會出現幾個小問題，問你快問快答的倒數和秒數、理化的單元，還有功能好不好找。可以晚點再填，也可以不填。你的答案先只存在你填問卷的那支手機裡，按了「分享給爸爸」，爸爸才看得到。'] },
@@ -1801,7 +1802,7 @@ function viewHomeBody() {
         <div class="loading" style="padding-top:120px">🏝️ 小島浮出水面中…</div></div>
       <div class="card" style="margin-top:12px" id="i3dInfo"><div class="muted">👆 點一條街，看看島民和房子；點燈塔、中間的家、植木屋、書店可以走進去，點你種的樹會看到小木牌。用手指拖曳可以轉動小島，兩指可以縮放。</div></div>
       <details class="card" ${replay.idx != null || replay.timer ? 'open' : ''}><summary><b>⏳ 成長回放</b><span class="muted">・看小島一週一週長大</span></summary><div id="i3dTime" style="margin-top:10px">${card('timeline', timelineHtml())}</div></details>`
-    : `<div class="island"><div class="drows">${districts}</div><div class="dsigns">${zwSign()}${sxSign()}</div></div>`;
+    : `<div class="island"><div class="drows">${districts}</div><div class="dsigns">${zwSign()}${sxSign()}${lhSign()}</div></div>`;
   return hud() + week3FamCard() + choreFamCard() /* HOUSE_CHORE_v1 */ + portEveCard() + boardCard() + (use3D() ? '' : placesRow()) + `
     ${toggle}${islandView}
     ${card('kairan', kairanCard())}`;
@@ -2321,6 +2322,106 @@ wisdomNoteHtml = function (L, t, rec) {
   return sxLayers(L) + h.replace(/<textarea id="wNote"[\s\S]*?id="wGo"[\s\S]*?<\/button>/, `<button id="wGo" style="width:100%;margin-top:10px;background:${t.color}" onclick="sxSubmit()">📌 我記下了</button>`)
     .replace(/<div class="muted wtell"[\s\S]*?<\/div>/, '');   // 不寫字，就不需要「這句只有你看得到」
 };
+// ===== LH_v1 魏老的理化延伸《換一個條件》（自然那條街的巷口牌；不進智慧島碼頭、小屋、集章冊、導覽地圖）=====
+const LH_STREET = '自然街';   // STREET_v1 改成「自然街區」：和 SX_STREET 一起改這一行
+WISDOM_T.lh = { name: '魏老', ic: '🧪', place: '魏老的實驗桌', color: '#1f6f8b', where: '自',
+  intro: LH_STREET + '巷口的一張實驗桌。桌上排著量筒和燒杯，旁邊靠著魏老的羽球拍。每週六開一個實驗。一次只改一個條件，看看結果怎麼變。',
+  first: '來啦？這張桌子是週六用的。我做實驗也常常第一次就做錯，所以我們不急，一次只改一個地方。',
+  hello: ['器材我擺好了，先看一眼再動手。', '今天只改一個條件，其他都不動。', '我昨天又把這個實驗做了一次，結果跟我想的不一樣。'],
+  today: '今天的課已經上滿了，明天會恢復。',
+  week: '這週這個實驗做過了。下一個實驗，{d} 開始。',
+  skip: '這週停一次，下一個實驗 {d} 開始。',
+  soon: '下一個實驗，{d} 開始。',
+  wait: '下一個實驗我還在準備。',
+  after: '今天就到這裡。以後在題目裡看到這個實驗，就認得出來了。',
+  open: '十二個實驗都開放了。想繼續的話，從下一個接著做就好。',
+  end: '十二個實驗都做完了。以後看到實驗題，先找一找：它改了哪一個條件？' };
+/** 開講表（和後端 Wisdom.gs 的 lhDates_ 同一套算法，測試逐日比對）：從 LH_START 每週六一講，停課週跳過，共 LH_N 講
+ *  爸爸 11/6 日期卡：第 1 講 12/5（六），12/19 和 2/20 停，最後一講 3/6 */
+const LH_N = 12, LH_START = '2026-12-05', LH_SKIP = ['2026-12-19', '2027-02-20'];
+function lhDates() { const out = []; for (let d = LH_START; out.length < LH_N; d = addD(d, 7)) if (!LH_SKIP.includes(d)) out.push(d); return out; }
+function lhOpenN(today) { return lhDates().filter(d => d <= today).length; }   // 本週開到第幾講（純函式，不存檔）
+function lhOver(today) { return today > lhDates()[LH_N - 1]; }   // 日程結束（3/7 起）：不再一週一講
+function lhSkipWeek(today) { const m = mondayOf(today); return LH_SKIP.some(d => mondayOf(d) === m); }
+function lhWhen(x) {   // 下一講哪天可以上：開講日；這週上過了就再晚到下週一
+  let at = lhDates()[x.n - 1]; if (!at) return '';
+  if (x.why === 'week') { const nm = addD(mondayOf(S.today), 7); if (nm > at) at = nm; }
+  return short(at) + '（' + '日一二三四五六'[new Date(at + 'T00:00:00Z').getUTCDay()] + '）';   // 文案 288：M/D（週）
+}
+function lhSign() {   // 和魏老的數學牌同一種 56px 一列（美術 11/3）；不放「可以上第幾講」，不催
+  if (ownMode()) return '';
+  const n = Object.keys(wisdomDone('lh')).length;
+  return `<div class="sxsign lhsign" role="button" onclick="openWisdomHut('lh')" style="display:flex;align-items:center;gap:8px;margin-top:8px;min-height:56px;box-sizing:border-box;padding:6px 10px;border-radius:10px;background:#eef5f8;border:1px solid #cfdde4;cursor:pointer">
+    ${sxFace(24)}<div class="grow" style="min-width:0"><b style="font-size:14px">巷口・魏老的實驗桌</b><div class="muted" style="font-size:12px">魏老《換一個條件》${n}／${LH_N} 講</div></div><span class="muted" aria-hidden="true">›</span></div>`;
+}
+const lhNext0 = wisdomNext, lhStatus0 = wisdomStatus, lhSay0 = wisdomSay, lhHut0 = viewWisdomHut, lhLesson0 = viewWisdomLesson, lhNote0 = wisdomNoteHtml, lhSections0 = lifeSections, lhOpen0 = openWisdomLesson, lhBooks0 = myBooks;
+wisdomNext = function (k) {
+  if (k !== 'lh') return lhNext0(k);
+  const n = Object.keys(wisdomDone('lh')).length + 1, j = wisdomBook('lh');
+  const L = j ? (j.lessons || []).find(y => y.n === n && y.reviewed) || null : undefined;
+  const why = n > LH_N ? 'end' : wisdomTodayDone() ? 'today' : wisdomWeekDone('lh') && !lhOver(S.today) ? 'week'
+    : n > lhOpenN(S.today) ? 'lhwait' : L === null ? 'wait' : L === undefined ? 'load' : '';
+  return { book: 'lh', n, L, why };
+};
+wisdomStatus = function (k) {
+  if (k !== 'lh') return lhStatus0(k);
+  const x = wisdomNext('lh');
+  if (x.why === 'end') return '🎓 十二個實驗都做完了';
+  if (x.why === 'week') return '📅 這週上過了';
+  if (x.why === 'lhwait') return '🌫️ ' + lhWhen(x) + ' 開始';
+  return lhStatus0(k);
+};
+wisdomSay = function (k) {
+  if (k !== 'lh') return lhSay0(k);
+  const t = WISDOM_T.lh, x = wisdomNext('lh'), d = s => s.replace('{d}', lhWhen(x));
+  if (x.why === 'end') return t.end;
+  if (!wisdomCount('lh')) return t.first;
+  if (x.why === 'today') return t.today;
+  if (x.why === 'week') return d(t.week);
+  if (x.why === 'lhwait') return d(lhSkipWeek(S.today) ? t.skip : t.soon);
+  if (x.why === 'wait') return t.wait;
+  if (lhOver(S.today)) return t.open;
+  return t.hello[(dayIdx(S.today) + 1) % t.hello.length];
+};
+openWisdomLesson = async function (book, n) {   // 未開的講：連標題都不給看
+  if (book === 'lh' && !wisdomDone('lh')[n] && n > lhOpenN(S.today)) return toast('這一講還沒開');
+  return lhOpen0(book, n);
+};
+myBooks = function () {   // 書架目錄：還沒開的講不顯示講名
+  return lhBooks0().map(b => b.key === 'lh' && Array.isArray(b.chapters) ? Object.assign({}, b, { chapters: b.chapters.slice(0, lhOpenN(S.today)) }) : b);
+};
+lifeSections = function (L, w) {   // 家人看她上過的課：挑戰題不給看（同 sx）
+  const secs = lhSections0(L, w);
+  if (!w || w.book !== 'lh' || !isFamily()) return secs;
+  return secs.map((x, i) => i === secs.length - 1 ? { h: '收尾', q: [], opts: [], after: [] } : x);
+};
+const lhHome = h => h.replace('<h3 style="margin-top:0">📚 上過的課</h3>', '<h3 style="margin-top:0">🎓 上過的課</h3>').replace(/<button class="ghost grow" onclick="go\('wisdom'\)">[^<]*<\/button>/g, `<button class="ghost grow" onclick="go('home')">回到${LH_STREET} 🏝️</button>`)
+  .replace(/<span style="font-size:(\d+)px;?">🧪<\/span>/g, (m, px) => sxFace(+px));
+viewWisdomHut = function () { return wisdomHut === 'lh' ? lhHome(lhHut0()) : lhHut0(); };
+viewWisdomLesson = function () {
+  const w = draft.wl;
+  if (!w || w.book !== 'lh') return lhLesson0();
+  const h = lhHome(lhLesson0()).replace(/(<button class="opt[^"]*"[^>]*>)[A-E]\. (\([A-E]\) )/g, '$1$2')   // 原題選項本來就有 (A)，不再加 A.
+    .replace(/(<button class="opt right"[^>]*>)([\s\S]*?)(<\/button>)/g, '$1<span class="sxok">正確答案</span>$2 ✓$3');
+  return SX_CSS + '<div class="sxl">' + h + '</div>';
+};
+wisdomNoteHtml = function (L, t, rec) {
+  const w = draft.wl;
+  if (!w || w.book !== 'lh') return lhNote0(L, t, rec);
+  const h = lhNote0(L, t, rec);
+  if (rec) return sxLayers(L) + h.replace(/<div class="wnote"><b>你寫的：<\/b>[\s\S]*?<\/div>/, `<div class="wnote">📌 這一講記下了（${short(String(rec.at || ''))}）</div>`)
+    .replace(/集章冊蓋好第 (\d+) 個章了/, `《換一個條件》第 $1 講上完了`);   // 魏老不在智慧島的集章冊裡
+  return sxLayers(L) + h.replace(/<textarea id="wNote"[\s\S]*?id="wGo"[\s\S]*?<\/button>/, `<button id="wGo" style="width:100%;margin-top:10px;background:${t.color}" onclick="lhSubmit()">📌 我記下了</button>`)
+    .replace(/<div class="muted wtell"[\s\S]*?<\/div>/, '');
+};
+/** 「我記下了」：不寫字、不送 AI，直接蓋章（後端 takeLesson 對 lh 收空白、不叫 AI，開講表同一份） */
+async function lhSubmit() {
+  const w = draft.wl, L = wisdomLessonNow(), btn = document.getElementById('wGo');
+  if (btn) { btn.disabled = true; btn.textContent = '蓋章中…'; }
+  try { await flush(); S = await call('takeLesson', 'lh', w.n, -1, '', { title: L.title }); D = derive(S); }
+  catch (e) { if (btn) { btn.disabled = false; btn.textContent = '📌 我記下了'; } return toast(String(e.message || e)); }
+  w.review = false; toast('📜 蓋好章了！'); render();
+}
 // ===== TUTOR_PRAC_v1 魏老課後兩題（答錯可以放進漂流瓶）=====
 const SX_PRAC_W = {"1": {"link": "這兩題都用得上這一講那個不變的比。第二題比較難，卡住的話，先選一個再看解說也可以。", "q": [{"id": "114-math-16", "ex": "EF ∥ BC，所以 AE : EB = AF : FC = 7 : 3。把 AB 當成 10 份：AD 是 5 份、AE 是 7 份，DE 2 份比 EB 3 份短；AD : AE = 5 : 7，AF : AC = 7 : 10，兩個比不一樣，所以 DF 和 EC 不平行。"}, {"id": "112-math-23", "ex": "AEPF 是矩形，EF 和 AP 一樣長。AP 最短的時候是從 A 垂直到 BD，那一刀把直角三角形切成相似的兩塊：6 × 8 ÷ 10 = 24/5。"}]}, "2": {"link": "這兩題都是先看下一項怎麼來。", "q": [{"id": "113-math-05", "ex": "每一層的三列都比上一層多 2 張，一層多 6 張：9、15、21……。十層加起來是 10 × 9 + 6 × (0 + 1 + … + 9) = 360。"}, {"id": "112-math-15", "ex": "新的公差是 1 的幾分之一，設成 1/m，項數就是 4m + 1。選項裡只有 33 = 4 × 8 + 1 對得上。"}]}, "3": {"link": "這兩題都跟次方有關，一題還是指數成長。", "q": [{"id": "115-math-17", "ex": "每年乘 1.025，從 2023 到 2030 乘了 7 次，所以是 2700 × (1.025)⁷。"}, {"id": "113-math-08", "ex": "先把次方調成一樣：c = 0.63 × 10⁻⁵，再比前面的數，c < a < b。"}]}, "4": {"link": "這兩題都是兩層的選擇，先數有幾種。", "q": [{"id": "115-math-04", "ex": "3 × 3 = 9 種一樣可能。總和 7 有 (2,5)、(3,4)、(4,3) 三種，比其他總和都多。"}, {"id": "106-math-06", "ex": "兩人各有 5 節可以選，共 5 × 5 = 25 種，同一節的有 5 種，機率是 5/25 = 1/5。"}]}, "5": {"link": "這兩題都要先把所有情形數清楚。", "q": [{"id": "114-math-11", "ex": "阿嘉蓋住 2、4、5，小楊蓋住 1、3、4，共 9 種。阿嘉比較大的：翻到 2 有 1 種、4 有 2 種、5 有 3 種，6/9 = 2/3。"}, {"id": "108-math-20", "ex": "去程 15 人、回程 10 人，來回都搭的人被算了兩次。設來回都搭的有 x 人，只搭單程的就是 (15 − x) + (10 − x) = 25 − 2x 人，全團 15 + 10 − x 人。300x + 200(25 − 2x) = 4100，x = 9，全團 16 人。"}]}, "6": {"link": "這兩題都是一個輸入對到一個輸出。", "q": [{"id": "113-math-12", "ex": "甲的平方項前面是正的，開口向上，在 x = −20 有最小值；乙前面是負的，開口向下，在 x = 30 有最大值。"}, {"id": "108-math-16", "ex": "小涵付的 295 元是減了 5 元以後的，原價是 300 元買 250 公克。阿嘉沒有減，所以 y = 300/250 × x。"}]}, "7": {"link": "這兩題都要從因數下手。", "q": [{"id": "112-math-09", "ex": "216 ÷ 18 = 12，要找的數就是 18 乘上 12 的因數。12 有 6 個因數，所以是 6 個。"}, {"id": "115-math-20", "ex": "M 除了自己以外最大的因數是 44，M 就是 44 乘上 M 最小的質因數，只能是 2，所以 M = 88，8 一定是因數。N 可能是 39 × 2 = 78 或 39 × 3 = 117，78 沒有因數 9，所以乙不一定對。"}]}, "8": {"link": "這兩題都可以設一個 k。", "q": [{"id": "107-math-23", "ex": "柳丁沒動，拿它當尺。本來是 9k、7k、6k；後來柳丁 6k 對到 4 份，一份是 1.5k，蘋果還是 9k，芭樂剩 4.5k，所以只用了芭樂。"}, {"id": "109-math-16", "ex": "設三種是 2k、k、3k。鹹蛋黃用了 2 × 2k + k = 5k = 120，k = 24，鳳梨酥是 3k = 72 個。"}]}, "9": {"link": "這兩題一題是不等式，一題用平方差。", "q": [{"id": "110-math-12", "ex": "5x 在 300 到 400 之間（可以等於 300，不到 400），5x + 150 在 400 到 500 之間，兩個同時成立是 60 ≤ x < 70。"}, {"id": "114-math-10", "ex": "每個括號都是平方差，例如 106² − 4² = 102 × 110。全部拆開後，B、C、D 都是 104 × 106 × 108 × 110，只有 A 不一樣。"}]}, "10": {"link": "這兩題都在坐標上量距離、看位置。", "q": [{"id": "106-math-13", "ex": "C 本來在 B 正上方 1 格，轉完到 B 正右方 1 格，是繞 B 順時針轉 90°。D 本來在 B 的左 2、上 1，轉完變成右 1、上 2，就是 (3, 2)。"}, {"id": "111-math-07", "ex": "x = −2 是一條鉛垂線，點到它的距離只看 x：6 − (−2) = 8。"}]}, "11": {"link": "這兩題都靠同一段弧對的角。", "q": [{"id": "107-math-22", "ex": "用公切線的弦切角，∠PAC 和 ∠PBD 相等，△PAC 和 △PBD 相似，PD : PB = PC : PA = 9 : 10。PD 比較短，它對面的 ∠PBD 就比較小。"}, {"id": "108-math-24", "ex": "∠APQ 是圓周角，它對的弧是 260°。扣掉 AD 那半圈 180°，弧 DQ 是 80°，所以 Q 在弧 BC 上，離 B 只有 10°。"}]}, "12": {"link": "這兩題都要先說出哪兩個三角形全等。", "q": [{"id": "107-math-11", "ex": "三邊對應相等，△ABC ≅ △DEA，所以 ∠BAC + ∠EAD = ∠EDA + ∠EAD = 180° − 115° = 65°，再加上正三角形的 60°，是 125°。"}, {"id": "115-math-12", "ex": "△BED ≅ △AFC（SAS），所以 BD = AC = 9，AD = 15 − 9 = 6。DE + EF + FA 換成 FC + EF + BE，正好是 BC = 16，周長是 6 + 16 = 22。"}]}};
 let sxPracBusy = false;
@@ -7292,7 +7393,7 @@ function showInfo3D(s) {
     <div class="muted" style="margin-top:10px">最近四週完成次數</div>
     <div class="row" style="justify-content:space-around;margin-top:4px">${recent}</div>
     ${(lm => lm.length ? `<div class="muted" style="margin-top:10px">讀完書長出的地標</div>${lm.map(m => `<div class="item" style="cursor:pointer" onclick="openBook('${m.key}')"><span>🏞️</span><div class="name grow">${esc(m.name)}<div class="muted" style="font-size:12px">${esc(m.title)}${m.from ? '・' + esc(m.from) + '送' : ''}・${esc(short(m.at))} 讀完${(mi => m.id in mi ? '・' + (mi[m.id] ? '長在' + esc(isletName(mi[m.id])) + '上' : '街上放滿了') : '')(markIsles())}</div></div><span>›</span></div>`).join('')}` : '')(landmarkList().filter(m => m.s === s))}
-    ${s === '國' ? zwSign() : ''}${s === '數' ? sxSign() : ''}${streetRcSlot(s)}   <!-- RECALL_3D_v1 -->
+    ${s === '國' ? zwSign() : ''}${s === '數' ? sxSign() : ''}${s === '自' ? lhSign() : ''}${streetRcSlot(s)}   <!-- RECALL_3D_v1 -->
     <button class="ghost" style="width:100%;margin-top:10px" onclick="openHouse('${s}')">🏠 去${esc(r.name)}家作客</button>`;
 }
 
@@ -8432,6 +8533,7 @@ const TM_EXT_TABS = ['book'];   // TM_RULES_v2：書店店面改算其他；音�
 const TM_OFF_TABS = ['walk', 'moveStop', 'hall', 'hand', 'cls'];   // CLASS_v1 上課表單也不算   // HANDLOG_v1 補登表單也不算   // 運動、藝文計時頁：離開螢幕的好事，不算進任何一區
 const TM_WISDOM_STUDY = ['einstein', 'yirong', 'mi', 'alu'];
 TM_WISDOM_STUDY.push('zw');
+TM_WISDOM_STUDY.push('lh');   // LH_v1：魏老的理化延伸算自然，讀書區
 TM_WISDOM_STUDY.push('sx');   // SX_v1：數學助教算數學，讀書區   // ESSAY_A_v1：作文算國文，讀書區   // 自然、社會（歷史）、國文、社會（公民：看新聞）
 const TM_BOARD_STUDY = ['plan', 'xq', 'light'];   // 首頁今日板展開讀書計畫、挑戰任務、漂流瓶
 function tmZone() {
@@ -9180,9 +9282,10 @@ const WISDOM_BOOKS = [
   { key: 'yirong', title: '課本沒寫的那一題', color: '#9A5B3C' }, { key: 'mi', title: '一首詩的時間', color: '#B23A3A' }, { key: 'guo', title: '身體使用說明書', color: '#3E8A8C' },
   { key: 'yirong2', title: '地圖沒畫的那一角', color: '#9A5B3C' }, { key: 'mi2', title: '一篇文章的溫度', color: '#B23A3A' }, { key: 'guo2', title: '身體使用說明書・下冊', color: '#3E8A8C' }];   // BOOK2B_v1
 const wisdomJson = {};
-const WISDOM_N = { zw: ZW_N, sx: SX_N };   // SX_v1：講數不是 13 的書，書架書頁照這個畫（其他書照舊 13）
+const WISDOM_N = { zw: ZW_N, sx: SX_N, lh: LH_N };   // SX_v1：講數不是 13 的書，書架書頁照這個畫（其他書照舊 13）
 WISDOM_BOOKS.push({ key: 'zw', title: '文學的力量', color: '#8f6214' });   // ESSAY_A_v1：書店書架、家人碼看得到
 WISDOM_BOOKS.push({ key: 'sx', title: '再探數學的奧祕', color: '#1f6f8b' });   // SX_v1
+WISDOM_BOOKS.push({ key: 'lh', title: '換一個條件', color: '#1f6f8b' });   // LH_v1
 // 店名：她自己取（存在 keeper:bookname 的 name，沿用 saveKeeper，後端不用改）
 const BOOK_NAMES = ['巷口書店', '小島書房', '海風書屋', '午後書店', '月見書房', '晴耕雨讀', '貓與書', '燈下書房'];
 function bookName() { const k = S.save['keeper:bookname']; return (k && k.name) || ''; }
@@ -9229,6 +9332,7 @@ const BOOK_CATALOG = [{"id": "ginga","title": "銀河鐵道之夜","author": "�
 const BOOK_EMOJIS = ['😊', '🥹', '📖', '🙏', '⭐', '🐈'];
 const WISDOM_ICONS = { kongming: '🪶', xiaomiao: '♨️', alu: '📰', einstein: '🔭', yirong: '🔔', mi: '📷', guo: '🧘' };
 WISDOM_ICONS.sx = '➗';   // SX_v1
+WISDOM_ICONS.lh = '🧪';   // LH_v1
 const GIFT_WRAPS = ['kraft', '#e9d6c1', '#cfd9c7', 'kraft', '#d7cfe3', '#f0d9c4'];
 const BOOK_CATS = [['日本', '🗾 日本文學'], ['台灣', '🏝️ 台灣'], ['華文', '🏮 華文經典'], ['世界', '🌍 世界經典'], ['BL', '🌸 漫畫（請先自己看過）']];
 let bookKey = '', bookFreshKeys = [];
