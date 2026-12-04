@@ -597,12 +597,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.44';
+const APP_VERSION = '2.52.45';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.45', date: '2026-12-04', guide: '無', items: ['💤 新增「睡眠」：在「更多」裡，可以記下上床和起床的時間，也可以記睡得怎麼樣。打開「看更多」，會看到最近 7 天的平均，和最近四週每天睡了幾小時。', '🔒 睡眠的紀錄在 App 裡只有你自己看得到。'] },   // SLEEP_SIMPLE_v1
   { v: '2.52.44', date: '2026-12-03', fam: [1], guide: ['智慧島'], items: ['🔬 自然街巷口開了「魏老的實驗桌」：魏老的《換一個條件》，12/5（六）開第一講，之後大多是週六開一講，停課的週實驗桌上會先寫。每講最後有一題挑戰題，提示和解答自己決定要不要看，看了也不會被記下來；家人看得到你上過哪幾講的課頁，看不到挑戰題。', '🔬 家人自己的島：去島主的島時，自然街巷口多了「魏老的實驗桌」：魏老的《換一個條件》，大多是週六開一講。島主上過的課可以在書架回看，每講最後的挑戰題不會顯示。'] },
   { v: '2.52.43', date: '2026-12-03', fam: [1], guide: ['我的家'], items: ['🧹 我的家多了每週一件家事：夥伴會問這週要不要幫家裡做一件事，6 件挑一件，做好了自己勾，🌱 +10 綠點。沒勾也沒關係，過了週日就會自己收起來。家人本來看不到；做好了按「📨 告訴家人」選人，那位家人的島上才會出現，這週之內都可以收回。', '🏠 家人自己的島：家人在「我的家」做好家事、選了告訴你的那一週，首頁會多一行，可以接著寫一張鼓勵卡。'] },
   { v: '2.52.42', date: '2026-12-02', fam: true, guide: '無', items: ['🧩 家人自己的島：「修改我的島」多了「這座島有的功能」，可以自己決定要不要用健康作息（喝水、運動、吃藥提醒）。取消勾選只是不顯示，已經有的紀錄都留著。', '🔒 家人自己的島：日めくり下面多了一行小字，說明誰看得到、日記存在哪裡。'] },
@@ -1567,10 +1568,10 @@ function render() {
   nav.style.display = 'flex';
   const tabs = [['home', '🏝️', '小島'], ['plan', '📅', '計畫'], ['exam', '⚔️', '大考'], ['shop', '🛍️', '商店'], ['more', '⚙️', '更多']];
   if (ownMode()) tabs.splice(2, 1);   // 家人島沒有大考
-  const navOn = { lightword: 'home', story: 'home', moveStop: 'home', hand: 'home', coins: 'home', garden: 'home', focus: 'home', walk: 'home', mail: 'home', pick: pickFrom, scan: 'plan', confirm: 'plan', abbr: 'more', day: 'more', items: 'more', house: 'home', wish: 'home', paper: 'home', keeper: 'home', light: 'home', lamp: 'home', log: 'home', bottle: 'home', visits: 'home', cards: 'home', bookstore: 'home', club: 'home', book: 'home', isle: 'home', kizuna: 'home', isleNew: 'shop', yatai: 'home', hall: 'home', wisdom: 'home', whut: 'home', wlesson: 'home', giveBook: 'home', giftPick: 'home', cheerWrite: 'home', postcard: 'home', finvite: 'home', mainisle: 'home', famvisit: 'home' }[tab] || tab;
+  const navOn = { lightword: 'home', story: 'home', moveStop: 'home', hand: 'home', coins: 'home', garden: 'home', focus: 'home', walk: 'home', mail: 'home', pick: pickFrom, scan: 'plan', confirm: 'plan', sleep: 'more', abbr: 'more', day: 'more', items: 'more', house: 'home', wish: 'home', paper: 'home', keeper: 'home', light: 'home', lamp: 'home', log: 'home', bottle: 'home', visits: 'home', cards: 'home', bookstore: 'home', club: 'home', book: 'home', isle: 'home', kizuna: 'home', isleNew: 'shop', yatai: 'home', hall: 'home', wisdom: 'home', whut: 'home', wlesson: 'home', giveBook: 'home', giftPick: 'home', cheerWrite: 'home', postcard: 'home', finvite: 'home', mainisle: 'home', famvisit: 'home' }[tab] || tab;
   nav.innerHTML = tabs.map(t => `<button class="${navOn === t[0] ? 'on' : ''}" onclick="go('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');
   if (isFamily() && tab === 'setup') tab = 'home';
-  app.innerHTML = (isFamily() ? familyBar() : '') + (tab !== 'home' && tab !== 'focus' ? focusPill() : '') + ({ lightword: viewLightWord, story: viewStory, moveStop: viewMoveStop, hand: viewHand, cls: viewClass, polls: viewPolls, coins: viewCoins, walk: viewWalk, mail: viewMail, visits: viewVisits, cards: viewCards, bookstore: viewBookstore, club: viewClub, book: viewBook, isle: viewIsle, kizuna: viewKizuna, isleNew: viewIsleNew, yatai: viewYatai, hall: viewHall, wisdom: viewWisdom, whut: viewWisdomHut, wlesson: viewWisdomLesson, giveBook: viewGiveBook, giftPick: viewGiftPick, cheerWrite: viewCheerWrite, postcard: viewPostcard, finvite: viewFamilyInvite, famvisit: viewFamVisit, mainisle: viewMainIsle, home: viewHome, plan: viewPlan, garden: viewGarden, focus: viewFocusStop, pick: viewPicker, scan: viewScan, confirm: viewConfirm, abbr: viewAbbr, items: viewItems, house: viewHouse, wish: viewWish, paper: viewPaper, keeper: viewKeeper, light: viewLight, lamp: viewLamp, log: viewLog, bottle: viewBottle, wrongScan: viewWrongScan, words: viewWords, recall: viewRecall, printWrong: viewPrintWrong, exam: viewExam, shop: viewShop, day: viewDay, more: viewMore, guide: viewGuide, talk: viewTalk })[tab]();
+  app.innerHTML = (isFamily() ? familyBar() : '') + (tab !== 'home' && tab !== 'focus' ? focusPill() : '') + ({ lightword: viewLightWord, story: viewStory, moveStop: viewMoveStop, hand: viewHand, cls: viewClass, polls: viewPolls, coins: viewCoins, walk: viewWalk, mail: viewMail, visits: viewVisits, cards: viewCards, bookstore: viewBookstore, club: viewClub, book: viewBook, isle: viewIsle, kizuna: viewKizuna, isleNew: viewIsleNew, yatai: viewYatai, hall: viewHall, wisdom: viewWisdom, whut: viewWisdomHut, wlesson: viewWisdomLesson, giveBook: viewGiveBook, giftPick: viewGiftPick, cheerWrite: viewCheerWrite, postcard: viewPostcard, finvite: viewFamilyInvite, famvisit: viewFamVisit, mainisle: viewMainIsle, home: viewHome, plan: viewPlan, garden: viewGarden, focus: viewFocusStop, pick: viewPicker, scan: viewScan, confirm: viewConfirm, abbr: viewAbbr, items: viewItems, house: viewHouse, wish: viewWish, paper: viewPaper, keeper: viewKeeper, light: viewLight, lamp: viewLamp, log: viewLog, bottle: viewBottle, wrongScan: viewWrongScan, words: viewWords, recall: viewRecall, printWrong: viewPrintWrong, exam: viewExam, shop: viewShop, day: viewDay, more: viewMore, guide: viewGuide, sleep: viewSleepTab, talk: viewTalk })[tab]();
   if (TAB_HELP[tab]) app.insertAdjacentHTML('afterbegin', helpChip());
   if (tab === 'home' && use3D()) mount3D();
   if (tab === 'home' && !isFamily()) { ensureDaily(); maybeGreet(); }
@@ -10186,6 +10187,19 @@ function seeSummary() {   // 文案 177：稱呼從她的設定來，不寫死
   if (!rest) return cats.length + ' 類都有分享給家人';
   return (sh.length === 1 ? SEE_UI[sh[0]][1] + '給' + seeList(sh[0]).join('、') + '看' : '有 ' + sh.length + ' 類分享給家人') + '，其他 ' + rest + ' 類只有你自己看得到';
 }
+/* ===== SLEEP_SIMPLE_v1 睡眠（11/30 急件，她自己提出）：只有她自己的島；簡化版（上床、起床、品質選填），「看更多」她自己打開才有每週平均。
+   程式在 mods/mod_sleep.js，第一次點「睡眠」才載入（不增加開啟速度）；資料 sleep:YYYY-MM、sleepCfg 都是 never，家人看不到；沒有獎勵、沒有連續天數、不進首頁おつとめ板。 ===== */
+window.SLEEP_SIMPLE = true; window.MOD_VIEWS = window.MOD_VIEWS || {};
+let sleepFail = false;
+function sleepOn() { return !isFamily() && !ownMode() && !!(S && S.sleepOk); }
+function sleepRow() { return sleepOn() ? `<div class="srow"><button class="ghost" onclick="go('sleep')">💤 睡眠</button><div class="msub">記下上床和起床的時間，看看自己最近睡得怎麼樣。在 App 裡只有你自己看得到。</div></div>` : ''; }
+function viewSleepTab() {
+  if (!sleepOn()) return `<div class="card"><div class="muted">這裡沒有東西。</div><button class="ghost" style="width:100%;margin-top:8px" onclick="go('more')">← 回到更多</button></div>`;
+  if (window.SleepMod && MOD_VIEWS.sleep) return MOD_VIEWS.sleep();
+  if (sleepFail) return `<div class="card"><div class="muted">睡眠這頁現在打不開，晚點再試一次。</div><button class="ghost" style="width:100%;margin-top:8px" onclick="sleepFail=false;render()">再試一次</button><button class="ghost" style="width:100%;margin-top:8px" onclick="go('more')">← 回到更多</button></div>`;
+  loadScript('mods/mod_sleep.js').then(() => { if (!window.SleepMod) sleepFail = true; if (tab === 'sleep') render(); }, () => { sleepFail = true; if (tab === 'sleep') render(); });
+  return '<div class="card"><div class="muted">💤 載入中…</div></div>';
+}
 function viewMore() {   // MORE_FOLD_v1：頁首常用 → 📔 島民關係一行 → 📒 航海日誌 → ⚙️ 設定（我的寫法、修改島嶼設定、🔒 誰看得到什麼、3D 高畫質、登出、版本）
   const pairs = Object.keys(D.kizuna.pair).filter(k => D.kizuna.pair[k].score > 0).map(k => [k, D.kizuna.pair[k]]), kzO = moreOpen === 'kz', seeO = moreOpen === 'see';
   const top = `<div class="card"><div class="mtop">${seeMine() ? `<button class="ghost mtalk" onclick="openTalk()">🫶 想找人說說</button>` : ''}<button class="ghost" onclick="go('guide')">❓ 玩法說明</button><button class="ghost" onclick="go('items')">📋 任務清單</button>
@@ -10208,6 +10222,7 @@ function viewMore() {   // MORE_FOLD_v1：頁首常用 → 📔 島民關係一�
   <div class="card mset"><h3>⚙️ 設定</h3>
     ${isFamily() ? '' : `<div class="srow"><button class="ghost" onclick="go('abbr')">✍️ 我的寫法</button><button class="ghost" onclick="tab='setup'; draft={}; render()">修改島嶼設定（島民、嚮導、商店）</button></div>`}
     ${pollRow()}
+    ${sleepRow()}
     ${see}
     ${BETA3D ? `<div class="srow"><button class="ghost" onclick="toggleHQ()" aria-pressed="${hqOn()}">🖥️ 3D 高畫質：${hqOn() ? '開著' : '關著'}</button><div class="msub">開著會有影子、比較細的海浪；手機變慢或發燙就關掉。畫面不順時會自動調低畫質，順了再調回來。</div></div>` : ''}
     <div class="srow"><button class="ghost" onclick="logoutPhone()">🚪 登出這支手機</button><div class="msub">清掉這支手機上的配對碼和存著的資料。島上的紀錄都還在，之後輸入配對碼就能回來。</div></div>
