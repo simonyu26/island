@@ -480,8 +480,8 @@
   }
   window.viewYatai = function () {
     const kp = keeperOf('yatai'), M = D.mats;
-    const basket = SUBJECTS.concat(['智']).map(s => { const ms = Object.keys(MATS).filter(m => MATS[m].s === s && (M.got[m] || 0) > 0);
-      return ms.length ? `<div class="row" style="gap:6px;margin-top:6px;align-items:center"><span class="muted" style="width:56px">${s === '智' ? '智慧島' : esc(SUBJECT_NAME[s])}</span>${ms.map(m => `<span class="pill" ${MATS[m].rare ? 'style="border:1px solid var(--gold)"' : ''}>${matText(m)} ×${M.have[m]}</span>`).join('')}</div>` : ''; }).join('');
+    const basket = SUBJECTS.concat(['智'], ['國', '英', '數', '自', '社'].filter(x => SUBJECTS.indexOf(x) < 0)).map(s => { const ms = Object.keys(MATS).filter(m => MATS[m].s === s && ((M.got[m] || 0) > 0 || (M.have[m] || 0) > 0));   /* FAM_SWAP_v1：買來的、換來的素材（包括這座島沒有的方向的素材）也要在竹籃看得到；本來只列做出來的，換素材卡有、竹籃卻寫空空的 */
+      return ms.length ? `<div class="row" style="gap:6px;margin-top:6px;align-items:center"><span class="muted" style="width:56px">${s === '智' ? '智慧島' : SUBJECTS.indexOf(s) < 0 ? '其他' : esc(SUBJECT_NAME[s])}</span>${ms.map(m => `<span class="pill" ${MATS[m].rare ? 'style="border:1px solid var(--gold)"' : ''}>${matText(m)} ×${M.have[m]}</span>`).join('')}</div>` : ''; }).join('');
     const menu = DISHES.map(d => { const know = knowDish(d), ok = canCook(d), n = M.cooked[d.id] || 0;
       if (!know) return `<div class="item" style="opacity:.55"><span class="avatar" style="filter:grayscale(1)">❔</span><div class="name"><b>？？？</b><div class="muted">拿到其中一種素材，店主就會教你</div></div></div>`;
       return `<div class="item"><span class="avatar">${d.ic}</span><div class="name"><b>${d.n}</b>${d.rare ? ' <span class="pill" style="font-size:11px">稀有</span>' : ''}${n ? `<span class="muted">・做過 ${n} 次</span>` : ''}
@@ -493,6 +493,7 @@
         ${kp && local.get('islandMet:yatai') ? `<div class="row" style="margin-top:8px;flex-wrap:nowrap"><span style="font-size:28px">${kpPic(kp)}</span><div class="speech grow" style="font-size:14px"><b>${esc(kp.name)}</b>${kp.role ? '（' + esc(kp.role) + '）' : ''}：${esc(yataiSay())}</div></div>` : ''}</div>
       <div class="card"><h3>🧺 你的竹籃</h3>${basket || '<div class="muted">還空空的。在首頁把今天的項目勾「完成」，那個方向的島民就會塞素材給你（每個方向一天最多 3 個）。</div>'}
         <div class="muted" style="margin-top:8px;font-size:13px">某個方向這週排的項目全部做完，會拿到稀有素材。${wisdomOn() ? '智慧島每上完一講，老師會送一樣珍品。' : ''}</div></div>
+      ${S.b1Ok ? swapHtml() : ''}   <!-- FAM_SWAP_v1：換素材（index.html 的 swapHtml、swapNow；和買素材、收購同一個開關 FAM_B1） -->
       <div class="card"><h3>📜 食譜</h3>${menu}</div>
       ${done.length ? `<div class="card"><h3>🍱 做好的料理</h3><div class="row" style="gap:6px">${done.map(d => `<span class="pill">${d.ic} ${d.n} ×${M.left[d.id]}</span>`).join('')}</div></div>` : ''}
       <div class="row"><button class="ghost grow" onclick="go('home')">回到我的島 🏝️</button>${kp ? `<button class="ghost" onclick="openKeeper('yatai')">${kpPic(kp)} 店主設定</button>` : ''}</div>`;
@@ -814,7 +815,8 @@
     KEEP_PLACE.push('hall'); OWN_TABS.push('hall');   // 音樂廳：計時寫家人自己的 move:日期（saveMove），綠點照她的規則從那裡算
     OWN_TABS.push('hand');   // HANDLOG_FAM_v1：計時補登頁（HANDLOG_v1），存進家人自己的 move:／focus:，後端 handCheck_ 一樣擋
     OWN_CARDS.push('matShelf', 'buyBack');   // 商店的素材櫃與收購
-    ['buyMat', 'sellDish', 'saveImage'].forEach(f => { if (OWN_FNS.indexOf(f) < 0) OWN_FNS.push(f); });
+    // FAM_SWAP_v1：swapMat 家人島也能叫（Family.gs OWN_API 也有）
+    ['buyMat', 'sellDish', 'saveImage', 'swapMat'].forEach(f => { if (OWN_FNS.indexOf(f) < 0) OWN_FNS.push(f); });
     OWN_CARDS.push('keeperImg');   // FAM_IMG_v1：管理員頁的上傳圖片（她原本的卡片，存到家人自己的列）
     if (OWN_FNS.indexOf('giftDish') < 0) OWN_FNS.push('giftDish');   // FAM_GIFT_v1：送料理（平衡檢查 7b，B1 漏開）
     PLACES.hall = Object.assign({}, PLACES.hall, { about: PLACES.hall.about.map(a => a.replace('讀書計時', '專心計時')) });
