@@ -1,6 +1,8 @@
 // 快問快答 RECALL_v1 的頁面（index.html 的 viewRecall 第一次進頁才載入）。規則說明見 index.html 的 RECALL_v1 註解。
 function rcNext(box, ok, date) { const b = ok ? Math.min(5, (box || 0) + 1) : 1; return [b, addD(date, RC_BOX[b - 1])]; }
 function rcNewToday(g) { return Number(local.get('rcNew:' + g + ':' + S.today)) || 0; }
+/** 這一組今天還能出幾張新卡：國文每組 RC_NEW；有 RC_NEW_DAY 的科目（英文）是這一科所有組合計 */
+function rcNewCap(g) { const s = (rc.decks[g] || {}).subject, cap = RC_NEW_DAY[s]; return cap ? Math.max(0, cap - (RC_LIVE[s] || []).reduce((a, x) => a + rcNewToday(x), 0)) : Math.max(0, RC_NEW - rcNewToday(g)); }
 function rcMotion() { try { return !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } }
 function rcNoTimer() {
   const n = new Date(); if (n.getHours() * 60 + n.getMinutes() >= 21 * 60 + 30) return '21:30 以後不倒數，慢慢想。';
@@ -11,7 +13,7 @@ function rcNoTimer() {
 function rcCount(g) {
   const st = rcCards(g), deck = rc.decks[g]; if (!deck) return { due: 0, fresh: 0 };
   const due = deck.cards.filter(c => st[c.id] && st[c.id][1] <= S.today).length;
-  return { due, fresh: due > RC_NONEW ? 0 : Math.max(0, Math.min(RC_NEW - rcNewToday(g), deck.cards.filter(c => !st[c.id]).length)) };
+  return { due, fresh: due > RC_NONEW ? 0 : Math.max(0, Math.min(rcNewCap(g), deck.cards.filter(c => !st[c.id]).length)) };
 }
 function rcRec(s) { const p = rcPlan(s); if (p.done.length) return null; return p.order.find(g => !rc.decks[g] || rcCount(g).due + rcCount(g).fresh > 0) || null; }
 function rcLoad() {
@@ -68,8 +70,9 @@ function rcStart() {
   due.sort((a, b) => a.v[1] < b.v[1] ? -1 : a.v[1] > b.v[1] ? 1 : 0);
   let list = due.slice(0, RC_ROUND);
   if (due.length <= RC_NONEW) {
-    rc.sel.forEach(g => { const st = rcCards(g), n = Math.max(0, RC_NEW - rcNewToday(g)); fresh[g] = rc.decks[g].cards.filter(c => !st[c.id]).slice(0, n).map(c => ({ g, c, v: null })); });
-    for (let k = 0; list.length < RC_ROUND && rc.sel.some(g => fresh[g].length); k++) rc.sel.forEach(g => { if (list.length < RC_ROUND && fresh[g].length) list.push(fresh[g].shift()); });
+    rc.sel.forEach(g => { const st = rcCards(g), n = rcNewCap(g); fresh[g] = rc.decks[g].cards.filter(c => !st[c.id]).slice(0, n).map(c => ({ g, c, v: null })); });
+    const dayCap = RC_NEW_DAY[rc.decks[rc.sel[0]].subject]; let left = dayCap ? rcNewCap(rc.sel[0]) : Infinity;   // RECALL_EN_v1：英文合計上限
+    for (let k = 0; list.length < RC_ROUND && left > 0 && rc.sel.some(g => fresh[g].length); k++) rc.sel.forEach(g => { if (list.length < RC_ROUND && left > 0 && fresh[g].length) { list.push(fresh[g].shift()); left--; } });
   }
   if (!list.length) return toast('今天沒有要練的卡');
   if (!rcRk().c) local.set('rcHi', '1');

@@ -1,0 +1,1349 @@
+{
+"v": 1,
+"group": "pr",
+"subject": "英",
+"level": "會考",
+"owner": "all",
+"title": "介系詞",
+"icon": "🌉",
+"types": {
+"pr1": {
+"stem": "選出適當的介系詞",
+"sec": 12,
+"pool": "own",
+"opts": 4
+}
+},
+"cards": [
+{
+"id": "pr-001",
+"t": "pr1",
+"q": "She is good ＿＿ math.",
+"o": [
+"at",
+"of",
+"to",
+"by"
+],
+"n": "be good at：擅長",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-002",
+"t": "pr1",
+"q": "I am afraid ＿＿ big dogs.",
+"o": [
+"of",
+"at",
+"to",
+"on"
+],
+"n": "be afraid of：害怕",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-003",
+"t": "pr1",
+"q": "He is interested ＿＿ music.",
+"o": [
+"in",
+"of",
+"at",
+"with"
+],
+"n": "be interested in：對…有興趣",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-004",
+"t": "pr1",
+"q": "We are proud ＿＿ our team.",
+"o": [
+"of",
+"for",
+"at",
+"with"
+],
+"n": "be proud of：以…為榮",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-005",
+"t": "pr1",
+"q": "The box is full ＿＿ toys.",
+"o": [
+"of",
+"in",
+"from",
+"at"
+],
+"n": "be full of：充滿",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-006",
+"t": "pr1",
+"q": "I am tired ＿＿ waiting.",
+"o": [
+"of",
+"at",
+"to",
+"on"
+],
+"n": "be tired of：厭倦",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-007",
+"t": "pr1",
+"q": "This bag is different ＿＿ that one.",
+"o": [
+"from",
+"of",
+"with",
+"by"
+],
+"n": "be different from：和…不同",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-008",
+"t": "pr1",
+"q": "Your phone is similar ＿＿ mine.",
+"o": [
+"to",
+"with",
+"from",
+"of"
+],
+"n": "be similar to：和…相似",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-009",
+"t": "pr1",
+"q": "She is married ＿＿ a doctor.",
+"o": [
+"to",
+"with",
+"by",
+"for"
+],
+"n": "be married to：和…結婚",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-010",
+"t": "pr1",
+"q": "Tainan is famous ＿＿ its food.",
+"o": [
+"for",
+"of",
+"by",
+"with"
+],
+"n": "be famous for：以…聞名",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-011",
+"t": "pr1",
+"q": "I was late ＿＿ school today.",
+"o": [
+"for",
+"of",
+"with",
+"from"
+],
+"n": "be late for：…遲到",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-012",
+"t": "pr1",
+"q": "Are you ready ＿＿ the test?",
+"o": [
+"for",
+"of",
+"with",
+"at"
+],
+"n": "be ready for：為…準備好",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-013",
+"t": "pr1",
+"q": "She is kind ＿＿ everyone.",
+"o": [
+"to",
+"for",
+"with",
+"at"
+],
+"n": "be kind to：對…好",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-014",
+"t": "pr1",
+"q": "Mom is worried ＿＿ my health.",
+"o": [
+"about",
+"of",
+"to",
+"at"
+],
+"n": "be worried about：擔心",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-015",
+"t": "pr1",
+"q": "He is responsible ＿＿ the plan.",
+"o": [
+"for",
+"of",
+"with",
+"at"
+],
+"n": "be responsible for：對…負責",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-016",
+"t": "pr1",
+"q": "Tom was absent ＿＿ class yesterday.",
+"o": [
+"from",
+"of",
+"at",
+"to"
+],
+"n": "be absent from：缺席",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-017",
+"t": "pr1",
+"q": "She is crazy ＿＿ pop music.",
+"o": [
+"about",
+"of",
+"at",
+"to"
+],
+"n": "be crazy about：對…著迷",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-018",
+"t": "pr1",
+"q": "I am satisfied ＿＿ my score.",
+"o": [
+"with",
+"of",
+"at",
+"to"
+],
+"n": "be satisfied with：對…滿意",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-019",
+"t": "pr1",
+"q": "He is always polite ＿＿ old people.",
+"o": [
+"to",
+"for",
+"at",
+"of"
+],
+"n": "be polite to：對…有禮貌",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-020",
+"t": "pr1",
+"q": "My house is close ＿＿ the station.",
+"o": [
+"to",
+"with",
+"of",
+"for"
+],
+"n": "be close to：靠近",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-021",
+"t": "pr1",
+"q": "He is busy ＿＿ his homework.",
+"o": [
+"with",
+"of",
+"to",
+"for"
+],
+"n": "be busy with：忙於",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-022",
+"t": "pr1",
+"q": "She is jealous ＿＿ her sister.",
+"o": [
+"of",
+"at",
+"to",
+"for"
+],
+"n": "be jealous of：嫉妒",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-023",
+"t": "pr1",
+"q": "Are you aware ＿＿ the danger?",
+"o": [
+"of",
+"at",
+"to",
+"for"
+],
+"n": "be aware of：察覺",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-024",
+"t": "pr1",
+"q": "He is capable ＿＿ running a company.",
+"o": [
+"of",
+"to",
+"for",
+"at"
+],
+"n": "be capable of：有能力做",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-025",
+"t": "pr1",
+"q": "I am allergic ＿＿ peanuts.",
+"o": [
+"to",
+"of",
+"with",
+"at"
+],
+"n": "be allergic to：對…過敏",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-026",
+"t": "pr1",
+"q": "She is fond ＿＿ cats.",
+"o": [
+"of",
+"at",
+"in",
+"with"
+],
+"n": "be fond of：喜歡",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-027",
+"t": "pr1",
+"q": "I am sick ＿＿ eating the same food.",
+"o": [
+"of",
+"to",
+"at",
+"on"
+],
+"n": "be sick of：受夠了",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-028",
+"t": "pr1",
+"q": "The teacher is patient ＿＿ children.",
+"o": [
+"with",
+"to",
+"for",
+"at"
+],
+"n": "be patient with：對…有耐心",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-029",
+"t": "pr1",
+"q": "Two plus two is equal ＿＿ four.",
+"o": [
+"to",
+"for",
+"of",
+"at"
+],
+"n": "be equal to：等於",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-030",
+"t": "pr1",
+"q": "I am familiar ＿＿ the rules.",
+"o": [
+"with",
+"of",
+"at",
+"for"
+],
+"n": "be familiar with：熟悉",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-031",
+"t": "pr1",
+"q": "He was found guilty ＿＿ stealing.",
+"o": [
+"of",
+"at",
+"to",
+"in"
+],
+"n": "be guilty of：犯了…罪",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-032",
+"t": "pr1",
+"q": "The price depends ＿＿ the size.",
+"o": [
+"on",
+"at",
+"to",
+"of"
+],
+"n": "depend on：取決於",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-033",
+"t": "pr1",
+"q": "You can rely ＿＿ me.",
+"o": [
+"on",
+"at",
+"to",
+"of"
+],
+"n": "rely on：依賴",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-034",
+"t": "pr1",
+"q": "Please listen ＿＿ the teacher.",
+"o": [
+"to",
+"at",
+"on",
+"of"
+],
+"n": "listen to：聽",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-035",
+"t": "pr1",
+"q": "Look ＿＿ the board.",
+"o": [
+"at",
+"of",
+"by",
+"with"
+],
+"n": "look at：看",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-036",
+"t": "pr1",
+"q": "I am waiting ＿＿ the bus.",
+"o": [
+"for",
+"to",
+"of",
+"from"
+],
+"n": "wait for：等",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-037",
+"t": "pr1",
+"q": "He asked ＿＿ some water.",
+"o": [
+"for",
+"to",
+"at",
+"with"
+],
+"n": "ask for：要求、向…要",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-038",
+"t": "pr1",
+"q": "Don't laugh ＿＿ other people.",
+"o": [
+"at",
+"to",
+"on",
+"of"
+],
+"n": "laugh at：嘲笑",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-039",
+"t": "pr1",
+"q": "I agree ＿＿ you.",
+"o": [
+"with",
+"to",
+"at",
+"of"
+],
+"n": "agree with someone：同意某人",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-040",
+"t": "pr1",
+"q": "He apologized ＿＿ his friend.",
+"o": [
+"to",
+"at",
+"on",
+"of"
+],
+"n": "apologize to someone：向某人道歉",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-041",
+"t": "pr1",
+"q": "This pen belongs ＿＿ me.",
+"o": [
+"to",
+"for",
+"at",
+"of"
+],
+"n": "belong to：屬於",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-042",
+"t": "pr1",
+"q": "I believe ＿＿ my team.",
+"o": [
+"in",
+"at",
+"of",
+"to"
+],
+"n": "believe in：相信（某人的能力、某事存在）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-043",
+"t": "pr1",
+"q": "The team consists ＿＿ five students.",
+"o": [
+"of",
+"by",
+"with",
+"from"
+],
+"n": "consist of：由…組成",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-044",
+"t": "pr1",
+"q": "She succeeded ＿＿ passing the test.",
+"o": [
+"in",
+"of",
+"with",
+"to"
+],
+"n": "succeed in：成功做到",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-045",
+"t": "pr1",
+"q": "He insisted ＿＿ paying the bill.",
+"o": [
+"on",
+"at",
+"to",
+"for"
+],
+"n": "insist on：堅持",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-046",
+"t": "pr1",
+"q": "Many people suffer ＿＿ headaches.",
+"o": [
+"from",
+"at",
+"of",
+"to"
+],
+"n": "suffer from：受…之苦",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-047",
+"t": "pr1",
+"q": "Let us talk ＿＿ our plan.",
+"o": [
+"about",
+"at",
+"for",
+"with"
+],
+"n": "talk about：談論",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-048",
+"t": "pr1",
+"q": "Don't worry ＿＿ me.",
+"o": [
+"about",
+"of",
+"at",
+"to"
+],
+"n": "worry about：擔心",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-049",
+"t": "pr1",
+"q": "He cares ＿＿ other people.",
+"o": [
+"about",
+"of",
+"at",
+"to"
+],
+"n": "care about：關心",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-050",
+"t": "pr1",
+"q": "Please concentrate ＿＿ your work.",
+"o": [
+"on",
+"at",
+"to",
+"of"
+],
+"n": "concentrate on：專心於",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-051",
+"t": "pr1",
+"q": "We must deal ＿＿ this problem.",
+"o": [
+"with",
+"of",
+"at",
+"to"
+],
+"n": "deal with：處理",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-052",
+"t": "pr1",
+"q": "She can cope ＿＿ the stress.",
+"o": [
+"with",
+"of",
+"at",
+"to"
+],
+"n": "cope with：應付",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-053",
+"t": "pr1",
+"q": "Everyone must participate ＿＿ the game.",
+"o": [
+"in",
+"at",
+"of",
+"to"
+],
+"n": "participate in：參加",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-054",
+"t": "pr1",
+"q": "We hope ＿＿ good weather.",
+"o": [
+"for",
+"of",
+"at",
+"to"
+],
+"n": "hope for：期望",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-055",
+"t": "pr1",
+"q": "The police are searching ＿＿ the thief.",
+"o": [
+"for",
+"of",
+"at",
+"to"
+],
+"n": "search for：尋找",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-056",
+"t": "pr1",
+"q": "He applied ＿＿ a job.",
+"o": [
+"for",
+"at",
+"of",
+"on"
+],
+"n": "apply for：申請",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-057",
+"t": "pr1",
+"q": "I paid ＿＿ the book.",
+"o": [
+"for",
+"at",
+"to",
+"of"
+],
+"n": "pay for：付…的錢",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-058",
+"t": "pr1",
+"q": "Thank you ＿＿ your help.",
+"o": [
+"for",
+"of",
+"at",
+"to"
+],
+"n": "thank someone for：為了…感謝某人",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-059",
+"t": "pr1",
+"q": "Don't blame me ＿＿ the mistake.",
+"o": [
+"for",
+"of",
+"at",
+"to"
+],
+"n": "blame someone for：為…責怪某人",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-060",
+"t": "pr1",
+"q": "The bird escaped ＿＿ the cage.",
+"o": [
+"from",
+"of",
+"at",
+"to"
+],
+"n": "escape from：從…逃出",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-061",
+"t": "pr1",
+"q": "Cats differ ＿＿ dogs in many ways.",
+"o": [
+"from",
+"of",
+"by",
+"at"
+],
+"n": "differ from：和…不同",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-062",
+"t": "pr1",
+"q": "What happened ＿＿ you?",
+"o": [
+"to",
+"at",
+"of",
+"for"
+],
+"n": "happen to someone：發生在某人身上",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-063",
+"t": "pr1",
+"q": "They complained ＿＿ the noise.",
+"o": [
+"about",
+"at",
+"to",
+"on"
+],
+"n": "complain about：抱怨",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-064",
+"t": "pr1",
+"q": "I borrowed a book ＿＿ the library.",
+"o": [
+"from",
+"of",
+"with",
+"to"
+],
+"n": "borrow from：向…借",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-065",
+"t": "pr1",
+"q": "She graduated ＿＿ high school last year.",
+"o": [
+"from",
+"of",
+"at",
+"to"
+],
+"n": "graduate from：從…畢業",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-066",
+"t": "pr1",
+"q": "The teacher referred ＿＿ page ten.",
+"o": [
+"to",
+"at",
+"of",
+"on"
+],
+"n": "refer to：提到、參考",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-067",
+"t": "pr1",
+"q": "She smiled ＿＿ me.",
+"o": [
+"at",
+"to",
+"for",
+"of"
+],
+"n": "smile at：對…微笑",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-068",
+"t": "pr1",
+"q": "Don't shout ＿＿ me!",
+"o": [
+"at",
+"on",
+"of",
+"with"
+],
+"n": "shout at：對…大吼",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-069",
+"t": "pr1",
+"q": "Please knock ＿＿ the door.",
+"o": [
+"on",
+"to",
+"of",
+"for"
+],
+"n": "knock on：敲",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-070",
+"t": "pr1",
+"q": "He pointed ＿＿ the map.",
+"o": [
+"at",
+"of",
+"for",
+"from"
+],
+"n": "point at：指向",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-071",
+"t": "pr1",
+"q": "We arrived ＿＿ the station at noon.",
+"o": [
+"at",
+"to",
+"of",
+"for"
+],
+"n": "arrive at：到達（較小的地點）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-072",
+"t": "pr1",
+"q": "We arrived ＿＿ Taipei at noon.",
+"o": [
+"in",
+"to",
+"of",
+"for"
+],
+"n": "arrive in：到達（大地方）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-073",
+"t": "pr1",
+"q": "I prefer tea ＿＿ coffee.",
+"o": [
+"to",
+"than",
+"from",
+"with"
+],
+"n": "prefer A to B：喜歡 A 勝過 B",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-074",
+"t": "pr1",
+"q": "Hats protect us ＿＿ the sun.",
+"o": [
+"from",
+"of",
+"at",
+"to"
+],
+"n": "protect…from：保護…免於",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-075",
+"t": "pr1",
+"q": "The rain prevented us ＿＿ going out.",
+"o": [
+"from",
+"of",
+"at",
+"to"
+],
+"n": "prevent…from：阻止",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-076",
+"t": "pr1",
+"q": "Hard work results ＿＿ success.",
+"o": [
+"in",
+"at",
+"to",
+"of"
+],
+"n": "result in：導致",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-077",
+"t": "pr1",
+"q": "Hard work leads ＿＿ success.",
+"o": [
+"to",
+"at",
+"of",
+"for"
+],
+"n": "lead to：導致、通往",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-078",
+"t": "pr1",
+"q": "Everyone should contribute ＿＿ the project.",
+"o": [
+"to",
+"at",
+"of",
+"for"
+],
+"n": "contribute to：對…有貢獻",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-079",
+"t": "pr1",
+"q": "Many people object ＿＿ the new rule.",
+"o": [
+"to",
+"at",
+"of",
+"for"
+],
+"n": "object to：反對",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-080",
+"t": "pr1",
+"q": "What does UN stand ＿＿?",
+"o": [
+"for",
+"to",
+"at",
+"of"
+],
+"n": "stand for：代表",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-081",
+"t": "pr1",
+"q": "I look forward ＿＿ seeing you.",
+"o": [
+"to",
+"at",
+"of",
+"for"
+],
+"n": "look forward to：期待",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-082",
+"t": "pr1",
+"q": "She gets along ＿＿ everyone.",
+"o": [
+"with",
+"to",
+"at",
+"of"
+],
+"n": "get along with：和…相處",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-083",
+"t": "pr1",
+"q": "He fell in love ＿＿ her.",
+"o": [
+"with",
+"to",
+"at",
+"of"
+],
+"n": "fall in love with：愛上",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-084",
+"t": "pr1",
+"q": "Please take care ＿＿ your little brother.",
+"o": [
+"of",
+"to",
+"at",
+"for"
+],
+"n": "take care of：照顧",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-085",
+"t": "pr1",
+"q": "I want to get rid ＿＿ these old clothes.",
+"o": [
+"of",
+"to",
+"at",
+"from"
+],
+"n": "get rid of：擺脫、丟掉",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-086",
+"t": "pr1",
+"q": "Please pay attention ＿＿ the teacher.",
+"o": [
+"to",
+"at",
+"of",
+"for"
+],
+"n": "pay attention to：注意",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-087",
+"t": "pr1",
+"q": "She is in charge ＿＿ the school trip.",
+"o": [
+"of",
+"to",
+"at",
+"for"
+],
+"n": "be in charge of：負責管理",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-088",
+"t": "pr1",
+"q": "I am used ＿＿ getting up early.",
+"o": [
+"to",
+"at",
+"of",
+"for"
+],
+"n": "be used to + V-ing：習慣於",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-089",
+"t": "pr1",
+"q": "The car stopped in front ＿＿ the school.",
+"o": [
+"of",
+"to",
+"at",
+"for"
+],
+"n": "in front of：在…前面",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-090",
+"t": "pr1",
+"q": "We stayed home because ＿＿ the rain.",
+"o": [
+"of",
+"to",
+"at",
+"for"
+],
+"n": "because of：因為",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-091",
+"t": "pr1",
+"q": "Let's walk instead ＿＿ taking a bus.",
+"o": [
+"of",
+"to",
+"at",
+"for"
+],
+"n": "instead of：而不是",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-092",
+"t": "pr1",
+"q": "According ＿＿ the news, it will rain.",
+"o": [
+"to",
+"of",
+"at",
+"for"
+],
+"n": "according to：根據",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-093",
+"t": "pr1",
+"q": "Thanks ＿＿ your help, I passed.",
+"o": [
+"to",
+"of",
+"at",
+"with"
+],
+"n": "thanks to：多虧",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-094",
+"t": "pr1",
+"q": "He sat next ＿＿ me.",
+"o": [
+"to",
+"of",
+"at",
+"for"
+],
+"n": "next to：在…旁邊",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pr-095",
+"t": "pr1",
+"q": "He speaks English as well ＿＿ Japanese.",
+"o": [
+"as",
+"to",
+"at",
+"of"
+],
+"n": "as well as：以及（這裡的 as 不是介系詞，是固定片語）",
+"src": "自編",
+"link": ""
+}
+]
+}

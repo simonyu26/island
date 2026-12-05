@@ -1,0 +1,2433 @@
+{
+"v": 1,
+"group": "vf",
+"subject": "英",
+"level": "會考",
+"owner": "all",
+"title": "三態變化",
+"icon": "🕰️",
+"types": {
+"vf1": {
+"stem": "過去式",
+"sec": 10,
+"pool": "own",
+"opts": 4
+},
+"vf2": {
+"stem": "過去分詞",
+"sec": 10,
+"pool": "own",
+"opts": 4
+}
+},
+"cards": [
+{
+"id": "vf-001",
+"t": "vf1",
+"q": "give 的過去式是？",
+"o": [
+"gave",
+"gived",
+"given",
+"giveen"
+],
+"n": "give → gave → given",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-002",
+"t": "vf2",
+"q": "give 的過去分詞是？",
+"o": [
+"given",
+"gived",
+"gave",
+"giveen"
+],
+"n": "give → gave → given",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-003",
+"t": "vf1",
+"q": "go 的過去式是？",
+"o": [
+"went",
+"goed",
+"gone",
+"goen"
+],
+"n": "go → went → gone",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-004",
+"t": "vf2",
+"q": "go 的過去分詞是？",
+"o": [
+"gone",
+"goed",
+"went",
+"goen"
+],
+"n": "go → went → gone",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-005",
+"t": "vf1",
+"q": "take 的過去式是？",
+"o": [
+"took",
+"taked",
+"taken",
+"takeen"
+],
+"n": "take → took → taken",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-006",
+"t": "vf2",
+"q": "take 的過去分詞是？",
+"o": [
+"taken",
+"taked",
+"took",
+"takeen"
+],
+"n": "take → took → taken",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-007",
+"t": "vf1",
+"q": "see 的過去式是？",
+"o": [
+"saw",
+"seed",
+"seen",
+"seeen"
+],
+"n": "see → saw → seen",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-008",
+"t": "vf2",
+"q": "see 的過去分詞是？",
+"o": [
+"seen",
+"seed",
+"saw",
+"seeen"
+],
+"n": "see → saw → seen",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-009",
+"t": "vf1",
+"q": "eat 的過去式是？",
+"o": [
+"ate",
+"eated",
+"eaten",
+"aten"
+],
+"n": "eat → ate → eaten",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-010",
+"t": "vf2",
+"q": "eat 的過去分詞是？",
+"o": [
+"eaten",
+"eated",
+"ate",
+"aten"
+],
+"n": "eat → ate → eaten",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-011",
+"t": "vf1",
+"q": "write 的過去式是？",
+"o": [
+"wrote",
+"writed",
+"written",
+"writeen"
+],
+"n": "write → wrote → written",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-012",
+"t": "vf2",
+"q": "write 的過去分詞是？",
+"o": [
+"written",
+"writed",
+"wrote",
+"writeen"
+],
+"n": "write → wrote → written",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-013",
+"t": "vf1",
+"q": "drive 的過去式是？",
+"o": [
+"drove",
+"drived",
+"driven",
+"driveen"
+],
+"n": "drive → drove → driven",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-014",
+"t": "vf2",
+"q": "drive 的過去分詞是？",
+"o": [
+"driven",
+"drived",
+"drove",
+"driveen"
+],
+"n": "drive → drove → driven",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-015",
+"t": "vf1",
+"q": "break 的過去式是？",
+"o": [
+"broke",
+"breaked",
+"broken",
+"breaken"
+],
+"n": "break → broke → broken",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-016",
+"t": "vf2",
+"q": "break 的過去分詞是？",
+"o": [
+"broken",
+"breaked",
+"broke",
+"breaken"
+],
+"n": "break → broke → broken",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-017",
+"t": "vf1",
+"q": "speak 的過去式是？",
+"o": [
+"spoke",
+"speaked",
+"spoken",
+"spokeen"
+],
+"n": "speak → spoke → spoken",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-018",
+"t": "vf2",
+"q": "speak 的過去分詞是？",
+"o": [
+"spoken",
+"speaked",
+"spoke",
+"spokeen"
+],
+"n": "speak → spoke → spoken",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-019",
+"t": "vf1",
+"q": "choose 的過去式是？",
+"o": [
+"chose",
+"choosed",
+"chosen",
+"choosen"
+],
+"n": "choose → chose → chosen",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-020",
+"t": "vf2",
+"q": "choose 的過去分詞是？",
+"o": [
+"chosen",
+"choosed",
+"chose",
+"choosen"
+],
+"n": "choose → chose → chosen",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-021",
+"t": "vf1",
+"q": "know 的過去式是？",
+"o": [
+"knew",
+"knowed",
+"known",
+"knowen"
+],
+"n": "know → knew → known",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-022",
+"t": "vf2",
+"q": "know 的過去分詞是？",
+"o": [
+"known",
+"knowed",
+"knew",
+"knowen"
+],
+"n": "know → knew → known",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-023",
+"t": "vf1",
+"q": "grow 的過去式是？",
+"o": [
+"grew",
+"growed",
+"grown",
+"growen"
+],
+"n": "grow → grew → grown",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-024",
+"t": "vf2",
+"q": "grow 的過去分詞是？",
+"o": [
+"grown",
+"growed",
+"grew",
+"growen"
+],
+"n": "grow → grew → grown",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-025",
+"t": "vf1",
+"q": "throw 的過去式是？",
+"o": [
+"threw",
+"throwed",
+"thrown",
+"throwen"
+],
+"n": "throw → threw → thrown",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-026",
+"t": "vf2",
+"q": "throw 的過去分詞是？",
+"o": [
+"thrown",
+"throwed",
+"threw",
+"throwen"
+],
+"n": "throw → threw → thrown",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-027",
+"t": "vf1",
+"q": "fly 的過去式是？",
+"o": [
+"flew",
+"flyed",
+"flown",
+"flewn"
+],
+"n": "fly → flew → flown",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-028",
+"t": "vf2",
+"q": "fly 的過去分詞是？",
+"o": [
+"flown",
+"flyed",
+"flew",
+"flewn"
+],
+"n": "fly → flew → flown",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-029",
+"t": "vf1",
+"q": "draw 的過去式是？",
+"o": [
+"drew",
+"drawed",
+"drawn",
+"drawen"
+],
+"n": "draw → drew → drawn",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-030",
+"t": "vf2",
+"q": "draw 的過去分詞是？",
+"o": [
+"drawn",
+"drawed",
+"drew",
+"drawen"
+],
+"n": "draw → drew → drawn",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-031",
+"t": "vf1",
+"q": "wear 的過去式是？",
+"o": [
+"wore",
+"weared",
+"worn",
+"wearen"
+],
+"n": "wear → wore → worn",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-032",
+"t": "vf2",
+"q": "wear 的過去分詞是？",
+"o": [
+"worn",
+"weared",
+"wore",
+"wearen"
+],
+"n": "wear → wore → worn",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-033",
+"t": "vf1",
+"q": "swim 的過去式是？",
+"o": [
+"swam",
+"swimed",
+"swum",
+"swamn"
+],
+"n": "swim → swam → swum",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-034",
+"t": "vf2",
+"q": "swim 的過去分詞是？",
+"o": [
+"swum",
+"swimed",
+"swam",
+"swamn"
+],
+"n": "swim → swam → swum",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-035",
+"t": "vf1",
+"q": "sing 的過去式是？",
+"o": [
+"sang",
+"singed",
+"sung",
+"singen"
+],
+"n": "sing → sang → sung",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-036",
+"t": "vf2",
+"q": "sing 的過去分詞是？",
+"o": [
+"sung",
+"singed",
+"sang",
+"singen"
+],
+"n": "sing → sang → sung",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-037",
+"t": "vf1",
+"q": "begin 的過去式是？",
+"o": [
+"began",
+"beginned",
+"begun",
+"beginen"
+],
+"n": "begin → began → begun",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-038",
+"t": "vf2",
+"q": "begin 的過去分詞是？",
+"o": [
+"begun",
+"beginned",
+"began",
+"beginen"
+],
+"n": "begin → began → begun",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-039",
+"t": "vf1",
+"q": "drink 的過去式是？",
+"o": [
+"drank",
+"drinked",
+"drunk",
+"drinken"
+],
+"n": "drink → drank → drunk",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-040",
+"t": "vf2",
+"q": "drink 的過去分詞是？",
+"o": [
+"drunk",
+"drinked",
+"drank",
+"drinken"
+],
+"n": "drink → drank → drunk",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-041",
+"t": "vf1",
+"q": "ring 的過去式是？",
+"o": [
+"rang",
+"ringed",
+"rung",
+"ringen"
+],
+"n": "ring → rang → rung",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-042",
+"t": "vf2",
+"q": "ring 的過去分詞是？",
+"o": [
+"rung",
+"ringed",
+"rang",
+"ringen"
+],
+"n": "ring → rang → rung",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-043",
+"t": "vf1",
+"q": "run 的過去式是？",
+"o": [
+"ran",
+"runned",
+"run",
+"runen"
+],
+"n": "run → ran → run",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-044",
+"t": "vf2",
+"q": "run 的過去分詞是？",
+"o": [
+"run",
+"runned",
+"ran",
+"runen"
+],
+"n": "run → ran → run",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-045",
+"t": "vf1",
+"q": "come 的過去式是？",
+"o": [
+"came",
+"comed",
+"come",
+"comen"
+],
+"n": "come → came → come",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-046",
+"t": "vf2",
+"q": "come 的過去分詞是？",
+"o": [
+"come",
+"comed",
+"came",
+"comen"
+],
+"n": "come → came → come",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-047",
+"t": "vf1",
+"q": "become 的過去式是？",
+"o": [
+"became",
+"becomed",
+"become",
+"becomen"
+],
+"n": "become → became → become",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-048",
+"t": "vf2",
+"q": "become 的過去分詞是？",
+"o": [
+"become",
+"becomed",
+"became",
+"becomen"
+],
+"n": "become → became → become",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-049",
+"t": "vf1",
+"q": "forget 的過去式是？",
+"o": [
+"forgot",
+"forgetted",
+"forgotten",
+"forgotted"
+],
+"n": "forget → forgot → forgotten",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-050",
+"t": "vf2",
+"q": "forget 的過去分詞是？",
+"o": [
+"forgotten",
+"forgetted",
+"forgetten",
+"forgotted"
+],
+"n": "forget → forgot → forgotten",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-051",
+"t": "vf1",
+"q": "hide 的過去式是？",
+"o": [
+"hid",
+"hided",
+"hidden",
+"hiden"
+],
+"n": "hide → hid → hidden",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-052",
+"t": "vf2",
+"q": "hide 的過去分詞是？",
+"o": [
+"hidden",
+"hided",
+"hidded",
+"hiden"
+],
+"n": "hide → hid → hidden",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-053",
+"t": "vf1",
+"q": "ride 的過去式是？",
+"o": [
+"rode",
+"rided",
+"ridden",
+"riden"
+],
+"n": "ride → rode → ridden",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-054",
+"t": "vf2",
+"q": "ride 的過去分詞是？",
+"o": [
+"ridden",
+"rided",
+"rode",
+"riden"
+],
+"n": "ride → rode → ridden",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-055",
+"t": "vf1",
+"q": "rise 的過去式是？",
+"o": [
+"rose",
+"rised",
+"risen",
+"rosen"
+],
+"n": "rise → rose → risen",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-056",
+"t": "vf2",
+"q": "rise 的過去分詞是？",
+"o": [
+"risen",
+"rised",
+"rose",
+"rosen"
+],
+"n": "rise → rose → risen",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-057",
+"t": "vf1",
+"q": "fall 的過去式是？",
+"o": [
+"fell",
+"falled",
+"fallen",
+"fallan"
+],
+"n": "fall → fell → fallen",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-058",
+"t": "vf2",
+"q": "fall 的過去分詞是？",
+"o": [
+"fallen",
+"falled",
+"fell",
+"fallan"
+],
+"n": "fall → fell → fallen",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-059",
+"t": "vf1",
+"q": "shake 的過去式是？",
+"o": [
+"shook",
+"shaked",
+"shaken",
+"shakeen"
+],
+"n": "shake → shook → shaken",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-060",
+"t": "vf2",
+"q": "shake 的過去分詞是？",
+"o": [
+"shaken",
+"shaked",
+"shook",
+"shakeen"
+],
+"n": "shake → shook → shaken",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-061",
+"t": "vf1",
+"q": "steal 的過去式是？",
+"o": [
+"stole",
+"stealed",
+"stolen",
+"stealen"
+],
+"n": "steal → stole → stolen",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-062",
+"t": "vf2",
+"q": "steal 的過去分詞是？",
+"o": [
+"stolen",
+"stealed",
+"stole",
+"stealen"
+],
+"n": "steal → stole → stolen",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-063",
+"t": "vf1",
+"q": "wake 的過去式是？",
+"o": [
+"woke",
+"wakked",
+"woken",
+"wakeen"
+],
+"n": "wake → woke → woken",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-064",
+"t": "vf2",
+"q": "wake 的過去分詞是？",
+"o": [
+"woken",
+"wakked",
+"wokeen",
+"wakeen"
+],
+"n": "wake → woke → woken",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-065",
+"t": "vf1",
+"q": "forgive 的過去式是？",
+"o": [
+"forgave",
+"forgived",
+"forgiven",
+"forgiveen"
+],
+"n": "forgive → forgave → forgiven",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-066",
+"t": "vf2",
+"q": "forgive 的過去分詞是？",
+"o": [
+"forgiven",
+"forgived",
+"forgave",
+"forgiveen"
+],
+"n": "forgive → forgave → forgiven",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-067",
+"t": "vf1",
+"q": "blow 的過去式是？",
+"o": [
+"blew",
+"blowed",
+"blown",
+"blowen"
+],
+"n": "blow → blew → blown",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-068",
+"t": "vf2",
+"q": "blow 的過去分詞是？",
+"o": [
+"blown",
+"blowed",
+"blew",
+"blowen"
+],
+"n": "blow → blew → blown",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-069",
+"t": "vf1",
+"q": "freeze 的過去式是？",
+"o": [
+"froze",
+"freezed",
+"frozen",
+"freezen"
+],
+"n": "freeze → froze → frozen",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-070",
+"t": "vf2",
+"q": "freeze 的過去分詞是？",
+"o": [
+"frozen",
+"freezed",
+"froze",
+"freezen"
+],
+"n": "freeze → froze → frozen",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-071",
+"t": "vf1",
+"q": "tear 的過去式是？",
+"o": [
+"tore",
+"teared",
+"torn",
+"tearen"
+],
+"n": "tear → tore → torn",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-072",
+"t": "vf2",
+"q": "tear 的過去分詞是？",
+"o": [
+"torn",
+"teared",
+"tore",
+"tearen"
+],
+"n": "tear → tore → torn",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-073",
+"t": "vf1",
+"q": "beat 的過去式是？",
+"o": [
+"beat",
+"beated",
+"beaten",
+"beatten"
+],
+"n": "beat → beat → beaten",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-074",
+"t": "vf2",
+"q": "beat 的過去分詞是？",
+"o": [
+"beaten",
+"beated",
+"baten",
+"beatten"
+],
+"n": "beat → beat → beaten",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-075",
+"t": "vf1",
+"q": "bite 的過去式是？",
+"o": [
+"bit",
+"bited",
+"bitten",
+"biteen"
+],
+"n": "bite → bit → bitten",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-076",
+"t": "vf2",
+"q": "bite 的過去分詞是？",
+"o": [
+"bitten",
+"bited",
+"bit",
+"biteen"
+],
+"n": "bite → bit → bitten",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-077",
+"t": "vf1",
+"q": "buy 的過去式是？",
+"o": [
+"bought",
+"buyed",
+"boughten",
+"buyd"
+],
+"n": "buy → bought → bought",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-078",
+"t": "vf2",
+"q": "buy 的過去分詞是？",
+"o": [
+"bought",
+"buyed",
+"boughten",
+"buyd"
+],
+"n": "buy → bought → bought",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-079",
+"t": "vf1",
+"q": "bring 的過去式是？",
+"o": [
+"brought",
+"bringed",
+"broughten",
+"bringd"
+],
+"n": "bring → brought → brought",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-080",
+"t": "vf2",
+"q": "bring 的過去分詞是？",
+"o": [
+"brought",
+"bringed",
+"broughten",
+"bringd"
+],
+"n": "bring → brought → brought",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-081",
+"t": "vf1",
+"q": "think 的過去式是？",
+"o": [
+"thought",
+"thinked",
+"thoughten",
+"thinkd"
+],
+"n": "think → thought → thought",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-082",
+"t": "vf2",
+"q": "think 的過去分詞是？",
+"o": [
+"thought",
+"thinked",
+"thoughten",
+"thinkd"
+],
+"n": "think → thought → thought",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-083",
+"t": "vf1",
+"q": "catch 的過去式是？",
+"o": [
+"caught",
+"catched",
+"caughten",
+"catchd"
+],
+"n": "catch → caught → caught",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-084",
+"t": "vf2",
+"q": "catch 的過去分詞是？",
+"o": [
+"caught",
+"catched",
+"caughten",
+"catchd"
+],
+"n": "catch → caught → caught",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-085",
+"t": "vf1",
+"q": "teach 的過去式是？",
+"o": [
+"taught",
+"teached",
+"taughten",
+"teachd"
+],
+"n": "teach → taught → taught",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-086",
+"t": "vf2",
+"q": "teach 的過去分詞是？",
+"o": [
+"taught",
+"teached",
+"taughten",
+"teachd"
+],
+"n": "teach → taught → taught",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-087",
+"t": "vf1",
+"q": "build 的過去式是？",
+"o": [
+"built",
+"builded",
+"builden",
+"buildd"
+],
+"n": "build → built → built",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-088",
+"t": "vf2",
+"q": "build 的過去分詞是？",
+"o": [
+"built",
+"builded",
+"builden",
+"buildd"
+],
+"n": "build → built → built",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-089",
+"t": "vf1",
+"q": "send 的過去式是？",
+"o": [
+"sent",
+"sended",
+"sentted",
+"sendd"
+],
+"n": "send → sent → sent",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-090",
+"t": "vf2",
+"q": "send 的過去分詞是？",
+"o": [
+"sent",
+"sended",
+"sentted",
+"sendd"
+],
+"n": "send → sent → sent",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-091",
+"t": "vf1",
+"q": "spend 的過去式是？",
+"o": [
+"spent",
+"spended",
+"spenten",
+"spendd"
+],
+"n": "spend → spent → spent",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-092",
+"t": "vf2",
+"q": "spend 的過去分詞是？",
+"o": [
+"spent",
+"spended",
+"spenten",
+"spendd"
+],
+"n": "spend → spent → spent",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-093",
+"t": "vf1",
+"q": "lose 的過去式是？",
+"o": [
+"lost",
+"losed",
+"losten",
+"losd"
+],
+"n": "lose → lost → lost",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-094",
+"t": "vf2",
+"q": "lose 的過去分詞是？",
+"o": [
+"lost",
+"losed",
+"losten",
+"losd"
+],
+"n": "lose → lost → lost",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-095",
+"t": "vf1",
+"q": "leave 的過去式是？",
+"o": [
+"left",
+"leaved",
+"lefted",
+"leavd"
+],
+"n": "leave → left → left",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-096",
+"t": "vf2",
+"q": "leave 的過去分詞是？",
+"o": [
+"left",
+"leaved",
+"lefted",
+"leavd"
+],
+"n": "leave → left → left",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-097",
+"t": "vf1",
+"q": "keep 的過去式是？",
+"o": [
+"kept",
+"keeped",
+"kepted",
+"keepd"
+],
+"n": "keep → kept → kept",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-098",
+"t": "vf2",
+"q": "keep 的過去分詞是？",
+"o": [
+"kept",
+"keeped",
+"kepted",
+"keepd"
+],
+"n": "keep → kept → kept",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-099",
+"t": "vf1",
+"q": "sleep 的過去式是？",
+"o": [
+"slept",
+"sleeped",
+"sleepted",
+"sleepd"
+],
+"n": "sleep → slept → slept",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-100",
+"t": "vf2",
+"q": "sleep 的過去分詞是？",
+"o": [
+"slept",
+"sleeped",
+"sleepted",
+"sleepd"
+],
+"n": "sleep → slept → slept",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-101",
+"t": "vf1",
+"q": "feel 的過去式是？",
+"o": [
+"felt",
+"feeled",
+"feeld",
+"feelt"
+],
+"n": "feel → felt → felt",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-102",
+"t": "vf2",
+"q": "feel 的過去分詞是？",
+"o": [
+"felt",
+"feeled",
+"feeld",
+"feelt"
+],
+"n": "feel → felt → felt",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-103",
+"t": "vf1",
+"q": "meet 的過去式是？",
+"o": [
+"met",
+"meeted",
+"meten",
+"meetd"
+],
+"n": "meet → met → met",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-104",
+"t": "vf2",
+"q": "meet 的過去分詞是？",
+"o": [
+"met",
+"meeted",
+"meten",
+"meetd"
+],
+"n": "meet → met → met",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-105",
+"t": "vf1",
+"q": "find 的過去式是？",
+"o": [
+"found",
+"finded",
+"founden",
+"findd"
+],
+"n": "find → found → found",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-106",
+"t": "vf2",
+"q": "find 的過去分詞是？",
+"o": [
+"found",
+"finded",
+"founden",
+"findd"
+],
+"n": "find → found → found",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-107",
+"t": "vf1",
+"q": "tell 的過去式是？",
+"o": [
+"told",
+"telled",
+"tolden",
+"telld"
+],
+"n": "tell → told → told",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-108",
+"t": "vf2",
+"q": "tell 的過去分詞是？",
+"o": [
+"told",
+"telled",
+"tolden",
+"telld"
+],
+"n": "tell → told → told",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-109",
+"t": "vf1",
+"q": "say 的過去式是？",
+"o": [
+"said",
+"sayed",
+"saiden",
+"sayd"
+],
+"n": "say → said → said",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-110",
+"t": "vf2",
+"q": "say 的過去分詞是？",
+"o": [
+"said",
+"sayed",
+"saiden",
+"sayd"
+],
+"n": "say → said → said",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-111",
+"t": "vf1",
+"q": "make 的過去式是？",
+"o": [
+"made",
+"maked",
+"maden",
+"maded"
+],
+"n": "make → made → made",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-112",
+"t": "vf2",
+"q": "make 的過去分詞是？",
+"o": [
+"made",
+"maked",
+"maden",
+"maded"
+],
+"n": "make → made → made",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-113",
+"t": "vf1",
+"q": "sell 的過去式是？",
+"o": [
+"sold",
+"selled",
+"solden",
+"selld"
+],
+"n": "sell → sold → sold",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-114",
+"t": "vf2",
+"q": "sell 的過去分詞是？",
+"o": [
+"sold",
+"selled",
+"solden",
+"selld"
+],
+"n": "sell → sold → sold",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-115",
+"t": "vf1",
+"q": "hold 的過去式是？",
+"o": [
+"held",
+"holded",
+"helden",
+"holdd"
+],
+"n": "hold → held → held",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-116",
+"t": "vf2",
+"q": "hold 的過去分詞是？",
+"o": [
+"held",
+"holded",
+"helden",
+"holdd"
+],
+"n": "hold → held → held",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-117",
+"t": "vf1",
+"q": "stand 的過去式是？",
+"o": [
+"stood",
+"standed",
+"stooden",
+"standd"
+],
+"n": "stand → stood → stood",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-118",
+"t": "vf2",
+"q": "stand 的過去分詞是？",
+"o": [
+"stood",
+"standed",
+"stooden",
+"standd"
+],
+"n": "stand → stood → stood",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-119",
+"t": "vf1",
+"q": "understand 的過去式是？",
+"o": [
+"understood",
+"understanded",
+"understooden",
+"understandd"
+],
+"n": "understand → understood → understood",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-120",
+"t": "vf2",
+"q": "understand 的過去分詞是？",
+"o": [
+"understood",
+"understanded",
+"understooden",
+"understandd"
+],
+"n": "understand → understood → understood",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-121",
+"t": "vf1",
+"q": "win 的過去式是？",
+"o": [
+"won",
+"winned",
+"wonned",
+"winn"
+],
+"n": "win → won → won",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-122",
+"t": "vf2",
+"q": "win 的過去分詞是？",
+"o": [
+"won",
+"winned",
+"wonned",
+"winn"
+],
+"n": "win → won → won",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-123",
+"t": "vf1",
+"q": "sit 的過去式是？",
+"o": [
+"sat",
+"sitted",
+"satten",
+"sitt"
+],
+"n": "sit → sat → sat",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-124",
+"t": "vf2",
+"q": "sit 的過去分詞是？",
+"o": [
+"sat",
+"sitted",
+"satten",
+"sitt"
+],
+"n": "sit → sat → sat",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-125",
+"t": "vf1",
+"q": "lead 的過去式是？",
+"o": [
+"led",
+"ledded",
+"ledd",
+"leadd"
+],
+"n": "lead → led → led",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-126",
+"t": "vf2",
+"q": "lead 的過去分詞是？",
+"o": [
+"led",
+"ledded",
+"ledd",
+"leadd"
+],
+"n": "lead → led → led",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-127",
+"t": "vf1",
+"q": "hear 的過去式是？",
+"o": [
+"heard",
+"heared",
+"hearden",
+"hearded"
+],
+"n": "hear → heard → heard",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-128",
+"t": "vf2",
+"q": "hear 的過去分詞是？",
+"o": [
+"heard",
+"heared",
+"hearden",
+"hearded"
+],
+"n": "hear → heard → heard",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-129",
+"t": "vf1",
+"q": "have 的過去式是？",
+"o": [
+"had",
+"haved",
+"hadden",
+"hadded"
+],
+"n": "have → had → had",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-130",
+"t": "vf2",
+"q": "have 的過去分詞是？",
+"o": [
+"had",
+"haved",
+"hadden",
+"hadded"
+],
+"n": "have → had → had",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-131",
+"t": "vf1",
+"q": "do 的過去式是？",
+"o": [
+"did",
+"doed",
+"done",
+"doen"
+],
+"n": "do → did → done",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-132",
+"t": "vf2",
+"q": "do 的過去分詞是？",
+"o": [
+"done",
+"doed",
+"did",
+"doen"
+],
+"n": "do → did → done",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-133",
+"t": "vf1",
+"q": "lend 的過去式是？",
+"o": [
+"lent",
+"lended",
+"lenten",
+"lendd"
+],
+"n": "lend → lent → lent",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-134",
+"t": "vf2",
+"q": "lend 的過去分詞是？",
+"o": [
+"lent",
+"lended",
+"lenten",
+"lendd"
+],
+"n": "lend → lent → lent",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-135",
+"t": "vf1",
+"q": "lay 的過去式是？",
+"o": [
+"laid",
+"layed",
+"layd",
+"laiden"
+],
+"n": "lay → laid → laid",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-136",
+"t": "vf2",
+"q": "lay 的過去分詞是？",
+"o": [
+"laid",
+"layed",
+"layd",
+"laiden"
+],
+"n": "lay → laid → laid",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-137",
+"t": "vf1",
+"q": "bend 的過去式是？",
+"o": [
+"bent",
+"bended",
+"benten",
+"bendd"
+],
+"n": "bend → bent → bent",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-138",
+"t": "vf2",
+"q": "bend 的過去分詞是？",
+"o": [
+"bent",
+"bended",
+"benten",
+"bendd"
+],
+"n": "bend → bent → bent",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-139",
+"t": "vf1",
+"q": "dig 的過去式是？",
+"o": [
+"dug",
+"digged",
+"duggen",
+"digd"
+],
+"n": "dig → dug → dug",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-140",
+"t": "vf2",
+"q": "dig 的過去分詞是？",
+"o": [
+"dug",
+"digged",
+"duggen",
+"digd"
+],
+"n": "dig → dug → dug",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-141",
+"t": "vf1",
+"q": "feed 的過去式是？",
+"o": [
+"fed",
+"feeded",
+"feden",
+"feedd"
+],
+"n": "feed → fed → fed",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-142",
+"t": "vf2",
+"q": "feed 的過去分詞是？",
+"o": [
+"fed",
+"feeded",
+"feden",
+"feedd"
+],
+"n": "feed → fed → fed",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-143",
+"t": "vf1",
+"q": "fight 的過去式是？",
+"o": [
+"fought",
+"fighted",
+"foughten",
+"fightd"
+],
+"n": "fight → fought → fought",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-144",
+"t": "vf2",
+"q": "fight 的過去分詞是？",
+"o": [
+"fought",
+"fighted",
+"foughten",
+"fightd"
+],
+"n": "fight → fought → fought",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-145",
+"t": "vf1",
+"q": "shoot 的過去式是？",
+"o": [
+"shot",
+"shooted",
+"shoten",
+"shootd"
+],
+"n": "shoot → shot → shot",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-146",
+"t": "vf2",
+"q": "shoot 的過去分詞是？",
+"o": [
+"shot",
+"shooted",
+"shoten",
+"shootd"
+],
+"n": "shoot → shot → shot",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-147",
+"t": "vf1",
+"q": "slide 的過去式是？",
+"o": [
+"slid",
+"slided",
+"sliden",
+"slidd"
+],
+"n": "slide → slid → slid",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-148",
+"t": "vf2",
+"q": "slide 的過去分詞是？",
+"o": [
+"slid",
+"slided",
+"sliden",
+"slidd"
+],
+"n": "slide → slid → slid",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-149",
+"t": "vf1",
+"q": "stick 的過去式是？",
+"o": [
+"stuck",
+"sticked",
+"stucken",
+"stickd"
+],
+"n": "stick → stuck → stuck",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-150",
+"t": "vf2",
+"q": "stick 的過去分詞是？",
+"o": [
+"stuck",
+"sticked",
+"stucken",
+"stickd"
+],
+"n": "stick → stuck → stuck",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-151",
+"t": "vf1",
+"q": "sweep 的過去式是？",
+"o": [
+"swept",
+"sweeped",
+"swepted",
+"sweepd"
+],
+"n": "sweep → swept → swept",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-152",
+"t": "vf2",
+"q": "sweep 的過去分詞是？",
+"o": [
+"swept",
+"sweeped",
+"swepted",
+"sweepd"
+],
+"n": "sweep → swept → swept",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-153",
+"t": "vf1",
+"q": "deal 的過去式是？",
+"o": [
+"dealt",
+"dealed",
+"dealten",
+"delt"
+],
+"n": "deal → dealt → dealt",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-154",
+"t": "vf2",
+"q": "deal 的過去分詞是？",
+"o": [
+"dealt",
+"dealed",
+"dealten",
+"delt"
+],
+"n": "deal → dealt → dealt",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-155",
+"t": "vf1",
+"q": "mean 的過去式是？",
+"o": [
+"meant",
+"meaned",
+"meanten",
+"meanted"
+],
+"n": "mean → meant → meant",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-156",
+"t": "vf2",
+"q": "mean 的過去分詞是？",
+"o": [
+"meant",
+"meaned",
+"meanten",
+"meanted"
+],
+"n": "mean → meant → meant",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-157",
+"t": "vf1",
+"q": "cut 的過去式是？",
+"o": [
+"cut",
+"cutted",
+"cutt",
+"cuted"
+],
+"n": "cut → cut → cut（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-158",
+"t": "vf2",
+"q": "cut 的過去分詞是？",
+"o": [
+"cut",
+"cutted",
+"cutt",
+"cuted"
+],
+"n": "cut → cut → cut（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-159",
+"t": "vf1",
+"q": "put 的過去式是？",
+"o": [
+"put",
+"putted",
+"putt",
+"puted"
+],
+"n": "put → put → put（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-160",
+"t": "vf2",
+"q": "put 的過去分詞是？",
+"o": [
+"put",
+"putted",
+"putt",
+"puted"
+],
+"n": "put → put → put（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-161",
+"t": "vf1",
+"q": "set 的過去式是？",
+"o": [
+"set",
+"setted",
+"sett",
+"seted"
+],
+"n": "set → set → set（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-162",
+"t": "vf2",
+"q": "set 的過去分詞是？",
+"o": [
+"set",
+"setted",
+"sett",
+"seted"
+],
+"n": "set → set → set（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-163",
+"t": "vf1",
+"q": "hit 的過去式是？",
+"o": [
+"hit",
+"hitted",
+"hitt",
+"hited"
+],
+"n": "hit → hit → hit（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-164",
+"t": "vf2",
+"q": "hit 的過去分詞是？",
+"o": [
+"hit",
+"hitted",
+"hitt",
+"hited"
+],
+"n": "hit → hit → hit（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-165",
+"t": "vf1",
+"q": "let 的過去式是？",
+"o": [
+"let",
+"letted",
+"lett",
+"leted"
+],
+"n": "let → let → let（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-166",
+"t": "vf2",
+"q": "let 的過去分詞是？",
+"o": [
+"let",
+"letted",
+"lett",
+"leted"
+],
+"n": "let → let → let（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-167",
+"t": "vf1",
+"q": "cost 的過去式是？",
+"o": [
+"cost",
+"costted",
+"coste",
+"costt"
+],
+"n": "cost → cost → cost（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-168",
+"t": "vf2",
+"q": "cost 的過去分詞是？",
+"o": [
+"cost",
+"costted",
+"coste",
+"costt"
+],
+"n": "cost → cost → cost（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-169",
+"t": "vf1",
+"q": "hurt 的過去式是？",
+"o": [
+"hurt",
+"hurted",
+"hurtt",
+"hurten"
+],
+"n": "hurt → hurt → hurt（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-170",
+"t": "vf2",
+"q": "hurt 的過去分詞是？",
+"o": [
+"hurt",
+"hurted",
+"hurtt",
+"hurten"
+],
+"n": "hurt → hurt → hurt（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-171",
+"t": "vf1",
+"q": "shut 的過去式是？",
+"o": [
+"shut",
+"shutted",
+"shutt",
+"shuted"
+],
+"n": "shut → shut → shut（三態都一樣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "vf-172",
+"t": "vf2",
+"q": "shut 的過去分詞是？",
+"o": [
+"shut",
+"shutted",
+"shutt",
+"shuted"
+],
+"n": "shut → shut → shut（三態都一樣）",
+"src": "自編",
+"link": ""
+}
+]
+}
