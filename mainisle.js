@@ -746,7 +746,8 @@
     const k = 'xo:' + S.today; let v = [0, 0]; try { v = JSON.parse(finLs(k) || '[0,0]'); } catch (e) { v = [0, 0]; }
     if (open) v[0]++; else if (document.visibilityState === 'visible' && finTab === 'etf' && document.getElementById('finBox')) v[1] = Math.min(1440, v[1] + 1); else return;
     finLs(k, JSON.stringify(v));
-    if (open || v[1] % 5 === 0) call('saveXo', S.today, v[0], v[1]).catch(() => {});
+    const f = Math.min(99, Number(finLs('xof:' + S.today)) || 0);   // XO_FIX_v1：這天已經失敗幾次（只記數字），有的話這次一起送
+    if (open || v[1] % 5 === 0) call('saveXo', S.today, v[0], v[1], ...(f ? [f] : [])).catch(() => { finLs('xof:' + S.today, String(Math.min(99, f + 1))); });
   }
   window.finOpen = function (k) {
     finTab = finTab === k ? '' : k; finCf = null; finMsg = '';
