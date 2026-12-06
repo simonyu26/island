@@ -23,6 +23,20 @@
   body { margin: 0; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
          background: var(--sea); color: var(--ink); -webkit-tap-highlight-color: transparent; }
   main { max-width: 720px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px 96px; }
+  /* MED_PIN_v1 吃藥置頂橫幅：固定高 40px（加安全區），顯示時 main 往下讓；updBar 這時先不出現 */
+  :root { --medbar-h: 0px; }
+  body.medpin { --medbar-h: calc(40px + env(safe-area-inset-top)); }
+  body.medpin main { padding-top: calc(var(--medbar-h) + 16px); }
+  body.medpin .focusPill { top: calc(var(--medbar-h) + 6px); }
+  body.medpin #updBar { display: none; }
+  body.medpin [id] { scroll-margin-top: var(--medbar-h); }
+  #medPin { position: fixed; top: 0; left: 0; right: 0; z-index: 8; height: var(--medbar-h); padding: env(safe-area-inset-top) 12px 0; display: flex; align-items: center; gap: 4px;
+            background: var(--note-bg, #fff1c2); color: var(--ink); border-bottom: 1px solid #d8d4ce; }
+  #medPin b { flex: 1; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #medPin button { position: relative; height: 40px; margin: 0; border: 0; border-radius: 8px; font-size: 14px; white-space: nowrap; }
+  #medPin button::after { content: ''; position: absolute; left: 0; right: 0; top: -2px; bottom: -2px; }   /* 點擊範圍 ≥44px（40＋上下各 2） */
+  #medPin .go { background: var(--plum); color: #fff; padding: 0 14px; }
+  #medPin .no { background: none; color: var(--plum); padding: 0 8px; }
   h1, h2, h3 { margin: 0 0 8px; }
   h2 { font-size: 20px; } h3 { font-size: 16px; }
   .card { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 14px;
@@ -597,12 +611,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.48';
+const APP_VERSION = '2.52.49';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.49', date: '2026-12-06', guide: ['吃藥'], items: ['💊 吃藥的提醒時間到了還沒勾，每一頁最上面會出現一條小提醒；吃了就按「我吃了」，今天不需要就按「今天不用」。提醒從幾點開始，可以在吃藥的設定裡自己選。'] },   // MED_PIN_v1
   { v: '2.52.48', date: '2026-12-06', guide: '無', items: ['🛠️ 打開「阿嬤的股票」的紀錄，如果因為網路不順沒存到，會記下沒存到幾次，下次打開時一起送出。爸爸用讀數工具看得到股票頁打開了幾次，和沒存到幾次。'] },
   { v: '2.52.47', date: '2026-12-05', fam: true, guide: '無', items: ['🔀 家人自己的島：屋台多了「換素材」，同一種常見素材 2 個，可以換 1 個別種的常見素材，一天最多換 2 次，不花島幣。'] },
   { v: '2.52.46', date: '2026-12-05', guide: '無', items: ['⚡ 英文也有快問快答了：三態變化（動詞的過去式、過去分詞）和介系詞兩組。練法和國文一樣，一天最多練兩組；英文這兩組的新卡，一天合計最多 6 張，會慢慢加進來。'] },
@@ -1592,7 +1607,7 @@ function render() {
   if (tab === 'focus') bindFocusStop();
   if (tab === 'recall' && window.rcAfter) rcAfter();
   if (ownMode()) FamIsle.after(tab);
-  focusTick(); moveTick();
+  focusTick(); moveTick(); medPinSync();   // MED_PIN_v1
 }
 function go(t) { rcStop(); if (t !== 'home' && replay.from) { if (replay.timer) { clearInterval(replay.timer); replay.timer = null; } replay.idx = null; replay.from = null; }
   if (t === 'plan') { planWeek = null; planDay = null; } tab = t; draft = {}; render(); window.scrollTo(0, 0); }
@@ -3092,7 +3107,7 @@ function exerciseMini() {
 /* --- 吃藥（v2.38）：med:日期 = { am, pm }（勾的時間）；設定 med = { am: [開始, 結束], pm: [開始, 結束], share }
    只存有沒有勾、幾點勾，不存藥名劑量；不送 AI、不進每日訊息和燈塔的話；家人碼要她打開 share 才看得到（後端 medFamily_） --- */
 const MED_SLOTS = ['am', 'pm'], MED_NAME = { am: '早上', pm: '晚上' }, MED_DEFAULT = { am: [7, 10], pm: [19, 22] };
-function medCfg() { const c = S.save.med || {}; return { am: c.am || MED_DEFAULT.am, pm: c.pm || MED_DEFAULT.pm, share: !!c.share }; }
+function medCfg() { const c = S.save.med || {}; return { am: c.am || MED_DEFAULT.am, pm: c.pm || MED_DEFAULT.pm, share: !!c.share, r: c.r || null }; }
 function medShared() { return !!(S.save.med && S.save.med.share); }
 function medDay(date) { return S.save['med:' + date] || {}; }
 function medNow() { const h = new Date().getHours(), c = medCfg(); return MED_SLOTS.find(k => h >= c[k][0] && h < c[k][1]) || ''; }
@@ -3107,12 +3122,13 @@ function medCard() {
   if (isFamily()) famSeen('cat', 'med');
   if (isFamily()) return `<div class="muted">${MED_SLOTS.map(k => MED_NAME[k] + (m[k] ? ' ✓ ' + hhmm(m[k]) : '：還沒勾')).join('　')}</div>`;
   const hours = (k, i) => `<select onchange="medSetHour('${k}', ${i}, this.value)" style="width:auto">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${c[k][i] === h ? 'selected' : ''}>${h}:00</option>`).join('')}</select>`;
+  const remindSel = k => `<select aria-label="${MED_NAME[k]}幾點開始提醒" onchange="medSetRemind('${k}', this.value)" style="width:auto">${Array.from({ length: 24 }, (_, h) => h).filter(h => h >= c[k][0] && h <= 23).map(h => `<option value="${h}" ${medRemind(k) === h ? 'selected' : ''}>${h}:00</option>`).join('')}</select>`;
   return `<div class="row" style="gap:8px">${MED_SLOTS.map(k => m[k]
       ? `<button class="ghost grow" onclick="medTap('${k}')">💊 ${MED_NAME[k]} ✓ ${hhmm(m[k])}</button>`
       : `<button class="grow" onclick="medTap('${k}')">💊 ${MED_NAME[k]}的吃了</button>`).join('')}</div>
     <div class="muted" style="margin-top:6px;font-size:13px">吃了就按一下，時間過了也可以補勾。按錯了再按一次就取消。</div>
     <details style="margin-top:8px"><summary class="muted">⚙️ 提醒時間和手機提醒</summary>
-      ${MED_SLOTS.map(k => `<div class="row" style="margin-top:6px;gap:6px"><span>${MED_NAME[k]}</span>${hours(k, 0)}<span>到</span>${hours(k, 1)}</div>`).join('')}
+      ${MED_SLOTS.map(k => `<div class="row" style="margin-top:6px;gap:6px"><span>${MED_NAME[k]}</span>${hours(k, 0)}<span>到</span>${hours(k, 1)}</div>${ownMode() ? '' : `<div class="row" style="margin-top:4px;gap:6px"><span class="muted">沒勾的話，從</span>${remindSel(k)}<span class="muted">開始在畫面最上面提醒</span></div>`}`).join('')}
       <div class="muted" style="margin-top:6px;font-size:13px">這段時間打開小島，おつとめ板會問一聲。小島沒打開就不會叫你，要準時提醒，可以用手機的鬧鐘，或加到 Google 日曆（每天重複）：</div>
       <div class="row" style="margin-top:6px;gap:6px">${MED_SLOTS.map(k => `<a class="ghost" style="padding:6px 10px;border-radius:8px" href="${medCal(k)}" target="_blank" rel="noopener">📅 ${MED_NAME[k]} ${c[k][0] % 12 || 12}:00</a>`).join('')}</div>
       <div style="margin-top:10px"><b style="font-size:14px">👀 吃藥紀錄給誰看</b><div class="muted" style="font-size:12px">選的人只會看到有沒有勾、幾點勾，看不到別的。隨時可以改。</div>${seeChipRow('cat:med', seeList('med'))}${seeByText('cat:med')}</div></details>${seeAskCard('med')}`;
@@ -3123,12 +3139,42 @@ function medTap(k) {
   S.save['med:' + S.today] = Object.keys(m).length ? m : null;
   queueSave('med:' + S.today, 'saveMed', S.today, k, on);
   toast(on ? '💊 記下了' : '取消了');
-  D = derive(S); softRender();
+  D = derive(S); softRender(); medPinSync();
 }
-function medPut(c) { S.save.med = c; queueSave('med', 'saveMedCfg', c); D = derive(S); softRender(); }
+function medPut(c) { S.save.med = c; queueSave('med', 'saveMedCfg', c); D = derive(S); softRender(); medPinSync(); }
 function medSetHour(k, i, v) { const c = medCfg(); c[k] = c[k].slice(); c[k][i] = Number(v);
   if (c[k][1] <= c[k][0]) return toast('結束要比開始晚喔'), softRender();
   medPut(c); }
+/* ===== MED_PIN_v1 吃藥置頂橫幅（爸爸 11/24）：只在她自己的島；時段的「提醒時間」（沒設就是時段結束）到了、當天還沒勾，每一頁最上方固定一條，到午夜為止。
+   「今天不用」只存在這支手機（local，每天每時段一個），不寫 med:、不上雲端、家人看不到。專心、作答、計時、全螢幕 3D 的頁面不出現（美術與工程 11/24 的聯集清單）。 ===== */
+const MED_PIN_OFF = ['focus', 'walk', 'moveStop', 'hall', 'light', 'lamp', 'recall', 'words', 'lightword', 'wlesson', 'whut', 'wisdom', 'club', 'printWrong', 'exam', 'cheerWrite', 'house', 'mainisle', 'famvisit', 'setup'];
+function medRemind(k) { const c = medCfg(), r = c.r && c.r[k]; return Number.isInteger(r) && r >= c[k][0] && r <= 23 ? r : Math.min(c[k][1], 23); }
+function medSkipKey(k) { return 'medskip:' + S.today + ':' + k; }
+function medPinSlot() {
+  if (!S || !S.save || !D || !D.cfg || isFamily() || ownMode() || tab === 'setup' || MED_PIN_OFF.indexOf(tab) >= 0) return '';
+  if (focusActive() || moveActive()) return '';
+  const now = new Date(); if (fmtD(now) !== S.today) return '';   // 換日了就收起來
+  const m = medDay(S.today), h = now.getHours();
+  return MED_SLOTS.find(k => !m[k] && h >= medRemind(k) && !local.get(medSkipKey(k))) || '';
+}
+function medPinSync() {
+  const k = medPinSlot(); let b = document.getElementById('medPin');
+  if (!k) { if (b) b.remove(); document.body.classList.remove('medpin'); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'medPin'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  if (b.dataset.k !== k) { b.dataset.k = k; b.innerHTML = `<b>💊 ${MED_NAME[k]}的藥？</b><button class="go" onclick="medPinTap('${k}')">我吃了</button><button class="no" onclick="medPinSkip('${k}')">今天不用</button>`; }
+  document.body.classList.add('medpin');
+}
+function medPinTap(k) {
+  if (medDay(S.today)[k]) return medPinSync();
+  medTap(k);
+  const t = document.getElementById('toast'); if (!t) return;
+  toast('已記下，點這裡收回'); t.style.pointerEvents = 'auto';
+  if (toast.cur === '已記下，點這裡收回') { clearTimeout(toast.h); toast.h = setTimeout(toastNext, 5000); }   // 停 5 秒，按錯才來得及收回（文案審查 277）
+  t.onclick = () => { t.onclick = null; t.style.pointerEvents = ''; if (medDay(S.today)[k]) { medTap(k); toast('取消了'); } };
+}
+function medPinSkip(k) { local.set(medSkipKey(k), '1'); medPinSync(); }
+function medSetRemind(k, v) { const c = medCfg(); c.r = Object.assign({ am: null, pm: null }, c.r); c.r[k] = Number(v); medPut(c); toast('存好了'); }
+setInterval(() => { try { medPinSync(); } catch (e) {} }, 60000);
 function medSetShare(on) { const c = medCfg(); c.share = !!on; medPut(c); toast(on ? '爸爸看得到了' : '只有你自己看得到'); }
 /* ===== 誰看得到什麼（See.gs，爸爸 10/29）：每一類她自己選給哪幾位家人；預設全關，第一次用到時在頁面最上方問一次（不擋讀書、不跳出來） ===== */
 const SEE_UI = { isle: ['🏝️', '島的樣子', '島名、等級、島民、家和擺設'], study: ['📅', '計畫和讀書紀錄', '計畫、每天的紀錄、計時、達成率和連續週數'],
@@ -10517,7 +10563,7 @@ function viewGuide() {
     p('家裡上面有三個分頁：🛋️ 房間（日めくり、喝水、3D 房間、去島民家作客）、🛒 家具店、🏅 收藏（運動獎勵、燈塔和智慧島送的家具、徽章）。') + p('🌬️ 冥想計時：在我的家開始冥想，開始前可以選時間到了輕輕響一聲。每 25 分鐘一朵蓮花 🪷 +10 綠點，同一天分幾次也會加起來算；忘了按也可以補登。你在「誰看得到什麼」為哪位家人打開了「計畫和讀書紀錄」，那位家人也看得到冥想的分鐘數。') + p('🌙 <b>晚安熄燈</b>：家裡有同住的夥伴的話，晚上 9 點半到清晨 4 點回家時，夥伴會問「今天先到這裡？」。按「熄燈」，房間的燈會慢慢暗下來，夥伴跟你說晚安，點一下畫面就回到小島；按「再待一下」，今晚就不再問。一個晚上只問一次，不記時間、不算天數。') + p('🧹 <b>每週一件家事</b>：這週還沒選的話，回家時夥伴會問「這週要不要幫家裡做一件事？」，6 件挑一件，也可以按「這週不用」。做好了自己按「✓ 做好了」，🌱 +10 綠點，一週算一次。週日前沒勾也沒關係，過了週日就會自己收起來，下週再問。家人本來看不到。做好了按「📨 告訴家人」選人，那位家人的島上才會出現；這週之內都可以收回。12/16～12/22、寒假合宿期間和 4/16 起到會考不會問。') /* GUIDE_SYNC_v1 */)}
   ${sec('⏱️', '運動計時', p('到海邊步道按「🏃 出發！」開始，回來按「🏁 回來了」。中途可以按「☕ 休息一下」，休息的時間不算。') + p('每運動 ' + MOVE_STEP + ' 分鐘留下一個足あと 👣，+' + MOVE_GREEN + ' 綠點，動多久都算；綠點可以去植木屋種樹。運動計時不給經驗值和島幣。') + p('一次運動滿 ' + MOVE_STAMP + ' 分鐘，會自動幫你蓋今天的章。一次最多算 ' + MOVE_MAX + ' 分鐘，忘了按「回來了」可以把結束時間改早一點。讀書計時和運動計時一次只能開一個。') + p('沒帶手機（體育課、校隊練習）也沒關係，照樣按「今天運動了」蓋章，只是沒有綠點。') + p('運動計時結束的時候，可以選動了什麼、感覺怎麼樣，也可以都不選。感覺在 App 裡只有你自己看得到；動了什麼，你在「誰看得到什麼」把「計畫和讀書紀錄」分享給誰，誰就看得到。週六、日，海邊步道的管理員會說這週動了什麼；每月第一個週末，會說說上個月的樣子。') + p('🎼 藝文活動也算：到「音樂廳」選「🎻 練習、上課」「🎫 聽音樂會、看展演」「🥁 樂團排練」或「🎨 畫畫、書法、創作」開始計時，每 ' + MOVE_STEP + ' 分鐘一個音符 🎵，+' + MOVE_GREEN + ' 綠點，多久都算，不用證明。藝文計時不會蓋運動的章，運動和藝文一次只能開一個計時。') + p('一週藝文計時滿 ' + ART_WEEK_MIN + ' 分鐘就算一週，累積幾週就解鎖藝文家具，不用島幣，拿到的也不會收回：') +
     `<table><tr><th>累積週數</th><th>解鎖的家具</th></tr>${ART_REWARDS.map(r => `<tr><td>${r.weeks} 週</td><td>${r.ic} ${esc(r.name)}</td></tr>`).join('')}</table>` + p('音樂廳在 3D 小島碼頭廣場的正前方，這週有來計時，晚上大玻璃會亮。') + p('忘了按也可以在卡片下面「補登一筆」，藝文、閱讀計時也一樣。') /* GUIDE_SYNC_v1 */)}
-  ${sec('💊', '吃藥', p('首頁「今日のおつとめ」有一行「💊 吃藥」。早上和晚上各有一段時間（一開始是早上 7～10 點、晚上 7～10 點，可以自己改），這段時間打開小島，它會問一聲；吃了就按一下。時間過了也可以補勾，按錯再按一次就取消。補勾只是補記錄；忘了吃要不要補吃，請照醫師或藥師說的做。') + p('這裡不給綠點、島幣或經驗值，也不算連續天數，只是幫你記得。小島沒打開不會叫你，要準時提醒，可以用手機鬧鐘，或在設定裡按「📅 加到 Google 日曆」。') + p('只記有沒有勾、幾點勾的，不記吃什麼藥，也不會送給 AI。預設只有你自己看得到；想讓爸爸看到，可以在設定裡打開，隨時可以關。'))}
+  ${sec('💊', '吃藥', p('首頁「今日のおつとめ」有一行「💊 吃藥」。早上和晚上各有一段時間（一開始是早上 7～10 點、晚上 7～10 點，可以自己改），這段時間打開小島，它會問一聲；吃了就按一下。時間過了也可以補勾，按錯再按一次就取消。補勾只是補記錄；忘了吃要不要補吃，請照醫師或藥師說的做。') + p('到了你設的提醒時間還沒勾，每一頁最上面會出現一條小提醒；按「我吃了」就記下，按「今天不用」，這個時段今天就不再出現。提醒從幾點開始，可以在吃藥的設定裡選。') + p('這裡不給綠點、島幣或經驗值，也不算連續天數，只是幫你記得。小島沒打開不會叫你，要準時提醒，可以用手機鬧鐘，或在設定裡按「📅 加到 Google 日曆」。') + p('只記有沒有勾、幾點勾的，不記吃什麼藥，也不會送給 AI。預設只有你自己看得到；想讓爸爸看到，可以在設定裡打開，隨時可以關。'))}
   ${sec('🥤', '喝水', p('在「我的家」的喝水卡按 +100cc、+250cc 或 +500cc，喝了多少就記多少。每 ' + WATER_CUP + 'cc（大約一杯）+' + WATER_GREEN + ' 🌱 綠點。') + p('一天最多算 ' + WATER_CAP + 'cc 的綠點，再喝還是可以記，只是不加綠點，水不是喝越多越好。' + WATER_WIN + ' 分鐘內最多記 ' + WATER_MAX + 'cc，按錯了可以按 ✕ 刪掉今天的那筆。') + p('喝水的紀錄只有你自己看得到，家人和訪客都看不到。'))}
   ${sec('🏃', '運動集章卡', p('首頁「今日のおつとめ」的「🏃 運動」那一行，或海邊步道頁的集章卡，就像暑假的早操集章卡：今天有運動，就按「🏃 今天運動了！」蓋一章（一天一章，按錯了可以取消）。拍計畫本時，寫了「運動」又打勾的日子也會自動蓋章。') +
     p('每蓋一章 +5 經驗值，島的海邊會多鋪一段木棧道，每三章多一盞燈籠。一週（週一到週日）集滿 3 章，🪙 +3。') +
