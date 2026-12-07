@@ -135,6 +135,7 @@
     const jl = typeof famLangLanes === 'function' ? famLangLanes(d) : null; if (jl != null) return jl;   // P3A1_JW
     return `<button class="ghost" style="width:100%;margin-top:8px" onclick="go('words');window.scrollTo(0,0)">🔤 去練單字</button>`;
   }
+  const streetName = n => /街區$/.test(n) ? n : /街$/.test(n) ? n + '區' : n + '街區';   // STREET_v1：家人自己打的方向名不動，顯示時補字；不會出現「日文街街區」
   const streets0 = window.streets;
   window.streets = function (s) {
     const base = streets0(s);
@@ -318,11 +319,11 @@
       <label>名字</label><input data-c="guide.name" value="${esc(c.guide.name)}" maxlength="12">
       <label>長相</label>${emo('guide.emoji', b1On() && !f.first && imgOf('guide') ? '' : c.guide.emoji)}${famUpl('guide', f)}
       <label>說話風格</label><select data-c="guide.tone">${Object.entries(TONES).map(([k, v]) => `<option value="${k}" ${c.guide.tone === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
-    <div class="card"><h3>${f.first ? '5. ' : ''}方向（最多 ${MAX_DIRS} 個）</h3><div class="muted">每個方向是島上的一條街，住一位島民。每個方向放 1～${MAX_ITEMS} 個每週想做的項目。不用的項目可以收起來，累積的經驗值不會不見。</div>
+    <div class="card"><h3>${f.first ? '5. ' : ''}方向（最多 ${MAX_DIRS} 個）</h3><div class="muted">每個方向是島上的一個街區，住一位島民。每個方向放 1～${MAX_ITEMS} 個每週想做的項目。不用的項目可以收起來，累積的經驗值不會不見。</div>
       ${f.dirs.map((d, i) => `<div style="border-top:1px dashed var(--plum-light);margin-top:12px;padding-top:8px">
         <div class="row">${icSel(i, d.ic)}<input class="grow" data-d="${i}.name" value="${esc(d.name)}" maxlength="8" placeholder="方向的名字">
           ${d.items.some(it => it.row) ? '' : `<button type="button" class="ghost" data-deldir="${i}">✕</button>`}</div>
-        <label>住在這條街的島民</label><div class="row"><select data-d="${i}.who.emoji" style="width:72px">${EMOJIS.map(e => `<option ${d.who.emoji === e ? 'selected' : ''}>${e}</option>`).join('')}${isLd(d.who.emoji) ? `<option value="${esc(d.who.emoji)}" selected>插畫</option>` : ''}</select>
+        <label>住在這個街區的島民</label><div class="row"><select data-d="${i}.who.emoji" style="width:72px">${EMOJIS.map(e => `<option ${d.who.emoji === e ? 'selected' : ''}>${e}</option>`).join('')}${isLd(d.who.emoji) ? `<option value="${esc(d.who.emoji)}" selected>插畫</option>` : ''}</select>
           <input class="grow" data-d="${i}.who.name" value="${esc(d.who.name)}" maxlength="12" placeholder="名字"></div>
         <input data-d="${i}.who.personality" value="${esc(d.who.personality)}" maxlength="60" placeholder="個性（選填），例如：嘴硬心軟" style="margin-top:4px">
         ${ldOpen() || isLd(d.who.emoji) ? `<div class="ldpick" data-dir="${i}">${ldGrid(d.who.emoji)}</div>` : ''}${famUpl(SLOT[d.slot], f, d)}${shopOn() ? laneSetup(d, i) : ''}
@@ -580,7 +581,7 @@
     ['shelfAdd', 'bookAdd', 'bookRead', 'bookDel', 'bookCat'].forEach(f => { if (OWN_FNS.indexOf(f) < 0) OWN_FNS.push(f); });
     window.maybeMoreBooks = () => {}; window.seeBooksNow = () => {};   // 她的書店頁畫完會補書（叫 AI）、記已讀；家人的書架不叫 AI、不碰她的存檔
     const bl = PLACE_LINKS.find(x => x.key === 'books'); if (bl) { bl.on = () => true; bl.go = () => openFamBooks(); }
-    PLACES.bookstore = Object.assign({}, PLACES.bookstore, { name: '書店', about: ['這裡是你自己的書架：可以從書單挑書，也可以自己加書', '讀完一本按「讀完了」，那個方向的街上會長出一個地標', '書架上的書，在島上只有你自己看得到'] });
+    PLACES.bookstore = Object.assign({}, PLACES.bookstore, { name: '書店', about: ['這裡是你自己的書架：可以從書單挑書，也可以自己加書', '讀完一本按「讀完了」，那個方向的街區裡會長出一個地標', '書架上的書，在島上只有你自己看得到'] });
   }
   // 小巷：方向・小巷 當作項目的科目（計畫、確認頁的小標題），GROUP 對回方向的位置，經驗值和島民照舊
   const lanesOf = d => !d.off && (d.lanes || []).length >= 2 ? d.lanes : null;
@@ -665,7 +666,7 @@
     const kp = keeperOf('bookstore'), list = shelf(), dirs = liveDirs(), on = new Set(list.map(b => b.key));
     const dsel = id => `<select id="${id}">${dirs.map(d => `<option value="${d.slot}">${esc(d.ic)} ${esc(d.name)}</option>`).join('')}</select>`;
     const row = b => `<div class="item"><span style="font-size:22px">${esc(b.ic)}</span><div class="name grow">${esc(b.title)}<div class="muted" style="font-size:12px">${b.author ? esc(b.author) + '・' : ''}${b.d ? esc(b.d.ic) + ' ' + esc(b.d.name) : ''}${b.readAt ? '・' + esc(short(b.readAt)) + ' 讀完' : ''}</div>
-        ${b.readAt && b.d ? `<div class="bkland" onclick="go('home')">🏞️ ${esc(b.d.name)}街長出了「${esc(b.land || '小書屋')}」<span class="muted">・回小島看看 ›</span></div>` : ''}</div>
+        ${b.readAt && b.d ? `<div class="bkland" onclick="go('home')">🏞️ ${esc(streetName(b.d.name))}裡長出了「${esc(b.land || '小書屋')}」<span class="muted">・回小島看看 ›</span></div>` : ''}</div>
       <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${fcTag(b)}<button class="${b.readAt ? 'ghost' : ''}" style="padding:4px 10px;font-size:13px" onclick="famBookRead('${b.key}', ${b.readAt ? 'false' : 'true'})">${b.readAt ? '還沒讀完' : '讀完了'}</button>
         <button class="ghost" style="padding:4px 10px;font-size:13px" onclick="famBookDel('${b.key}')">拿下來</button></div></div>`;
     const cat = draft.bcat || SHELF_CATS[0][0];
@@ -673,7 +674,7 @@
     return `<div class="card"><h2>📚 書店</h2>${bookScene()}${placeIntro('bookstore') || (kp ? `<div class="row" style="margin-top:6px;flex-wrap:nowrap;cursor:pointer" onclick="openKeeper('bookstore')">
         <div class="speech grow"><b>${esc(kp.name)}</b>${kp.role ? '（' + esc(kp.role) + '）' : ''}<br>いらっしゃいませ～<br>${list.some(b => !b.readAt) ? '書架上有 ' + list.filter(b => !b.readAt).length + ' 本書，挑一本想讀的就好。' : '要不要挑一本新書？'}</div></div>${keeperOf('bookcat') ? '' : `<button class="ghost" style="width:100%;margin-top:10px" onclick="openKeeper('bookcat')">🐾 ${esc(kp.name)}：「店裡好像少了一隻貓……要不要幫我們養一隻？」</button>`}` : '')}</div>
     <div class="card"><h3>我的書架</h3>${fcCss()}${list.length ? fcChips(list) + (fcList(list).map(row).join('') || '<div class="muted">這個分類還沒有書。</div>') : '<div class="muted">書架還空空的。從下面的書單挑一本，或自己加一本吧。</div>'}
-      <div class="muted" style="font-size:12px;margin-top:8px">讀完一本，那個方向的街上會長出一個地標。書架上的書，在島上只有你自己看得到。</div></div>${shioriHtml()}
+      <div class="muted" style="font-size:12px;margin-top:8px">讀完一本，那個方向的街區裡會長出一個地標。書架上的書，在島上只有你自己看得到。</div></div>${shioriHtml()}
     <div class="card"><h3>➕ 自己加一本</h3>
       <input id="fbTitle" maxlength="30" placeholder="書名"><input id="fbAuthor" maxlength="30" placeholder="作者（選填）" style="margin-top:4px">
       <select id="fbCat" style="margin-top:4px"><option value="">分類（選填）</option>${FAM_BOOK_CATS.map(c => `<option value="${c}">${c}</option>`).join('')}</select><div class="muted" style="font-size:12px;margin-top:4px">🔒 分類在 App 裡只有你自己看得到</div>
@@ -797,7 +798,7 @@
   // 讀完的書也長地標（照書架上選的方向）；點地標回書店
   const markList1 = () => window.landmarkList();
   function shelfMarks() {
-    return shelf().filter(b => b.readAt && b.d).map(b => ({ id: b.key, key: b.key, at: b.readAt, title: b.title, s: SLOT[b.d.slot], name: b.land || '小書屋', street: b.d.name + '街', model: b.model }));
+    return shelf().filter(b => b.readAt && b.d).map(b => ({ id: b.key, key: b.key, at: b.readAt, title: b.title, s: SLOT[b.d.slot], name: b.land || '小書屋', street: streetName(b.d.name), model: b.model }));
   }
   let shopMarksOn = false;
   function shopMarks() {
@@ -833,7 +834,7 @@
     if (!b1On()) return landmarkOf0(id);
     const l = LANDMARKS[id], live = liveDirs(); if (!l || WISDOM_KEYS.indexOf(id) < 0) return null;
     const d = live.find(x => x.slot === SLOT.indexOf(l[0])) || live[0]; if (!d) return null;
-    return { s: SLOT[d.slot], name: l[1], street: d.name + '街', model: id };
+    return { s: SLOT[d.slot], name: l[1], street: streetName(d.name), model: id };
   };
   window.landmarkList = function () {
     if (!b1On()) return landmarkList0();

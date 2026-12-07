@@ -323,6 +323,7 @@
     g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
+  function streetName(n) { return /街區$/.test(n) ? n : /街$/.test(n) ? n + '區' : n + '街區'; }   // STREET_v1：家人自己打的方向名不動，顯示時補字；不會出現「日文街街區」
   function labelSprite(text, sub, opts) {
     opts = opts || {};
     const cv = document.createElement('canvas'), g = cv.getContext('2d');
@@ -1013,7 +1014,7 @@
       const lds = ctx.ldSrc ? ctx.ldSrc(r.emoji) : (/^ld:(p(0[1-9]|[1-3]\d|40)|a(0[1-9]|1\d|2[0-3]))$/.test(r.emoji || '') ? 'avatars/' + r.emoji.slice(3) + '.webp' : '');
       const av = avatarSprite(/^ld:/.test(r.emoji || '') ? (Array.from(r.name || '')[0] || '🙂') : r.emoji, ctx.imgOf(s) || lds);
       av.position.copy(anchors[s]); av.userData.key = k; av.userData.subject = s; av.userData.avatar = true;
-      const lb = labelSprite(r.name, `${ctx.subjIc && ctx.subjIc[s] ? ctx.subjIc[s] + ' ' : ''}${ctx.subjectName[s]}街${gr ? '・' + gr : ''}`, { scale: 1.15 });
+      const lb = labelSprite(r.name, `${ctx.subjIc && ctx.subjIc[s] ? ctx.subjIc[s] + ' ' : ''}${streetName(ctx.subjectName[s])}${gr ? '・' + gr : ''}`, { scale: 1.15 });
       lb.position.set(anchors[s].x, anchors[s].y + 1.8, anchors[s].z); lb.userData.declutter = 1;
       const grp = new THREE.Group(); grp.add(av, lb); grp.userData.key = k; grp.userData.subject = s;
       buildLayer.add(grp);

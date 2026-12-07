@@ -27,7 +27,8 @@
   const SUBJECT_NAME = { 國: '國文', 英: '英文', 數: '數學', 自: '自然', 社: '社會' };
   const SUBS = { 自: ['理化', '生物', '地科'], 社: ['歷史', '地理', '公民'] };
   const TIERS = [['🏰', 80], ['🏢', 20], ['🏘️', 5], ['🏠', 1]];
-  const STAMPS = SUBJECTS.map(s => ({ key: s, name: SUBJECT_NAME[s] + '街' })).concat([{ key: 'home', name: '島主的家', ic: '🏡' }]);
+  function streetName(n) { return /街區$/.test(n) ? n : /街$/.test(n) ? n + '區' : n + '街區'; }   // STREET_v1：家人自己打的方向名不動，顯示時補字；不會出現「日文街街區」
+  const STAMPS = SUBJECTS.map(s => ({ key: s, name: streetName(SUBJECT_NAME[s]) })).concat([{ key: 'home', name: '島主的家', ic: '🏡' }]);
   const app = document.getElementById('app');
   const code = (new URLSearchParams(location.search).get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   let V = null;   // 後端給的 { snapshot, welcome, expires, by, stats }
@@ -40,7 +41,7 @@
     dirs.forEach(x => { SUBJECT_NAME[SUBJECTS[x.slot]] = x.name; FAM_IC[SUBJECTS[x.slot]] = x.ic; });
     SUBJECTS.splice(0, SUBJECTS.length, ...keys);
     Object.keys(SUBS).forEach(k => delete SUBS[k]);
-    STAMPS.splice(0, STAMPS.length, ...keys.map(k => ({ key: k, name: SUBJECT_NAME[k] + '街' })), { key: 'home', name: (snap.home && snap.home.name) || '島主的家', ic: '🏡' });
+    STAMPS.splice(0, STAMPS.length, ...keys.map(k => ({ key: k, name: streetName(SUBJECT_NAME[k]) })), { key: 'home', name: (snap.home && snap.home.name) || '島主的家', ic: '🏡' });
     snap.diary = V.diary || [];
   }
 
@@ -147,8 +148,8 @@
     app.innerHTML = `<div class="ticket" style="padding:12px 18px">
         <div class="row"><b class="grow" style="color:var(--indigo);letter-spacing:2px">${esc(islandName())}</b>
           <span class="muted">Lv.${esc(snap.level || 1)}${snap.season ? '・' + esc(snap.season) : ''}</span></div></div>
-      <div id="i3d"><span class="chip">👆 點一條街、或點島主的家</span><div class="loading">🏝️ 小島浮出海面中…</div></div>
-      <div class="card" id="info"><div class="muted">${FAM ? '點小島上的街道，看看住在那裡的島民。' : '點小島上的街道，看看島民和他們的房子。房子越多，代表島主在那一科花的心力越多。'}</div></div>
+      <div id="i3d"><span class="chip">👆 點一個街區、或點島主的家</span><div class="loading">🏝️ 小島浮出海面中…</div></div>
+      <div class="card" id="info"><div class="muted">${FAM ? '點小島上的街區，看看住在那裡的島民。' : '點小島上的街區，看看島民和他們的房子。房子越多，代表島主在那一科花的心力越多。'}</div></div>
       ${stats ? `<div class="card"><h3>📋 島主的努力看板</h3><div class="board">
         <div><b>${esc(stats.streakWeeks || 0)}</b><span class="muted">連續有讀書的週數</span></div>
         <div><b>${esc(stats.weekDone || 0)}</b><span class="muted">這週完成的項目</span></div></div></div>` : ''}
@@ -186,16 +187,16 @@
     if (FAM) {   // 家人島：只有島民和方向，沒有小巷和房間
       const r = resident(s);
       box.innerHTML = `<div class="resident"><span class="avatar">${av(r.emoji, r.name, 40)}</span>
-        <div><b>${esc(r.name)}</b><div class="muted">${esc(SUBJECT_NAME[s])}街${r.personality ? '・' + esc(r.personality) : ''}</div></div></div>`;
+        <div><b>${esc(r.name)}</b><div class="muted">${esc(streetName(SUBJECT_NAME[s]))}${r.personality ? '・' + esc(r.personality) : ''}</div></div></div>`;
       return;
     }
     const r = resident(s), pts = snap.pts || {};
     const lanes = SUBS[s] ? SUBS[s].concat(s === '自' ? ['自然'] : ['社會']) : [s];
     box.innerHTML = `<div class="resident"><span class="avatar">${av(r.emoji, r.name, 40)}</span>
-        <div><b>${esc(r.name)}</b><div class="muted">${SUBJECT_NAME[s]}街${r.personality ? '・' + esc(r.personality) : ''}</div>${r.intro ? `<div style="font-size:13px;margin-top:4px">${esc(r.intro)}</div>` : ''}</div></div>
+        <div><b>${esc(r.name)}</b><div class="muted">${streetName(SUBJECT_NAME[s])}${r.personality ? '・' + esc(r.personality) : ''}</div>${r.intro ? `<div style="font-size:13px;margin-top:4px">${esc(r.intro)}</div>` : ''}</div></div>
       <div style="margin-top:10px">${lanes.map(l => {
         const m = SUBS[s] ? roommate(l) : null;
-        const name = l === '自然' || l === '社會' ? '綜合廣場' : (m && m.name ? m.name + '（' + l + '）' : (SUBS[s] ? l : SUBJECT_NAME[s] + '街'));
+        const name = l === '自然' || l === '社會' ? '綜合廣場' : (m && m.name ? m.name + '（' + l + '）' : (SUBS[s] ? l : streetName(SUBJECT_NAME[s])));
         return `<div class="lane"><span class="lane-name">${esc(name)}</span><span class="town">${town(pts[l] || 0)}</span></div>`; }).join('')}</div>
       <button class="ghost" style="width:100%;margin-top:10px" data-room="${s}">🏠 去${esc(r.name)}家作客</button>`;
     box.querySelector('[data-room]').onclick = () => openRoom(s);
@@ -229,7 +230,7 @@
       Island3D.setEnvironment({ phase: phaseOf(taipeiHour()), weather: (typeof env !== 'undefined' && env.weather) || 'clear' });   // WEATHER_SYNC_v1
     } catch (e) {
       el.innerHTML = `<div style="padding:16px">${SUBJECTS.map(s => `<div class="card" style="cursor:pointer" data-s="${s}">
-        <div class="resident"><span class="avatar">${av(resident(s).emoji, resident(s).name, 40)}</span><b>${SUBJECT_NAME[s]}街</b></div></div>`).join('')}</div>`;
+        <div class="resident"><span class="avatar">${av(resident(s).emoji, resident(s).name, 40)}</span><b>${streetName(SUBJECT_NAME[s])}</b></div></div>`).join('')}</div>`;
       el.style.overflow = 'auto';
       el.querySelectorAll('[data-s]').forEach(c => c.onclick = () => showInfo(c.dataset.s));
     }
