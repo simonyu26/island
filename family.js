@@ -470,7 +470,7 @@
   // ---------- 島の屋台（爸爸 10/28：姐姐開島時就有）：她的屋台，換成家人的字；素材照她的規則，不能買、不能賣 ----------
   KEEP_PLACE.push('yatai'); OWN_TABS.push('yatai');
   if (OWN_FNS.indexOf('saveCraft') < 0) OWN_FNS.push('saveCraft');
-  PLACES.yatai = Object.assign({}, PLACES.yatai, { about: ['每完成一個項目，那個方向的島民會塞一個素材給你（每個方向一天最多 3 個）', '某個方向這週排的項目全部做完，會拿到稀有素材', '料理大多要兩三個方向的素材，湊齊了按「做」就好', '拿到新的素材，我就教你一道用得到它的料理', '某個方向當天用專心計時（補登也算）加起來滿 30 分鐘，那個方向的島民也會塞一個素材給你（一天一個）。和完成項目拿到的合起來算，每個方向一天最多 3 個。'] });   // FAM_MATTIME_v1
+  PLACES.yatai = Object.assign({}, PLACES.yatai, { about: ['每完成一個項目，那個方向的島民會塞一個素材給你（每個方向一天最多 3 個）', '某個方向這週排的項目全部做完，會拿到稀有素材', '料理大多要兩三個方向的素材，湊齊了按「做」就好', '拿到新的素材，我就教你一道用得到它的料理', '某個方向當天用專心計時（補記也算）加起來滿 30 分鐘，那個方向的島民也會塞一個素材給你（一天一個）。和完成項目拿到的合起來算，每個方向一天最多 3 個。'] });   // FAM_MATTIME_v1
   window.matStreet = m => { const s = MATS[m].s; return s === '智' ? '智慧島的老師' : resident(s).name + '（' + SUBJECT_NAME[s] + '）'; };
   function yataiSay() {
     const ready = DISHES.filter(canCook), n = Object.values(D.mats.have).reduce((a, x) => a + x, 0);
@@ -2333,9 +2333,9 @@
     const rows = dirs.map(d => [esc(d.ic + ' ' + d.name), per['s' + d.slot] || { t: 0, w: 0, f: 0 }]).concat(per.none ? [['<span style="display:inline-block;width:1.7em"></span>沒指定項目', per.none]] : []);   // 沒指定項目沒有 emoji，留一個 emoji 寬的空位對齊（美術 11/23）
     const all = rows.reduce((a, r) => a + r[1].f, 0);
     return `<div class="card"><h3>⏱️ 各方向的專心時間</h3>
-      <div class="muted" style="margin-bottom:6px">專心計時和補登的時間，照方向加起來。本週從週一算起。</div>
+      <div class="muted" style="margin-bottom:6px">專心計時和補記的時間，照方向加起來。本週從週一算起。</div>
       ${all ? rows.map(([n, o]) => `<div style="margin-top:8px"><div class="row" style="flex-wrap:nowrap"><b class="grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${n}</b><b style="white-space:nowrap${o.w > 0 ? '' : ';color:var(--muted)'}"${o.w > 0 ? '' : ' aria-label="本週 沒有紀錄"'}>本週 ${studyFmt(o.w)}</b></div>
-        <div class="muted">今天 ${studyFmt(o.t)}・最近 4 週 ${studyFmt(o.f)}</div></div>`).join('') : '<div class="muted">用專心計時或補登記下時間後，這裡就會照方向加起來。</div>'}
+        <div class="muted">今天 ${studyFmt(o.t)}・最近 4 週 ${studyFmt(o.f)}</div></div>`).join('') : '<div class="muted">用專心計時或補記時間後，這裡就會照方向加起來。</div>'}
       <div class="muted" style="font-size:12px;margin-top:10px">這張卡在 App 裡只有你自己看得到。</div></div>`;   // 文案 271：App 管理員的讀數工具（readStats）讀的是她的存檔，讀不到家人的 focus:，所以只寫這一句
   }
   const viewMore0study = window.viewMore;

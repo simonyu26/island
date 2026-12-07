@@ -611,12 +611,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.51';
+const APP_VERSION = '2.52.52';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.52', date: '2026-12-07', fam: true, guide: ['吃藥', '島民的訊息和每日新聞', '我的家', '智慧島', '燈塔（錯題的漂流瓶）', '衛星小島', '讀書計時（集中の砂時計）', '運動計時', '運動集章卡'], items: ['📝 忘了計時的時候用的「補登」，統一改叫「補記」：畫面上寫「🕘 補記一筆」，補記過的紀錄標「🕘 補記」，提示和錯誤訊息也一起改了。', '🌊 提示和玩法說明提到答錯的題漂去的海灘時，每一句第一次都寫「燈塔海灘」；按鈕和樓層名還是「海灘」。', '🏠 島民和說明對你說話時，改寫「你的家」；功能的名字還是「我的家」。'] },
   { v: '2.52.51', date: '2026-12-07', fam: true, guide: ['和島民的絆', '島の屋台（素材與料理）', '島民和室友有什麼不一樣', '我的家', '房子怎麼長大', '打扮你的島', '智慧島', '獨立書店', '衛星小島', '跨科連結和好感度', '這座島是什麼', '邀請朋友來島上'], items: ['🏘️ 「街」改叫「街區」：國文街區、英文街區…，原來的「街長」改叫「區長」。家人自己的島上，方向名本來就有「街」的，也不會變成「日文街街區」這樣。', '📛 小島、飛船屋、溫泉湯屋的看守角色，統一叫「管理員」；去別人的島改叫「拜訪」；留話的隱私說明也講清楚是 App 管理員。'] },
   { v: '2.52.50', date: '2026-12-07', fam: true, guide: ['今天的文章'], items: ['📃 家人自己的島：日文的閱讀巷多了「今天的文章」，每天一篇由 AI 用 NHK 新聞改寫的練習文，讀完可以做 4 題讀解。'] },
   { v: '2.52.49', date: '2026-12-06', guide: ['吃藥'], items: ['💊 吃藥的提醒時間到了還沒勾，每一頁最上面會出現一條小提醒；吃了就按「我吃了」，今天不需要就按「今天不用」。提醒從幾點開始，可以在吃藥的設定裡自己選。'] },   // MED_PIN_v1
@@ -4146,7 +4147,7 @@ function viewHouseSetup() {
   const h = draft.home || (draft.home = Object.assign({ name: '', roof: ROOF_COLORS[0], wall: WALL_COLORS[0], noren: NOREN[0].id }, homeOf() || {}));
   const sw = (list, key) => `<div class="emojis hsw">${list.map(c => `<button type="button" class="${h[key] === c ? 'on' : ''}" style="width:40px;height:40px;background:${c}" onclick="draft.home.${key}='${c}';render()" aria-label="${c}"></button>`).join('')}</div>`;
   const s3 = homeOf() ? home3Step() : { main: 0, annex: 0 }, st = HOME_STYLES.find(x => x.id === h.style) || null;
-  return `<div class="card"><div class="big">${houseIc()}</div><h2 style="text-align:center">${homeOf() ? '改造我的家' : '在島上蓋你的家'}</h2>
+  return `<div class="card"><div class="big">${houseIc()}</div><h2 style="text-align:center">${homeOf() ? '改造你的家' : '在島上蓋你的家'}</h2>
       ${s3.main ? home3Setup(h, st, s3) : '<div class="muted" style="text-align:center">家蓋在島中央的碼頭。島嶼升級時房子會跟著擴建：帳篷 → 小木屋（Lv.4）→ 兩層樓（Lv.7）→ 海邊洋館（Lv.10）。</div>'}
       <label>家的名字</label><input id="hmName" value="${esc(h.name)}" placeholder="例如：呱呱小屋" oninput="draft.home.name=this.value">
       ${!st || st.def.roof ? `<label>屋頂顏色</label>${sw(ROOF_COLORS, 'roof')}` : ''}
@@ -4287,7 +4288,7 @@ function viewWalk() {
 const PLACES = { home: { name: '我的家', ic: '🏠', tab: 'house', about: ['我住在這裡陪你，你回家的時候我會說「おかえり」', '牆上有一本日めくり（撕頁日曆）：睡前可以寫今天的一句話或心情，寫完我會回你一個表情，也可以翻回去看', '日めくり只有你自己看得到；想給家人看的那一頁，在「這一頁給誰看」選人就好', '上音樂課、練樂器、樂團排練、去聽音樂會看展覽，現在都到「🎼 音樂廳」計時，每 25 分鐘 +10 綠點，跟運動一樣', '喝了水就在家裡的「🥤 喝水」記一筆，每 250cc +10 綠點，一天最多算 2,000cc', '房間的家具、暖簾和門牌都可以自己布置，按「🧩 自己擺家具」就能把家具搬到你喜歡的位置'],
     roles: ['貓咪室友', '狗狗室友', '兔子室友', '人類室友'], emojis: ['🐱', '🐈‍⬛', '🐶', '🐕', '🐰', '🐹', '🦊', '🐧', '🦉', '🐢', '👧', '🧑'] },
   walk: { name: '海邊步道', ic: '🏃', tab: 'walk', about: ['出門運動前按「出發」、回來按「回來了」，每運動 25 分鐘留下一個足あと 👣 +10 綠點，動多久都算', '一次滿 20 分鐘自動蓋今天的章；沒帶手機就按「今天運動了」手動蓋章', '一週集滿 3 章送你 3 枚島幣', '每蓋一章，步道就多鋪一段木棧道，每三章多一盞燈籠', '連續幾週都達標，可以拿到排球、浴衣這些運動家具'], roles: ['陪跑的學姊', '排球教練', '愛散步的柴犬', '海邊救生員'], emojis: ['👧', '👩‍🦰', '🧑‍🦱', '🧢', '🏐', '🐕', '🦊', '🐧', '🦦', '🐬', '🐱', '🐻‍❄️', '🐢'] },
-  lighthouse: { name: '燈塔', ic: '🗼', tab: 'light', about: ['挑戰任務和故事任務答錯的題，會變成漂流瓶漂到燈塔海灘', '瓶子隔天漂回來，撿起來會出一題 AI 類題：同一個觀念，換了數字和情境，也會寫是改編自哪一題', '類題連續三次答對（間隔 1、3、7 天），瓶子就變成紙燈籠放到海上，還有島幣；燈籠之後每個月會當老朋友漂回來一次', '在瓶子上記下為什麼錯；想問家人的題，在瓶子上選想問誰', '題目解析下面有『📨 跟' + GUARDIAN_ + '說這題』：想跟' + GUARDIAN_ + '一起看的題，可以選『🙋 一起檢討』，這題會排進下次一起檢討，列在燈塔一樓；覺得題目怪怪的，可以選『🚩 題目好像有錯』。', '紙本考卷上答錯的題，可以拍照收進海灘，也一樣會漂回來', '錯題類型會整理你最常錯哪一類題，按「練一題」就照這類題出新題', '紙本考卷檢討完，可以在燈塔的小碼頭放紙船', '每週按「確認這週」之後，我會寫下燈塔的話：做得好的、值得照亮的、下週一件小事', '頂樓的燈室可以看大家會、你還沒會的題，還有各科花了多少時間'], roles: ['守燈的老爺爺', '燈塔的貓', '退休的船長', '海鷗郵差'], emojis: ['👴', '👵', '🧓', '👩‍✈️', '🧑‍🎨', '🐈', '🐈‍⬛', '🦉', '🐢', '🦭', '🐙', '🦀'] },
+  lighthouse: { name: '燈塔', ic: '🗼', tab: 'light', about: ['挑戰任務和故事任務答錯的題，會變成漂流瓶漂到燈塔海灘', '瓶子隔天漂回來，撿起來會出一題 AI 類題：同一個觀念，換了數字和情境，也會寫是改編自哪一題', '類題連續三次答對（間隔 1、3、7 天），瓶子就變成紙燈籠放到海上，還有島幣；燈籠之後每個月會當老朋友漂回來一次', '在瓶子上記下為什麼錯；想問家人的題，在瓶子上選想問誰', '題目解析下面有『📨 跟' + GUARDIAN_ + '說這題』：想跟' + GUARDIAN_ + '一起看的題，可以選『🙋 一起檢討』，這題會排進下次一起檢討，列在燈塔一樓；覺得題目怪怪的，可以選『🚩 題目好像有錯』。', '紙本考卷上答錯的題，可以拍照收進燈塔海灘，也一樣會漂回來', '錯題類型會整理你最常錯哪一類題，按「練一題」就照這類題出新題', '紙本考卷檢討完，可以在燈塔的小碼頭放紙船', '每週按「確認這週」之後，我會寫下燈塔的話：做得好的、值得照亮的、下週一件小事', '頂樓的燈室可以看大家會、你還沒會的題，還有各科花了多少時間'], roles: ['守燈的老爺爺', '燈塔的貓', '退休的船長', '海鷗郵差'], emojis: ['👴', '👵', '🧓', '👩‍✈️', '🧑‍🎨', '🐈', '🐈‍⬛', '🦉', '🐢', '🦭', '🐙', '🦀'] },
   garden: { name: '植木屋', ic: '🌱', tab: 'garden', about: ['讀書計時每專心 25 分鐘集一顆砂時計，一顆 +10 綠點，綠點可以在這裡換樹苗和花', '第一次見面送你 100 綠點當開張禮', '選一種植物，再點地圖上的空地格就能種下去，可以寫一塊小木牌', '植物會跟著節氣開花、變色，種下 7 天變小樹、14 天長大，不會枯掉', '島嶼升到 Lv.5、Lv.8 會開放更多空地'], roles: ['植木屋的老闆娘', '戴草帽的園丁', '愛花的狸貓', '苗圃的小學徒'], emojis: ['👩‍🌾', '🧑‍🌾', '👨‍🌾', '👵', '🧒', '🦝', '🐿️', '🐻', '🐸', '🐝', '🦔', '🐢'] } };
 // 獨立書店（v2.17）：管家人往來的地方（明信片冊、邀請朋友、她的書架）；不提讀書，學習的事都在燈塔
 PLACES.bookstore = { name: '獨立書店', ic: '📚', tab: 'bookstore',
@@ -4856,7 +4857,7 @@ function readHtml() {
     if (list.length) days.push({ d, min: list.reduce((a, r) => a + (r.min || 0), 0), n: list.length, hand: list.some(r => r.src === 'hand') }); }
   return `${moveBlock('read')}<div class="card"><h3 style="margin:0 0 6px">🔖 這週閱讀</h3>
       <div>${w.n ? `讀了 ${w.n} 次、共 ${w.min} 分鐘${marks ? '・' + '🔖'.repeat(Math.min(marks, 20)) : ''}` : '這週還沒有閱讀紀錄。'}</div>
-      ${days.length ? `<div style="margin-top:8px">${days.map(x => `<div class="row" style="font-size:14px"><span class="grow">${short(x.d)}</span><span class="muted">${x.n} 次・${x.min} 分鐘${x.hand ? '・🕘 補登' : ''}</span></div>`).join('')}</div>` : ''}</div>`;
+      ${days.length ? `<div style="margin-top:8px">${days.map(x => `<div class="row" style="font-size:14px"><span class="grow">${short(x.d)}</span><span class="muted">${x.n} 次・${x.min} 分鐘${x.hand ? '・🕘 補記' : ''}</span></div>`).join('')}</div>` : ''}</div>`;
 }
 // 這週（週一起）的藝文紀錄：只看 move:日期 裡 k:'art' 的分鐘數，不另存欄位（工程顧問 10/27）
 function hallWeek(wk) {
@@ -4901,7 +4902,7 @@ function viewHall() {
     <div class="card"><h3 style="margin:0 0 6px">🎵 這週</h3>
       <div>${w.n ? `來了 ${w.n} 次、共 ${w.min} 分鐘${notes ? '・' + '🎵'.repeat(Math.min(notes, 20)) : ''}` : '這週還沒來過。'}</div>
       <div class="muted" style="margin-top:4px;font-size:13px">${w.n ? '這週有來，晚上音樂廳的大玻璃會亮著。' : '這週來計時一次，晚上音樂廳的大玻璃就會亮起來。'}</div>
-      ${days.length ? `<div style="margin-top:8px">${days.map(x => `<div class="row" style="font-size:14px"><span class="grow">${short(x.d)}</span><span class="muted">${x.n} 次・${x.min} 分鐘${x.hand ? '・🕘 補登' : ''}</span></div>`).join('')}</div>` : ''}</div>
+      ${days.length ? `<div style="margin-top:8px">${days.map(x => `<div class="row" style="font-size:14px"><span class="grow">${short(x.d)}</span><span class="muted">${x.n} 次・${x.min} 分鐘${x.hand ? '・🕘 補記' : ''}</span></div>`).join('')}</div>` : ''}</div>
     ${(n => `<div class="card"><h3 style="margin:0 0 6px">🎙️ 藝文家具</h3><div class="muted" style="font-size:13px">${D.artBest ? '已經累積 ' + D.artBest + ' 週' : '一週藝文計時 ' + ART_WEEK_MIN + ' 分鐘就算一週'}${n ? '・累積 ' + n.weeks + ' 週可以拿到 ' + n.ic + ' ' + n.name : '・所有藝文家具都拿到了！'}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap" role="img" aria-label="已拿到 ${ART_REWARDS.filter(r => D.artBest >= r.weeks).length} 件，共 ${ART_REWARDS.length} 件">${ART_REWARDS.map(r => `<span title="${esc(r.name)}" style="font-size:22px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;${D.artBest >= r.weeks ? '' : 'background:var(--plum-light)'}"><span style="${D.artBest >= r.weeks ? '' : 'filter:grayscale(1) brightness(.7)'}">${r.ic}</span></span>`).join('')}</div></div>`)(ART_REWARDS.find(r => D.artBest < r.weeks))}
     <div class="row"><button class="ghost grow" onclick="go('home')">回到小島 🏝️</button>${kp && !fam ? `<button class="ghost" onclick="openKeeper('hall')">${kpPic(kp)} 管理員設定</button>` : ''}</div>`;
 }
@@ -5482,14 +5483,14 @@ function viewLightBody() {
       <details class="muted" style="margin-bottom:6px;font-size:13px" ${lightDet('rules')}><summary>瓶子怎麼漂回來？</summary>撿起瓶子會出一題 AI 類題：考同一個觀念，但數字和情境都換過。答錯隔 1 天再漂回來；答對後隔 3 天、再答對隔 7 天，連續三次答對就變成紙燈籠放到海上。燈籠 3 週後會當「老朋友」漂回來一次，之後每個月一次，看看你還記不記得；答錯也不會變回瓶子。撿瓶子算在每天 ${XQ_DAILY} 題挑戰裡，一天最多撿 ${REVIEW_DAILY} 個。</details>
       ${!fam && due.length && !lightBusy && (open || full) ? `<div style="margin-bottom:6px;color:var(--plum)">⏳ ${open ? '今天還有一題挑戰沒回答（在這一頁上方），答完就能撿瓶子。' : '今天練好多了，明天會再打開。'}</div>` : ''}
       ${due.length ? due.map(b => row(b, fam ? '' : `<button style="padding:6px 12px" onclick="event.stopPropagation();reviewBottle('${b.id}')" ${lightBusy || open || full ? 'disabled' : ''}>撿起來</button>`)).join('')
-        : `<div class="muted">${room ? (st.sea ? '今天沒有瓶子漂回來。' : '海灘上還沒有瓶子。挑戰任務或故事任務答錯的題，會漂到這裡。') : '今天練好多了，明天會再打開。'}</div>`}
+        : `<div class="muted">${room ? (st.sea ? '今天沒有瓶子漂回來。' : '燈塔海灘上還沒有瓶子。挑戰任務或故事任務答錯的題，會漂到這裡。') : '今天練好多了，明天會再打開。'}</div>`}
       ${lightBusy ? '<div class="muted" style="margin-top:6px">✍️ 守燈人正在打開瓶子、寫類題…（大約 10～20 秒）</div>' : ''}
       ${fam ? '' : printButton()}</div>
     ${fam ? '' : photoCard()}
     ${fam ? '' : lightWordCard()}
     ${wrongTypesCard(fam, open ? '今天還有一題挑戰沒回答（在這一頁上方），答完就能按「練一題」。' : aiFull ? '今天已經做了 ' + XQ_DAILY + ' 題以上，要請 AI 出的題明天會恢復；考古題和瓶子可以繼續。' : '')}
     ${later.length ? `<details class="card" ${lightDet('later')}><summary><b>🌫️ 還在海上漂的瓶子（${later.length}）</b></summary>${later.slice(0, 30).map(b => row(b, `<span class="muted" style="font-size:12px">${short(b.due)} ${b.wait ? '學校教到再' : ''}漂回</span>`)).join('')}</details>` : ''}
-    <details class="card" ${lightDet('furn')}><summary><b>🎁 燈籠送的家具</b><span class="muted">・${LANTERN_REWARDS.filter(f => st.lanterns >= f.lanterns).length}／${LANTERN_REWARDS.length} 件</span></summary><div class="muted" style="margin-top:6px">放走的紙燈籠累積起來，守燈人會送你燈塔風格的家具，不用島幣，送了就不會收回，可以擺在我的家。</div>
+    <details class="card" ${lightDet('furn')}><summary><b>🎁 燈籠送的家具</b><span class="muted">・${LANTERN_REWARDS.filter(f => st.lanterns >= f.lanterns).length}／${LANTERN_REWARDS.length} 件</span></summary><div class="muted" style="margin-top:6px">放走的紙燈籠累積起來，守燈人會送你燈塔風格的家具，不用島幣，送了就不會收回，可以擺在你的家。</div>
       <div class="furn">${LANTERN_REWARDS.map(f => { const has = st.lanterns >= f.lanterns;
         return `<button class="${has ? 'has' : ''}" disabled><span>${has ? f.ic : '🔒'}</span>${esc(f.name)}<small>${has ? '已經送到家了' : st.lanterns + '／' + f.lanterns + ' 盞'}</small></button>`; }).join('')}</div></details>
     ${lanterns.length ? `<details class="card" ${lightDet('lanterns')}><summary><b>🏮 放到海上的燈籠（${lanterns.length}）</b></summary>${lanterns.slice(0, 20).map(b => row(b, `<span class="muted" style="font-size:12px">${b.rv.pass ? '📜 ' : ''}${short(b.lantern)}</span>`)).join('')}</details>` : ''}
@@ -5685,7 +5686,7 @@ function viewLog() {
     : `<div class="card"><h3>✍️ 這週一句話</h3>${set && set.note ? `<div class="speech">${esc(set.note)}</div>` : `<div class="muted">${set ? '這週沒有寫。' : '按「確認這週」的時候可以寫一句。'}</div>`}
       ${w ? `<h3 style="margin-top:12px">🗼 ${esc(who)}的燈塔的話</h3>` + line('✨', '這週做得好的', w.good) + line('🔦', '值得照亮的', w.light) + line('👣', '下週一件小事', w.next) : set ? `<div class="muted" style="margin-top:8px">這週的燈塔的話還沒寫好，可以到「燈塔的話」請${esc(who)}寫。</div>` : ''}</div>`;
   const bottle = `<div class="card"><h3>🍶 瓶子與燈籠</h3>${c.wrong || c.reviewed || c.lanterns || c.friendsOk ? `<div>新漂來 ${c.wrong} 個瓶子・撿起來 ${c.reviewed} 次・🏮 變成燈籠 ${c.lanterns} 盞${c.friendsOk ? '・老朋友答對 ' + c.friendsOk + ' 次' : ''}</div>
-      ${c.fixed.length ? `<div class="row" style="gap:6px;margin-top:6px">${c.fixed.map(x => `<span class="pill">🏮 ${esc(x.name)}${x.n > 1 ? ' ×' + x.n : ''}</span>`).join('')}</div>` : ''}` : '<div class="muted">這週海灘很安靜。</div>'}</div>`;
+      ${c.fixed.length ? `<div class="row" style="gap:6px;margin-top:6px">${c.fixed.map(x => `<span class="pill">🏮 ${esc(x.name)}${x.n > 1 ? ' ×' + x.n : ''}</span>`).join('')}</div>` : ''}` : '<div class="muted">這週燈塔海灘很安靜。</div>'}</div>`;
   const boats = D.paperSessions.filter(x => inWk(x.date));
   const boat = `<div class="card"><h3>⛵ 紙船・🚢 親子船</h3>${boats.length ? boats.map(x => `<div style="margin-top:6px"><b>${x.kind === 'parent' ? '🚢 親子船' : '⛵ 紙船'}</b>　${x.lanes.map(l => `<span class="pill">🎏 ${esc(l)}</span>`).join(' ')}<span class="muted">・${short(x.date)}</span>${!fam && x.note ? `<div class="muted" style="font-size:13px">${esc(x.note)}</div>` : ''}</div>`).join('') : '<div class="muted">這週沒有放船。檢討完紙本考卷，可以到碼頭放一艘。</div>'}</div>`;
   const mine = (S.save.links || []).filter(l => inWk(l.date)), auto = Object.keys(S.save).filter(k => k.startsWith('xc:') && S.save[k] && inWk(S.save[k].at) && (S.save[k].lanes || []).length > 1).map(k => S.save[k]);
@@ -5915,10 +5916,10 @@ function viewLampBody() {
   const unitCard = `<div class="card"><h3>🧭 正在補強</h3>
     <div class="muted" style="font-size:12px;margin-bottom:6px">${fam ? '她' : '你'}做過的題裡，答對比較少的單元，最多列 3 個。一個單元做滿 ${UNIT_MIN} 題才會列進來。</div>
     ${!um ? `<div class="muted">${unitsData === false ? '單元資料要在網頁 App 版才看得到。' : '單元資料載入中…'}</div>`
-      : um.weak.length ? um.weak.map(t => `<div class="item"><div class="name grow"><b>${uName(t)}</b><div class="muted">做過 ${t.n} 題・🍶 還有瓶子在海灘${t.lanterns ? '・🏮 已經放走 ' + t.lanterns + ' 盞' : ''}</div>${(f => f.length ? `<div class="muted" style="font-size:12px">🧩 海灘上最多的是${f.map(x => `<span style="white-space:nowrap">「${esc(x.name)}」（${x.n} 題）</span>`).join('、')}</div>` : '')(unitFines(t.lane, t.unit))}</div>${fam || !UNIT_TOOLS ? '' : `<button class="ghost" style="padding:6px 12px" ${xqBusy || todayChallenges().length >= XQ_DAILY ? 'disabled' : ''} onclick='practiceUnit(${JSON.stringify(t.lane)},${JSON.stringify(t.unit)})'>練一題</button>`}</div>`).join('')
-        + (fam || !UNIT_TOOLS ? '' : `<div class="muted" style="font-size:12px;margin-top:6px">按「練一題」，會從這個單元你還沒做過的考古題抽一題（有 🧩 的單元，先從海灘上最多的那一類抽）。${todayChallenges().length >= XQ_MAX ? '今天練好多了，明天會再打開。' : ''}</div>`)
+      : um.weak.length ? um.weak.map(t => `<div class="item"><div class="name grow"><b>${uName(t)}</b><div class="muted">做過 ${t.n} 題・🍶 還有瓶子在燈塔海灘${t.lanterns ? '・🏮 已經放走 ' + t.lanterns + ' 盞' : ''}</div>${(f => f.length ? `<div class="muted" style="font-size:12px">🧩 海灘上最多的是${f.map(x => `<span style="white-space:nowrap">「${esc(x.name)}」（${x.n} 題）</span>`).join('、')}</div>` : '')(unitFines(t.lane, t.unit))}</div>${fam || !UNIT_TOOLS ? '' : `<button class="ghost" style="padding:6px 12px" ${xqBusy || todayChallenges().length >= XQ_DAILY ? 'disabled' : ''} onclick='practiceUnit(${JSON.stringify(t.lane)},${JSON.stringify(t.unit)})'>練一題</button>`}</div>`).join('')
+        + (fam || !UNIT_TOOLS ? '' : `<div class="muted" style="font-size:12px;margin-top:6px">按「練一題」，會從這個單元你還沒做過的考古題抽一題（有 🧩 的單元，先從燈塔海灘上最多的那一類抽）。${todayChallenges().length >= XQ_MAX ? '今天練好多了，明天會再打開。' : ''}</div>`)
       : `<div class="muted">還沒有要補強的單元。每個單元做滿 ${UNIT_MIN} 題，這裡才會出現。</div>`}
-    ${sea >= GUESS_CAP ? `<div class="muted" style="font-size:13px;margin-top:6px">海灘上的瓶子有點多了，有點猜的題這陣子先不收進來，一次撿幾個就好。</div>` : ''}</div>
+    ${sea >= GUESS_CAP ? `<div class="muted" style="font-size:13px;margin-top:6px">燈塔海灘上的瓶子有點多了，有點猜的題這陣子先不收進來，一次撿幾個就好。</div>` : ''}</div>
     <details class="card" ${lightDet('done')}><summary><b>🏮 已補強</b><span class="muted">・${um && um.done.length ? um.done.length + ' 個單元' : '還沒有'}</span></summary>
     <div class="muted" style="font-size:12px;margin-bottom:6px">以前常錯、現在穩下來的單元。</div>
     ${um && um.done.length ? `<div class="row" style="gap:6px">${um.done.map(t => `<span class="pill">${uName(t)}・🏮 ${t.lanterns}${t.steady ? '・⭐ 最近 ' + RECENT_N + ' 題對 ' + t.recentOk + ' 題' : ''}</span>`).join('')}</div>
@@ -6452,7 +6453,7 @@ async function showWrongPhoto(photo) {
   catch (e) { el.innerHTML = '<div class="muted" style="margin-top:6px">照片打不開：' + esc(e.message || String(e)) + '</div>'; }
 }
 async function removeWrongQ(id) {
-  if (!confirm('把這題從海灘拿掉嗎？瓶子上的紀錄也會一起拿掉。')) return;
+  if (!confirm('把這題從燈塔海灘拿掉嗎？瓶子上的紀錄也會一起拿掉。')) return;
   try { await flush(); S = await call('removeWrong', id); D = derive(S); } catch (e) { return toast('拿掉失敗：' + (e.message || e)); }
   toast('拿掉了'); go('light');
 }
@@ -7076,7 +7077,7 @@ function afterAnswer(id, q) {
   const rv = S.save['rv:' + id] || {}, btn = (d, t) => `<button class="ghost" style="padding:6px 12px;font-size:14px" onclick='quickMark("${id}",${JSON.stringify(d)})'>${t}</button>`;
   if (!q.correct) return rv.why ? `<div class="muted" style="font-size:13px;margin:-6px 0 10px">📝 記在瓶子上了：${whyName(rv.why)}${rv.why === 'careless' && !rv.check ? `・<a href="#" onclick="openBottle('${id}');return false">寫一句下次要檢查的事 ›</a>` : ''}</div>`
     : `<div style="margin:-6px 0 12px"><div class="muted" style="font-size:13px">為什麼會錯？點一下就記到瓶子上（可以跳過）</div>${whyGrid(() => false, k => `quickMark('${id}',{why:'${k}'})`)}</div>`;
-  if (rv.sure) return rv.sure === 'guess' ? `<div class="muted" style="font-size:13px;margin:-6px 0 10px">${rv.gb ? '🫧 好，這題會變成一個輕輕的瓶子漂回來。下次有把握答對，就直接變燈籠。' : '🫧 記下來了。海灘上的瓶子有點多了，這題這陣子先不收進來，一次撿幾個就好。'}</div>` : '';
+  if (rv.sure) return rv.sure === 'guess' ? `<div class="muted" style="font-size:13px;margin:-6px 0 10px">${rv.gb ? '🫧 好，這題會變成一個輕輕的瓶子漂回來。下次有把握答對，就直接變燈籠。' : '🫧 記下來了。燈塔海灘上的瓶子有點多了，這題這陣子先不收進來，一次撿幾個就好。'}</div>` : '';
   return `<div style="margin:-6px 0 12px"><div class="muted" style="font-size:13px">這題你有把握嗎？</div><div class="row" style="gap:6px;margin-top:4px">${btn({ sure: 'sure' }, '有把握')}${btn({ sure: 'guess' }, '有點猜')}</div></div>`;
 }
 async function quickMark(id, d) {
@@ -8263,7 +8264,7 @@ const HAND_CSS = `<style>.hl-opt{background:#fff;color:var(--ink);border:1px sol
 .hl-opt[aria-checked="true"]::before{content:"✓ "}.hl-off{background:#f7f1e5!important;color:#5f5a55!important;border:1px dashed #d8d4ce!important}
 #hlBox input[aria-invalid="true"]{border:2px solid #a33a2a}#hlBox .hl-g3 .hl-opt small{font-size:12px;white-space:nowrap}.hl-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.hl-g2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.hl-q{margin-top:12px;font-weight:700}</style>`;
 function handName(k) { return k === 'focus' ? (ownMode() ? '專心' : '讀書') : mk(k === 'move' ? null : { k }).did === '練習' ? '藝文' : k === 'read' ? '閱讀' : k === 'medit' ? '冥想' : '運動'; }
-function handLink(k) { return (isFamily() || (ownMode() && !(S && S.b1Ok))) ? '' :   /* HANDLOG_FAM_v1：家人島島主 B1 開了也能補登（反套 HANDLINK_OWN） */ `<div style="text-align:center;margin-top:4px"><a href="#" onclick="handOpen('${k}');return false" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:var(--plum);font-size:14px;text-decoration:underline;text-underline-offset:3px">🕘 忘了計時？補登一筆</a></div>`; }
+function handLink(k) { return (isFamily() || (ownMode() && !(S && S.b1Ok))) ? '' :   /* HANDLOG_FAM_v1：家人島島主 B1 開了也能補登（反套 HANDLINK_OWN） */ `<div style="text-align:center;margin-top:4px"><a href="#" onclick="handOpen('${k}');return false" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:var(--plum);font-size:14px;text-decoration:underline;text-underline-offset:3px">🕘 忘了計時？補記一筆</a></div>`; }
 function handOpen(k) {
   if (isFamily()) return;
   draft = { hand: { k, t: 'play', day: 0, row: 0, a: '', b: hhmm(Date.now()), done: 0 } }; tab = 'hand'; render(); window.scrollTo(0, 0);
@@ -8277,7 +8278,7 @@ function handCalc(h) {
   const date = addD(S.today, -h.day), t = v => { const m = String(v || '').match(/^(\d{2}):(\d{2})$/); return m ? parseD(date).getTime() + (Number(m[1]) * 60 + Number(m[2])) * 60000 : null; };
   const start = t(h.a), end = t(h.b), r = { date, start, end, min: 0, err: '', bad: false };
   if (start == null || end == null) { r.wait = true; return r; }
-  if (end <= start) { r.err = '補登要在同一天裡喔。過了半夜 12 點的部分，可以選隔天再補一筆。'; r.bad = true; return r; }
+  if (end <= start) { r.err = '補記要在同一天裡喔。過了半夜 12 點的部分，可以選隔天再補一筆。'; r.bad = true; return r; }
   if (end > Date.now() + 60000) { r.err = '這個時間還沒到喔，改一下結束的時間吧。'; r.bad = true; return r; }
   r.min = Math.floor((end - start) / 60000);
   const one = h.k === 'focus' ? FOCUS_MAX : MOVE_MAX;
@@ -8285,12 +8286,12 @@ function handCalc(h) {
   const kindOf = x => h.k === 'focus' ? 'focus' : (x.k || 'move');
   const fl = (S.save['focus:' + date] || {}).list || [], ml = (S.save['move:' + date] || {}).list || [];
   const mine = (h.k === 'focus' ? fl : ml).filter(x => x.src === 'hand' && kindOf(x) === h.k), used = mine.reduce((a, x) => a + (x.min || 0), 0);
-  if (mine.length >= HAND_N) { r.err = '這天的補登已經滿 ' + HAND_N + ' 筆了。'; return r; }
-  if (used >= HAND_MAX) { r.err = '這天的補登已經滿 ' + HAND_MAX + ' 分鐘了。'; return r; }
-  if (used + r.min > HAND_MAX) { r.err = '這天的補登最多再 ' + (HAND_MAX - used) + ' 分鐘喔。'; r.bad = true; return r; }
+  if (mine.length >= HAND_N) { r.err = '這天的補記已經滿 ' + HAND_N + ' 筆了。'; return r; }
+  if (used >= HAND_MAX) { r.err = '這天的補記已經滿 ' + HAND_MAX + ' 分鐘了。'; return r; }
+  if (used + r.min > HAND_MAX) { r.err = '這天的補記最多再 ' + (HAND_MAX - used) + ' 分鐘喔。'; r.bad = true; return r; }
   const live = [focusActive(), moveActive()].filter(x => x && x.date === date).map(x => ({ start: x.segs ? x.segs[0].start : x.start, end: Date.now() }));
   const hit = fl.concat(ml, live).find(x => x.start < end && start < x.end);
-  if (hit) { r.err = handRange(Math.max(hit.start, start), Math.min(hit.end, end)) + ' 這段已經' + (hit.src === 'hand' ? '補登過了' : '用計時記過了') + '，改一下開始或結束的時間吧。'; r.bad = true; }
+  if (hit) { r.err = handRange(Math.max(hit.start, start), Math.min(hit.end, end)) + ' 這段已經' + (hit.src === 'hand' ? '補記過了' : '用計時記過了') + '，改一下開始或結束的時間吧。'; r.bad = true; }
   return r;
 }
 function viewHand() {
@@ -8302,7 +8303,7 @@ function viewHand() {
   const ok = !r.wait && !r.err;
   const inv = r.bad ? ' aria-invalid="true"' : '';
   const lg = h.k === 'focus' && h.row ? logOf(r.date)[h.row] || 0 : 0;
-  return HAND_CSS + `<div class="card" id="hlBox"><h2 style="margin:0">🕘 補登一筆${name}時間</h2>
+  return HAND_CSS + `<div class="card" id="hlBox"><h2 style="margin:0">🕘 補記一筆${name}時間</h2>
     <div class="speech" style="margin-top:8px">${who}：「忘了按也沒關係，跟我說是什麼時候就好。」</div>
     <div class="hl-q" id="hlDayQ">哪一天</div><div class="hl-g3" role="radiogroup" aria-labelledby="hlDayQ">${['今天', '昨天', '前天'].slice(0, HAND_DAYS + 1).map((t, i) => opt(h.day === i, t, `handSet('day',${i})`, short(addD(S.today, -i)))).join('')}</div>
     ${h.k === 'art' ? `<div class="hl-q" id="hlTQ">做了什麼</div><div class="hl-g2" role="radiogroup" aria-labelledby="hlTQ">${Object.keys(ART_T).map(t => opt(h.t === t, ART_T[t].ic + ' ' + ART_T[t].name, `handSet('t','${t}')`)).join('')}</div>` : ''}
@@ -8314,7 +8315,7 @@ function viewHand() {
       : `<div class="focus" style="margin-top:12px"><b>${r.min} 分鐘</b>${gain ? '・' + step.repeat(gain) + ' ' + ['', '一', '兩', '三', '四'][gain] + stepName + '，+' + gain * (h.k === 'focus' ? FOCUS_GREEN : MOVE_GREEN) + ' 綠點' : ''}</div>`}
     ${h.k === 'focus' && h.row && ok ? (lg === 2 ? '<div class="muted" style="margin-top:10px">✓ 這一項那天已經記過完成了</div>' : `<div class="hl-q" id="hlDoneQ">這一項讀完了嗎？</div><div class="hl-g3" role="radiogroup" aria-labelledby="hlDoneQ">${[[0, '還沒完'], [1, '部分'], [2, '讀完了']].map(([v, t]) => opt(h.done === v, t, `handSet('done',${v})`)).join('')}</div>`) : ''}
     <div class="row" style="margin-top:12px">${ok ? '<button class="grow" onclick="handSave()">存起來 ✨</button>' : '<button class="grow hl-off" aria-disabled="true" aria-describedby="hlWhy">存起來 ✨</button>'}<button class="ghost" onclick="handBack()">不補了</button></div>
-    <div class="muted" style="margin-top:8px">${h.k === 'move' ? '運動補登滿 ' + MOVE_STAMP + ' 分鐘，一樣會蓋那天的章。' : `可以補今天和前兩天。補登的會標「🕘 補登」；每種計時一天最多補 ${HAND_N} 筆、共 ${HAND_MAX} 分鐘。家人看得到的時間紀錄，也會標「🕘 補登」。`}</div></div>`;
+    <div class="muted" style="margin-top:8px">${h.k === 'move' ? '運動補記滿 ' + MOVE_STAMP + ' 分鐘，一樣會蓋那天的章。' : `可以補今天和前兩天。補記的會標「🕘 補記」；每種計時一天最多補 ${HAND_N} 筆、共 ${HAND_MAX} 分鐘。家人看得到的時間紀錄，也會標「🕘 補記」。`}</div></div>`;
 }
 function handBack() { const k = (draft.hand || {}).k; draft = {}; if (k === 'focus') focusOpen(); else moveBack(k); }
 function handSave() {
@@ -10504,7 +10505,7 @@ function viewGuide() {
   ${sec('⏳', '讀書計時（集中の砂時計）', p('開始讀書時，在「📝 讀書計畫」裡按項目旁邊的 ⏳，讀完按「⏹ 停止」。每專心 ' + FOCUS_GLASS + ' 分鐘集一顆砂時計，一顆 +' + FOCUS_GREEN + ' 🌱 綠點，讀多久都算。中間想喝水就按「☕ 休息一下」，休息的時間不算。') +
     p('綠點可以拿到碼頭旁的「🌱 植木屋」種樹，首頁上方也看得到你有幾綠點。') +
     p('砂時計只看<b>讀了多久</b>，給的是綠點；經驗值還是從完成的項目來，讀完一項要勾「讀完了」才算完成。一項分好幾次讀完，每次的時間都會算進砂時計，最後一次再勾讀完了；一次讀好幾項，就按「換下一項」，或停止時一起勾。完成的經驗值每一項每天只算一次，所以自己按「完成」或停止時勾「讀完了」，都是同一份，不會重複算。') +
-    p('關掉 App 也會繼續計時。一次最多算 ' + FOCUS_MAX + ' 分鐘；忘了按停止的話，停止時可以把結束時間改早一點。週末確認這週時，每一項旁邊會寫這週計時了幾分鐘，給你參考。') + p('⏳ 首頁讀書計畫下面有一顆按鈕，寫著接下來要讀的那一項，按一下就開始計時。') + p('🏫 記一次上課：數理課、英文課、日文課上完，可以在讀書計時按「記一次上課」，把時間記進讀書時間，也會集砂時計，紀錄會標「🏫 上課」，家人看得到的時間紀錄也會這樣標；想改誰看得到，在「更多 → 誰看得到什麼」。') + p('🕘 補登一筆：忘了按計時，可以在計時卡片下面補今天和前兩天，填開始和結束的時間，綠點跟計時一樣算。同一天、同一種計時分兩次也會合起來算，每 25 分鐘一個。') /* GUIDE_SYNC_v1 */)}
+    p('關掉 App 也會繼續計時。一次最多算 ' + FOCUS_MAX + ' 分鐘；忘了按停止的話，停止時可以把結束時間改早一點。週末確認這週時，每一項旁邊會寫這週計時了幾分鐘，給你參考。') + p('⏳ 首頁讀書計畫下面有一顆按鈕，寫著接下來要讀的那一項，按一下就開始計時。') + p('🏫 記一次上課：數理課、英文課、日文課上完，可以在讀書計時按「記一次上課」，把時間記進讀書時間，也會集砂時計，紀錄會標「🏫 上課」，家人看得到的時間紀錄也會這樣標；想改誰看得到，在「更多 → 誰看得到什麼」。') + p('🕘 補記一筆：忘了按計時，可以在計時卡片下面補今天和前兩天，填開始和結束的時間，綠點跟計時一樣算。同一天、同一種計時分兩次也會合起來算，每 25 分鐘一個。') /* GUIDE_SYNC_v1 */)}
   ${sec('✅', '週末確認這週', `<ol style="padding-left:20px;line-height:1.8;margin:6px 0">
       <li>到「📅 計畫」頁，按「✅ 確認這週」。</li>
       <li>每一項做了幾次，已經從每天的紀錄帶進來了。漏記的用 ＋／－ 補，做一半就按「½」。</li>
@@ -10534,7 +10535,7 @@ function viewGuide() {
     p('島民之間也有交情：你同一天讀了兩科、寫了跨科連結、AI 發現跨科題，或故事裡兩位一起出場，他們就會越來越熟，3D 小島上的連線也會變粗。') +
     p('想看大家的交情，到「更多」翻開📔 絆の手帖：第一頁是五位島民，第二頁是智慧島的老師（上一講、寫心得會變熟，7 天沒去才變淡）和各地方的管理員，第三頁是島民之間的關係圖。手帖只寫關係和回憶，不寫分數。'))}
   ${sec('🏝️', '衛星小島', p('在商店的「🏝️ 經驗值換衛星小島」卡，可以用經驗值換一座衛星小島：挑一種樣子（沙洲小島、松樹岩島、漁港小島、茶園小島、甘蔗田小島）、一個方向，也可以幫它取名字。小島會出現在本島旁邊的海上，用紅色太鼓橋接回來，在 3D 小島上點小島或橋就能過去。') +
-    p('第一座 300 點，之後 500、800、1200、1600、2000 點，最多六座。換小島和換島幣用的是同一包「可換的經驗值」：換了之後經驗值總數和島嶼等級都不會變，房子也不會變小，只是用掉的那些點數不能再換島幣。') +
+    p('第一座 300 點，之後 500、800、1200、1600、2000 點，最多六座。換小島和換島幣用的是同一包「可換的經驗值」：換了之後經驗值總數和島嶼等級都不會變，房子也不會變小，只是用掉的可換的經驗值，就不能再拿去換小島或島幣。') +
     p('每座小島可以請一位你自己設定的管理員（名字、樣子、個性）。第一次去的時候，管理員會先打招呼，之後也會寫話給你。') +
     p('每座小島的沙灘上有 4 格空地可以種樹（在植木屋種）。讀完的書長出的地標，本島一個街區最多放 ' + MARK_PER_ST + ' 個；放滿以後，新的地標會照讀完的先後長到小島上，每座小島 ' + MARK_PER_ISLE + ' 個。') +
     p('🍵 茶園小島：那天讀完一格國文計畫，茶園會多採 1 份茶葉給你（一天 1 份），可以拿去屋台做料理。') +
@@ -10563,36 +10564,36 @@ function viewGuide() {
     p('可以邀一位同住的夥伴（寵物或室友都可以，自己取名、選樣子或上傳圖、寫個性）。第一次進門他會跟你說明家裡有什麼，之後你回家他會說「おかえり」。') +
     p('牆上的 📆 日めくり（撕頁日曆）：睡前可以寫今天的一句話或心情，大約 30 字，寫完同住夥伴會回你一個表情；按 ◀ ▶ 可以翻回去看。不寫也沒關係，不會提醒、也沒有獎勵。每一頁預設只有你自己看得到，想給家人看的那頁，在「這一頁給誰看」選人，隨時可以收回。') +
     p('在家裡下面的「🏘️ 去島民家作客」，可以拜訪五位島民的家（3D 小島點一個街區也可以去）。每位島民都有三件最想要的專屬家具，你送的家具會擺在他的客廳，牆壁顏色也可以幫他換。送越多，他越開心。') +
-    p('家裡上面有三個分頁：🛋️ 房間（日めくり、喝水、3D 房間、去島民家作客）、🛒 家具店、🏅 收藏（運動獎勵、燈塔和智慧島送的家具、徽章）。') + p('🌬️ 冥想計時：在我的家開始冥想，開始前可以選時間到了輕輕響一聲。每 25 分鐘一朵蓮花 🪷 +10 綠點，同一天分幾次也會加起來算；忘了按也可以補登。你在「誰看得到什麼」為哪位家人打開了「計畫和讀書紀錄」，那位家人也看得到冥想的分鐘數。') + p('🌙 <b>晚安熄燈</b>：家裡有同住的夥伴的話，晚上 9 點半到清晨 4 點回家時，夥伴會問「今天先到這裡？」。按「熄燈」，房間的燈會慢慢暗下來，夥伴跟你說晚安，點一下畫面就回到小島；按「再待一下」，今晚就不再問。一個晚上只問一次，不記時間、不算天數。') + p('🧹 <b>每週一件家事</b>：這週還沒選的話，回家時夥伴會問「這週要不要幫家裡做一件事？」，6 件挑一件，也可以按「這週不用」。做好了自己按「✓ 做好了」，🌱 +10 綠點，一週算一次。週日前沒勾也沒關係，過了週日就會自己收起來，下週再問。家人本來看不到。做好了按「📨 告訴家人」選人，那位家人的島上才會出現；這週之內都可以收回。12/16～12/22、寒假合宿期間和 4/16 起到會考不會問。') /* GUIDE_SYNC_v1 */)}
+    p('家裡上面有三個分頁：🛋️ 房間（日めくり、喝水、3D 房間、去島民家作客）、🛒 家具店、🏅 收藏（運動獎勵、燈塔和智慧島送的家具、徽章）。') + p('🌬️ 冥想計時：在你的家開始冥想，開始前可以選時間到了輕輕響一聲。每 25 分鐘一朵蓮花 🪷 +10 綠點，同一天分幾次也會加起來算；忘了按也可以補記。你在「誰看得到什麼」為哪位家人打開了「計畫和讀書紀錄」，那位家人也看得到冥想的分鐘數。') + p('🌙 <b>晚安熄燈</b>：家裡有同住的夥伴的話，晚上 9 點半到清晨 4 點回家時，夥伴會問「今天先到這裡？」。按「熄燈」，房間的燈會慢慢暗下來，夥伴跟你說晚安，點一下畫面就回到小島；按「再待一下」，今晚就不再問。一個晚上只問一次，不記時間、不算天數。') + p('🧹 <b>每週一件家事</b>：這週還沒選的話，回家時夥伴會問「這週要不要幫家裡做一件事？」，6 件挑一件，也可以按「這週不用」。做好了自己按「✓ 做好了」，🌱 +10 綠點，一週算一次。週日前沒勾也沒關係，過了週日就會自己收起來，下週再問。家人本來看不到。做好了按「📨 告訴家人」選人，那位家人的島上才會出現；這週之內都可以收回。12/16～12/22、寒假合宿期間和 4/16 起到會考不會問。') /* GUIDE_SYNC_v1 */)}
   ${sec('⏱️', '運動計時', p('到海邊步道按「🏃 出發！」開始，回來按「🏁 回來了」。中途可以按「☕ 休息一下」，休息的時間不算。') + p('每運動 ' + MOVE_STEP + ' 分鐘留下一個足あと 👣，+' + MOVE_GREEN + ' 綠點，動多久都算；綠點可以去植木屋種樹。運動計時不給經驗值和島幣。') + p('一次運動滿 ' + MOVE_STAMP + ' 分鐘，會自動幫你蓋今天的章。一次最多算 ' + MOVE_MAX + ' 分鐘，忘了按「回來了」可以把結束時間改早一點。讀書計時和運動計時一次只能開一個。') + p('沒帶手機（體育課、校隊練習）也沒關係，照樣按「今天運動了」蓋章，只是沒有綠點。') + p('運動計時結束的時候，可以選動了什麼、感覺怎麼樣，也可以都不選。感覺在 App 裡只有你自己看得到；動了什麼，你在「誰看得到什麼」把「計畫和讀書紀錄」分享給誰，誰就看得到。週六、日，海邊步道的管理員會說這週動了什麼；每月第一個週末，會說說上個月的樣子。') + p('🎼 藝文活動也算：到「音樂廳」選「🎻 練習、上課」「🎫 聽音樂會、看展演」「🥁 樂團排練」或「🎨 畫畫、書法、創作」開始計時，每 ' + MOVE_STEP + ' 分鐘一個音符 🎵，+' + MOVE_GREEN + ' 綠點，多久都算，不用證明。藝文計時不會蓋運動的章，運動和藝文一次只能開一個計時。') + p('一週藝文計時滿 ' + ART_WEEK_MIN + ' 分鐘就算一週，累積幾週就解鎖藝文家具，不用島幣，拿到的也不會收回：') +
-    `<table><tr><th>累積週數</th><th>解鎖的家具</th></tr>${ART_REWARDS.map(r => `<tr><td>${r.weeks} 週</td><td>${r.ic} ${esc(r.name)}</td></tr>`).join('')}</table>` + p('音樂廳在 3D 小島碼頭廣場的正前方，這週有來計時，晚上大玻璃會亮。') + p('忘了按也可以在卡片下面「補登一筆」，藝文、閱讀計時也一樣。') /* GUIDE_SYNC_v1 */)}
-  ${sec('💊', '吃藥', p('首頁「今日のおつとめ」有一行「💊 吃藥」。早上和晚上各有一段時間（一開始是早上 7～10 點、晚上 7～10 點，可以自己改），這段時間打開小島，它會問一聲；吃了就按一下。時間過了也可以補勾，按錯再按一次就取消。補勾只是補記錄；忘了吃要不要補吃，請照醫師或藥師說的做。') + p('到了你設的提醒時間還沒勾，每一頁最上面會出現一條小提醒；按「我吃了」就記下，按「今天不用」，這個時段今天就不再出現。提醒從幾點開始，可以在吃藥的設定裡選。') + p('這裡不給綠點、島幣或經驗值，也不算連續天數，只是幫你記得。小島沒打開不會叫你，要準時提醒，可以用手機鬧鐘，或在設定裡按「📅 加到 Google 日曆」。') + p('只記有沒有勾、幾點勾的，不記吃什麼藥，也不會送給 AI。預設只有你自己看得到；想讓爸爸看到，可以在設定裡打開，隨時可以關。'))}
+    `<table><tr><th>累積週數</th><th>解鎖的家具</th></tr>${ART_REWARDS.map(r => `<tr><td>${r.weeks} 週</td><td>${r.ic} ${esc(r.name)}</td></tr>`).join('')}</table>` + p('音樂廳在 3D 小島碼頭廣場的正前方，這週有來計時，晚上大玻璃會亮。') + p('忘了按也可以在卡片下面「補記一筆」，藝文、閱讀計時也一樣。') /* GUIDE_SYNC_v1 */)}
+  ${sec('💊', '吃藥', p('首頁「今日のおつとめ」有一行「💊 吃藥」。早上和晚上各有一段時間（一開始是早上 7～10 點、晚上 7～10 點，可以自己改），這段時間打開小島，它會問一聲；吃了就按一下。時間過了也可以補勾，按錯再按一次就取消。補勾只是補記；忘了吃要不要補吃，請照醫師或藥師說的做。') + p('到了你設的提醒時間還沒勾，每一頁最上面會出現一條小提醒；按「我吃了」就記下，按「今天不用」，這個時段今天就不再出現。提醒從幾點開始，可以在吃藥的設定裡選。') + p('這裡不給綠點、島幣或經驗值，也不算連續天數，只是幫你記得。小島沒打開不會叫你，要準時提醒，可以用手機鬧鐘，或在設定裡按「📅 加到 Google 日曆」。') + p('只記有沒有勾、幾點勾的，不記吃什麼藥，也不會送給 AI。預設只有你自己看得到；想讓爸爸看到，可以在設定裡打開，隨時可以關。'))}
   ${sec('🥤', '喝水', p('在「我的家」的喝水卡按 +100cc、+250cc 或 +500cc，喝了多少就記多少。每 ' + WATER_CUP + 'cc（大約一杯）+' + WATER_GREEN + ' 🌱 綠點。') + p('一天最多算 ' + WATER_CAP + 'cc 的綠點，再喝還是可以記，只是不加綠點，水不是喝越多越好。' + WATER_WIN + ' 分鐘內最多記 ' + WATER_MAX + 'cc，按錯了可以按 ✕ 刪掉今天的那筆。') + p('喝水的紀錄只有你自己看得到，家人和訪客都看不到。'))}
   ${sec('🏃', '運動集章卡', p('首頁「今日のおつとめ」的「🏃 運動」那一行，或海邊步道頁的集章卡，就像暑假的早操集章卡：今天有運動，就按「🏃 今天運動了！」蓋一章（一天一章，按錯了可以取消）。拍計畫本時，寫了「運動」又打勾的日子也會自動蓋章。') +
     p('每蓋一章 +5 經驗值，島的海邊會多鋪一段木棧道，每三章多一盞燈籠。一週（週一到週日）集滿 3 章，🪙 +3。') +
-    `<table><tr><th>連續達標</th><th>解鎖的家具</th></tr>${EX_REWARDS.map(r => `<tr><td>${r.weeks} 週</td><td>${r.ic} ${esc(r.name)}</td></tr>`).join('')}<tr><td>會考那週（5/10～5/16）也達標、連續沒斷</td><td>${EX_MEDAL.ic} ${EX_MEDAL.name}（金牌，掛在我的家）</td></tr></table>` +
+    `<table><tr><th>連續達標</th><th>解鎖的家具</th></tr>${EX_REWARDS.map(r => `<tr><td>${r.weeks} 週</td><td>${r.ic} ${esc(r.name)}</td></tr>`).join('')}<tr><td>會考那週（5/10～5/16）也達標、連續沒斷</td><td>${EX_MEDAL.ic} ${EX_MEDAL.name}（金牌，掛在你的家）</td></tr></table>` +
     p('點運動那一行的「去海邊步道」，就是步道自己的頁面。步道可以有自己的管理員：在集章卡下面按「幫步道找一位陪跑夥伴」，取名字、選樣子（也可以上傳自己畫的圖或照片）、寫個性，他每天會用自己的口吻跟你聊運動。燈塔的守燈人、植木屋的管理員也一樣可以上傳圖片。第一次見面時，他會先跟你打招呼，說明步道怎麼玩。') +
     p('斷掉了也沒關係：拿到的家具都會留著，重新累積就好。解鎖的家具在「我的家」的家具店最下面，可以擺出來。'))}
   ${sec('⛵', '紙船碼頭（紙本檢討）', p('寫完紙本考卷或練習、檢討完錯題，點首頁「今日のおつとめ」的「⛵ 紙本檢討」（或燈塔的小碼頭）放一艘船。選這次檢討了哪幾科，寫一句今天最大的收穫就好，大約 30 秒。想多記一點，可以填每科錯幾題、錯的原因，跳過也一樣有島幣。') +
     p('自己檢討是 ⛵ 紙船；爸爸陪你檢討是 🚢 親子船，要請爸爸在你的手機上蓋章。第一科 🪙 2 枚＋20 經驗值，每多一科再 +1 枚，一次最多 4 枚。紙船和親子船每天各算一次。'))}
   ${sec('🗼', '燈塔（錯題的漂流瓶）', p('島的岬角上有一座燈塔。第一次去的時候先幫它取名字，再請一位守燈人：取名字、選樣子、寫個性，他每天會用自己的口吻跟你說話。首頁「今日のおつとめ」的「🍶 漂流瓶」或 3D 小島上的燈塔都能進去。') +
     p('每週按「✅ 確認這週」之後，守燈人會寫下「<b>燈塔的話</b>」三句：這週做得好的一件事、一件值得照亮的事、下週一件很小的事。第三句會回應你在確認時寫的「這週一句話」。在燈塔頁或確認完成的畫面都看得到；重新確認這週，守燈人會重寫一次。燈塔的話只有你看得到。') +
-    p('放走的紙燈籠會累積起來：<b>30 盞</b>解鎖 🏮 紙燈籠吊燈、<b>100 盞</b>解鎖 🗼 燈塔模型、<b>300 盞</b>解鎖 🪔 岬角的航海燈，都擺在我的家，不用島幣，解鎖了就不會收回。v2.31 起要連續答對三次才放走燈籠，所以燈籠會來得慢一點，但每一盞都是真的記牢了。進度在燈塔看得到，送來的家具會出現在我的家的家具店。') +
+    p('放走的紙燈籠會累積起來：<b>30 盞</b>解鎖 🏮 紙燈籠吊燈、<b>100 盞</b>解鎖 🗼 燈塔模型、<b>300 盞</b>解鎖 🪔 岬角的航海燈，都擺在你的家，不用島幣，解鎖了就不會收回。v2.31 起要連續答對三次才放走燈籠，所以燈籠會來得慢一點，但每一盞都是真的記牢了。進度在燈塔看得到，送來的家具會出現在「我的家」的家具店。') +
     p('考古題原本只有正確答案和全國答對率。答錯時（挑戰任務的結果，或漂流瓶裡），按「🙋 請島民講解」，島民會看題目圖，說明這題在考什麼、怎麼一步一步得到答案、其他選項錯在哪裡。同一題講過一次就會記住，之後再看不用等。解說是 AI 寫的。覺得題目或解說怪怪的，按題目下面的「📨 跟' + GUARDIAN_ + '說這題」：可以回報好像有錯，也可以選「🙋 一起檢討」，把想問的題排進下次跟' + GUARDIAN_ + '一起看。') +
     p('挑戰任務或故事任務答錯的題，會變成 🍶 漂流瓶漂到燈塔海灘。<b>隔天</b>它會漂回來，按「撿起來」，守燈人會請 AI 出一題<b>類題</b>：考同一個觀念，但數字、情境或說法都換過，不會是一模一樣的題目。想撿幾個都可以；每天先出 ' + MATH_DAILY + ' 個數學瓶，別科的瓶子撿完了，才會再出數學瓶。題目下面會寫「AI 類題・改編自 113 年會考自然第 10 題」這樣的來源。原題太依賴圖表、AI 改寫不了時，會改出一題同科同難度的考古題，也會標明。') +
     `<table>${row('類題答錯', '+3 經驗值，隔 1 天再漂回來')}${row('類題答對', '+10／+15／+20 經驗值（看難度），第一次答對隔 3 天、第二次隔 7 天再漂回來')}${row('連續三次答對', '🏮 變成紙燈籠放到海上，🪙 +1／+2／+3')}${row('第三次（考古題回合）', '換一題同單元、你還沒做過的考古題；答對變成燈籠，多一個「📜 考古題也答對」；沒答對 +3，原本的瓶子留著，這題另外變成新瓶子')}${row('老朋友（燈籠漂回來）', '燈籠 3 週後漂回來一次，之後每個月一次；答對 +10／+15／+20 經驗值，答錯 +3、一週後再來，燈籠不會變回瓶子')}</table>` +
     p(`全國答對率高、你卻答錯的題會先漂回來，因為這種題最值得追回來。`) +
     p('數學研究室那兩題練習答錯的題，也可以按「🍶 放進漂流瓶」；會算一題當天的挑戰題，爸爸看得到放進瓶子的題。') +  /* TUTOR_PRAC_v1 */
-    p('<b>答完當下就能記</b>：答錯時，結果下面點一下為什麼會錯，就記到瓶子上（可以跳過）；答對時會問「這題你有把握嗎？」，選「有點猜」，這題會變成一個 🫧 輕輕的瓶子漂回來，下次有把握答對就直接變燈籠（這種燈籠不另給島幣）。海灘上的瓶子超過 ' + GUESS_CAP + ' 個時，有點猜的題先不收，一次撿幾個就好。') +
-    p('🧭 <b>正在補強／已補強</b>：燈塔頂樓的燈室會把做過的題照單元整理（國文、英文照題型）。一個單元做滿 ' + UNIT_MIN + ' 題、海灘上還有瓶子，就可能列進「正在補強」，最多 3 個；一個單元的瓶子都變成燈籠，就會搬到「已補強」；最近 ' + RECENT_N + ' 題考古題和挑戰至少對 ' + RECENT_OK + ' 題，會多一個 ⭐（拍照收的題不算）。這裡不加分也不扣分。你在「誰看得到什麼」選了的家人看得到這兩張卡。') +
+    p('<b>答完當下就能記</b>：答錯時，結果下面點一下為什麼會錯，就記到瓶子上（可以跳過）；答對時會問「這題你有把握嗎？」，選「有點猜」，這題會變成一個 🫧 輕輕的瓶子漂回來，下次有把握答對就直接變燈籠（這種燈籠不另給島幣）。燈塔海灘上的瓶子超過 ' + GUESS_CAP + ' 個時，有點猜的題先不收，一次撿幾個就好。') +
+    p('🧭 <b>正在補強／已補強</b>：燈塔頂樓的燈室會把做過的題照單元整理（國文、英文照題型）。一個單元做滿 ' + UNIT_MIN + ' 題、燈塔海灘上還有瓶子，就可能列進「正在補強」，最多 3 個；一個單元的瓶子都變成燈籠，就會搬到「已補強」；最近 ' + RECENT_N + ' 題考古題和挑戰至少對 ' + RECENT_OK + ' 題，會多一個 ⭐（拍照收的題不算）。這裡不加分也不扣分。你在「誰看得到什麼」選了的家人看得到這兩張卡。') +
     p('🔎 <b>模考錯得最多的單元</b>：拍錯題時選了「模考」和是哪一次，燈室就會照單元排出那場錯得最多的，最多三個。對不到單元的題不算。這張卡在 App 裡只有你自己看得到。') +
     p('🩹 <b>照原因換練法</b>：撿瓶子的時候，會照你記的原因換一種練法：' + (UNIT_TOOLS ? '觀念不熟，先看一張這個單元的觀念小卡；' : '') + '粗心，在漂流瓶上寫一句下次要檢查的事，之後同一個單元的題會先提醒你；沒讀懂題目，先選這題在問什麼，再答題；讀懂了，判斷錯，照一般的方式複習。數學漂流瓶如果不是粗心，類題會改成選怎麼列式、第一步怎麼做，不用算出答案；第三次漂回來的考古題和燈籠還是完整的題。' + (UNIT_TOOLS ? '小卡可以跳過，跳過也不影響經驗值和島幣。' : '')) +
     (UNIT_TOOLS ? p('🧭 <b>練一題、從補強單元出題</b>：燈室的「正在補強」可以按「練一題」，從那個單元你還沒做過的考古題抽一題。挑戰任務選「隨便一條」時，每天前 ' + XQ_WEAK + ' 題會從正在補強的單元抽，不想要可以在挑戰卡上關掉。題數和島幣都不變。') : '') +
     p('點一個瓶子可以看原題、記下為什麼會錯（粗心、觀念不熟、沒讀懂題目、讀懂了，判斷錯），也可以寫一句想對自己說的話。這些只有你看得到；想問家人的題，在「👀 想問誰這一題？」選人，家人才看得到你寫的原因和那句話。') +
-    p('📷 <b>拍錯題</b>：紙本考卷、講義上答錯的題，在首頁「今日のおつとめ」的「📷 拍錯題」或燈塔上方的「拍照」，先選科目再拍（會記得你上次選的科目）。AI 會讀出題目、你寫的答案和正確答案，分好題型（國文像字音字形、修辭、文意理解；英文像時態、片語、閱讀），你確認、勾好要收的題，它們就變成漂流瓶，明天開始漂回來出類題。每題先只列題目開頭和答案，AI 讀錯了再點開修改；沒讀出來時，可以用同一張照片再試一次；照片上看不到答案時，AI 會自己解，請你對一下。收進一題 +5 經驗值，每天的前 20 題有經驗值；超過 20 題還是會收進海灘，只是不加經驗值。照片想拍幾張都可以。') +
+    p('📷 <b>拍錯題</b>：紙本考卷、講義上答錯的題，在首頁「今日のおつとめ」的「📷 拍錯題」或燈塔上方的「拍照」，先選科目再拍（會記得你上次選的科目）。AI 會讀出題目、你寫的答案和正確答案，分好題型（國文像字音字形、修辭、文意理解；英文像時態、片語、閱讀），你確認、勾好要收的題，它們就變成漂流瓶，明天開始漂回來出類題。每題先只列題目開頭和答案，AI 讀錯了再點開修改；沒讀出來時，可以用同一張照片再試一次；照片上看不到答案時，AI 會自己解，請你對一下。收進一題 +5 經驗值，每天的前 20 題有經驗值；超過 20 題還是會收進燈塔海灘，只是不加經驗值。照片想拍幾張都可以。') +
     p('🔤 <b>拍單字出題</b>：' + WORD_HOW) +
     p('🧭 <b>錯題類型</b>：燈塔會整理你最常錯哪一類題。按「練一題」，會照你收集的這一類錯題請 AI 出一題新題，每天前 ' + XQ_DAILY + ' 題才能練，答對一樣有經驗值和島幣，答錯也會變成漂流瓶。') +
-    p('燈塔最上面有一列樓層：1F 是海灘（撿瓶子）、2F 是航海日誌（一週一頁，按「上一週」可以往前翻；切到「月末繪卷」看一整個月，每週達成率和一路走來的紀錄也在這裡；按「看那一週的島」可以看那一週的小島）、3F 是燈室，旁邊是紙船停靠的小碼頭，按一下就過去。還在海上漂的瓶子、放走的燈籠和燈籠送的家具平常收起來，點標題才打開。') +
+    p('燈塔最上面有一列樓層：1F 是燈塔海灘（撿瓶子）、2F 是航海日誌（一週一頁，按「上一週」可以往前翻；切到「月末繪卷」看一整個月，每週達成率和一路走來的紀錄也在這裡；按「看那一週的島」可以看那一週的小島）、3F 是燈室，旁邊是紙船停靠的小碼頭，按一下就過去。還在海上漂的瓶子、放走的燈籠和燈籠送的家具平常收起來，點標題才打開。') +
     p('👀 <b>再看一眼</b>：變成燈籠的題會當老朋友漂回來；那時沒答到的，會列在燈室的「再看一眼」，最多 5 題。燈籠不會變回瓶子，一週後會再漂回來，答到了就不再列。') +
     p('📷 <b>收這場的錯題</b>：記完 Boss 戰，只要有一科不是 A++，會問你要不要把這場的錯題拍照收進燈塔海灘；按「先不用」就回小島。') +
     p('🔭 <b>燈室</b>（燈塔頂樓）：五張卡。①「大家會、你還沒會」：全國 60% 以上考生答對、你答錯、還沒變成燈籠的考古題，先列 3 題（可以按「看全部」），點了打開瓶子。②「補好的題」：最近 12 週累積的燈籠數，只會往上；點某一週，看那週亮了哪幾盞（只列科目和單元）。③「跟一開始的自己比」：每一科做過的考古題，一開始和最近各一批的答對率，灰線是同一批題的全國平均，一科做滿 10 題才會顯示。④「時間花在哪裡」：最近 4 週有用計時器的分鐘、計畫完成點數、做過的考古題數。⑤「最常錯的原因」：漂流瓶和紙船填的錯因合計，滿 10 題才算比例；最上面是最近 8 週每週答錯的題是哪一種原因，有點猜答對的不算。③④⑤和「已補強」平常收起來，點標題才打開。燈室不加分也不扣分。你在「誰看得到什麼」選了的家人看得到這五張卡；「最常錯的原因」給家人看時，只算你在瓶子上選了那位家人的題。瓶子上寫的原因和那一句話，也要在瓶子上選人才看得到。') +
@@ -10627,12 +10628,12 @@ function viewGuide() {
     p('智慧島上有一張碼頭導覽地圖，從上面看整座島；上過課的小屋會亮燈，點小屋就能進去。') +  /* GUIDE_MAP_v1 */
     p('碼頭邊的立牌、飛船和郵筒都可以點（3D 小島是黑板、飛船屋和郵筒），會打開一張小卡。老師名字前面的小點：實心的表示今天可以上這位老師的課；空心的灰點表示這位老師的課要從開講那天起才能上；其他時候不顯示小點。') +  /* GUIDE_DOCK_v1 WDOCK2D_v1 */
     p('飛船屋可以請一位管理員：名字、樣子、個性都由你決定，他會幫你開飛船，每天跟你說一句話。') +
-    p('一位老師的第一本書蓋滿 13 個章，老師會送一件畢業禮物到你家：孔明的羽扇、小苗的檜木湯桶、阿律的打字機、愛因斯坦的航海望遠鏡、怡容的木頭講桌、瞇的紅色安全燈、郭哥的瑜珈墊。不用島幣，在我的家的家具店最下面可以擺出來。') + p('四位老師的上冊 13 講上完，會接著上下冊，孔明的下冊是《三十六計》；下冊蓋滿 13 個章，老師會再送一件畢業禮物。') + p('交完筆記、老師回了以後，可以再回老師一句，老師會再回你；不回也沒關係。') + p('🎒 碼頭的「你的生活」小卡：勾幾個你常碰到的生活場景，「搬到你的生活」那一步會換成比較貼近你的情境，也可以按「換個情境看看」。勾了什麼在 App 裡只有你自己看得到。') + p('渡船屋旁邊有一塊歡迎黑板，歡迎詞可以自己改。') /* GUIDE_SYNC_v1 */) : ''}
+    p('一位老師的第一本書蓋滿 13 個章，老師會送一件畢業禮物到你家：孔明的羽扇、小苗的檜木湯桶、阿律的打字機、愛因斯坦的航海望遠鏡、怡容的木頭講桌、瞇的紅色安全燈、郭哥的瑜珈墊。不用島幣，在「我的家」的家具店最下面可以擺出來。') + p('四位老師的上冊 13 講上完，會接著上下冊，孔明的下冊是《三十六計》；下冊蓋滿 13 個章，老師會再送一件畢業禮物。') + p('交完筆記、老師回了以後，可以再回老師一句，老師會再回你；不回也沒關係。') + p('🎒 碼頭的「你的生活」小卡：勾幾個你常碰到的生活場景，「搬到你的生活」那一步會換成比較貼近你的情境，也可以按「換個情境看看」。勾了什麼在 App 裡只有你自己看得到。') + p('渡船屋旁邊有一塊歡迎黑板，歡迎詞可以自己改。') /* GUIDE_SYNC_v1 */) : ''}
   ${sec('⛰️', '核心主島', p('遠方天上浮著的那座島就是主島，在 3D 小島點它就能搭飛船過去（清單模式在「去島上走走」點 ⛰️ 主島）。去主島不用每天去，想逛就逛。') + p('🎈 飛船碼頭：沙沙船長會先跟你打招呼，每天說一則世界各地的小知識。碼頭和聚會所靠近一點看，會多出木板、欄杆、柱子這些小細節。') + p('🏔️ 玉山聚會所：阿台婆婆那裡有家人的公告和今天的節氣。按「📚 山海筆記」可以讀用台灣的颱風、地震、特有種和潮汐說課本觀念的卡片，只是讀讀看，不加分。聚會所也有「今年的航程」：從一模到會考排成一條航線，日子到了港口的燈就亮起來，只有日期、沒有成績。') + p('🧮 交易所：阿黛阿嬤把在銀行看過的帳寫成「阿嬤的帳本」，有利息、存錢、風險這些理財觀念，還有一個小算盤可以自己算算看。也打得開「我的島幣帳本」。') + p('⛩️ 媽祖廟、教會：點建物可以翻故事卡，每張底下有一題「你來選」，只是想想看，不計分。') + p('✉️ 幫島民一個小忙：名牌上有信封的那位島民，今天有事想拜託你。點那位島民就看得到，接了、做完寫一句，會收到 1 個素材。寫的那一句在 App 裡只有你自己看得到；不想接，按「下次吧」就好。'))} /* GUIDE_SYNC_v1 */
   ${sec('✍️', '巷口的助教', p('🍍 作文值班室（國文街區的巷口）：鳳梨刀開了一門《文學的力量》，一共 12 講，一週一講。看完不用寫一句，按「📌 我記下了」就蓋章。週日還有「週日寫一段」：挑一個題目，先看材料、列素材，再到紙上寫一段，App 幫你計時；寫好勾一勾自我檢查、留一句話。素材本在 App 裡只有你自己看得到。每次寫的紀錄，想給家人看的話，可以一則一則選要給誰；家人只看得到日期、題目、開頭的寫法、你勾的項目和留的那一句，看不到素材。') + p('➗ 數學研究室（數學街區的巷口）：魏老的《再探數學的奧祕》，11/18 開第一講，之後大多是週三開一講。每講最後有一題挑戰題，提示和解答自己決定要不要看，看了也不會被記下來。家人看得到你上過哪幾講的課頁，看不到挑戰題。') + p('每講蓋章後，可以再試魏老給的兩題原題。答錯的題可以按「🍶 放進漂流瓶」：會算一題當天的挑戰題，過幾天會漂回來再練，爸爸看得到。沒放進瓶子的題不會記下來，也不算點數。'))} /* GUIDE_SYNC_v1 */
   ${sec('👋', '每天的招呼', p(`每天第一次打開小島，${esc(g.name)}會先跟你打招呼，可能會聊到今天星期幾、台北的天氣或節日。按下按鈕就會進到小島。`))}
   ${sec('📮', '島民的訊息和每日新聞', p('每天第一次打開小島，五位島民會各寫一則訊息給你，語氣跟你幫他設定的個性一樣。有的會跟你聊節氣、天氣和生活小事，有的會關心你；很久沒去找他，他會說想你。想讓他換個說話方式，到「⚙️ 更多 → 修改島嶼設定」改他的個性或說話方式。島民家裡的道謝和島上消息，也是島民每天照自己的口吻寫的。') +
-    p('這些信和新聞都在首頁嚮導那張卡的「📰 回覧板」，點開就看得到；以前的信收在我的家的 📬 信箱。') +
+    p('這些信和新聞都在首頁嚮導那張卡的「📰 回覧板」，點開就看得到；以前的信收在「我的家」的 📬 信箱。') +
     p('嚮導會講一則<b>昨天</b>的國內外新聞，附上跟會考哪一科有關，下面也有新聞來源可以點開看。新聞是 AI 用 Google 搜尋整理的，偶爾可能不精確，有疑問就點來源確認。') +
     p('🌍 有四個地方每天會換一張小知識卡：音樂廳的「今天的音樂」、植木屋的「今天的植物」、主島飛船碼頭的「今天的世界遺產」，還有智慧島碼頭渡船屋的「今天的港口」。到那裡就看得到，看看就好，沒有經驗值和島幣。') +
     p('🌍 今天的世界遺產裡，台灣的地點是文化部選出的世界遺產潛力點，還不在正式名錄上。'))}
