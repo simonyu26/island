@@ -1769,7 +1769,7 @@
   let jwPending = {}, jwTimer = null, jwLoaded = false, jwErr = '';
   function p3a1Open() {
     if (p3a1Ready || !langCanOn()) return; p3a1Ready = true;
-    ['n1Cards', 'langGet', 'langSet', 'langMark', 'langStreet', 'enCards', 'rdGet', 'rdSite', 'rdLog', 'rdClass', 'gramGet', 'gramCards', 'gramMark']   /* P3A2_EW */ /* JA_GRAM_GM */ .forEach(f => { if (OWN_FNS.indexOf(f) < 0) OWN_FNS.push(f); });
+    ['n1Cards', 'langGet', 'langSet', 'langMark', 'langStreet', 'enCards', 'rdGet', 'rdSite', 'rdLog', 'rdClass', 'gramGet', 'gramCards', 'gramMark', 'newsGet', 'newsAnswer']   /* P3B1_NW */    /* P3A2_EW */ /* JA_GRAM_GM */ .forEach(f => { if (OWN_FNS.indexOf(f) < 0) OWN_FNS.push(f); });
   }
   // 這條街區練哪一種語言：本人選的（lsl）優先；名字寫了日文／英文就照名字；都看不出來回 ''
   function famLangOfDir(d) {
@@ -1898,7 +1898,7 @@
       .jwb .ck{display:none}.jwb.on .ck{display:inline}.jwb.on .ic{display:none}
       .jwoff{background:#f7f1e5;color:#5f5a55;border:1px dashed #d8d4ce;border-radius:12px;padding:8px 14px;min-height:44px;font:inherit}
       .rdsite{display:block;width:100%;box-sizing:border-box;text-align:left;text-decoration:none;color:inherit;background:#fff;border:1px solid #d8d4ce;border-radius:12px;padding:10px 12px;min-height:44px;margin-top:8px;font:inherit}
-      .rdin{width:100%;box-sizing:border-box;min-height:44px;margin-top:6px}</style>`;
+      .rdin{width:100%;box-sizing:border-box;min-height:44px;margin-top:6px}.gmar{display:inline-block;width:1em;transition:transform .15s}details[open]>summary .gmar{transform:rotate(90deg)}</style>`;
   const ewMarks = () => Object.assign({}, (S.save && S.save['lcards:en']) || {}, ewPending);
   function ewRange() { const r = (S.save && S.save['lrange:en']) || { k: 'all' }; return r && r.k ? r : { k: 'all' }; }
   function ewDeck() {
@@ -1996,6 +1996,7 @@
   window.rdGo = async function (lang) {
     go('words'); draft = { rd: { lang: lang, ready: false } }; render(); window.scrollTo(0, 0);
     try { rdData[lang] = await call('rdGet', lang); rdErr = ''; } catch (e) { rdErr = '拿不到你的紀錄：' + (e.message || e); }
+    try { rdNews[lang] = await call('newsGet', lang); } catch (e) { rdNews[lang] = null; }   // P3B1_NW：沒開放或拿不到就不顯示
     if (draft && draft.rd) { draft.rd.ready = true; render(); rdStartTick(); }
   };
   function rdStartTick() {
@@ -2043,7 +2044,7 @@
         <div class="muted">去網站讀一篇，回來記下來。在網站上看了什麼，App 不會知道；記下來的那一篇，在 App 裡只有你自己看得到。</div>
         ${rdErr ? `<div class="muted" style="color:#9a3567;margin-top:6px">${esc(rdErr)}</div>` : ''}
         ${RD_SITES[l].map(x => site(x[0], x[1])).join('')}${sites.map(x => site(x.n, x.u)).join('')}</div>
-      <div class="card"><h3>⏱️ 計時</h3>
+      ${nwCard(l)}<div class="card"><h3>⏱️ 計時</h3>
         ${t0 ? `<div style="font-size:28px;margin:6px 0" aria-live="off">已讀 <span id="rdEl">${rdFmt(Date.now() - t0)}</span></div><button class="ghost" style="min-height:44px" onclick="rdTimer(false)">結束計時</button>`
           : `<div class="muted">開始讀的時候按「開始計時」，只會顯示已經讀了多久。</div><button class="ghost" style="min-height:44px;margin-top:6px" onclick="rdTimer(true)">⏱️ 開始計時</button>`}
         <h3 style="margin-top:14px">記一篇</h3>
@@ -2052,12 +2053,12 @@
         <label class="muted" style="font-size:13px;display:block;margin-top:6px">網址（可以不填，https 開頭）<input class="rdin" id="rdUrl" maxlength="300" inputmode="url"></label>
         <button style="min-height:44px;margin-top:10px;width:100%" onclick="rdSave()">記一篇</button>
         ${d.nLog ? `<div class="muted" style="margin-top:8px;font-size:13px">記了 ${d.nLog} 篇</div>${recent}` : ''}</div>
-      <div class="card"><details ${draft.rd.oc ? 'open' : ''} ontoggle="draft.rd.oc = this.open"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer"><b>🎓 記一堂課</b></summary><div class="muted">線上課、跟著影片學也算。</div>
+      <div class="card"><details ${draft.rd.oc ? 'open' : ''} ontoggle="draft.rd.oc = this.open"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer"><span class="gmar">▸</span><b>🎓 記一堂課</b></summary><div class="muted">線上課、跟著影片學也算。</div>
         <label class="muted" style="font-size:13px;display:block;margin-top:6px">課名或老師（可以不填）<input class="rdin" id="rdCn" maxlength="40"></label>
         <label class="muted" style="font-size:13px;display:block;margin-top:6px">上了幾分鐘（可以不填）<input class="rdin" id="rdCm" type="number" min="1" max="600" inputmode="numeric"></label>
         <button class="ghost" style="min-height:44px;margin-top:10px;width:100%" onclick="rdClass()">🎓 記一堂課</button>
         ${d.nCls ? `<div class="muted" style="margin-top:8px;font-size:13px">記了 ${d.nCls} 堂</div>${recentC}` : ''}</details></div>
-      <div class="card"><details ${draft.rd.os ? 'open' : ''} ontoggle="draft.rd.os = this.open"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer"><b>加上自己的網站</b></summary><div class="muted">想看別的網站，可以加在這裡（最多 5 個，只收 https 開頭的網址）。</div>
+      <div class="card"><details ${draft.rd.os ? 'open' : ''} ontoggle="draft.rd.os = this.open"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer"><span class="gmar">▸</span><b>加上自己的網站</b></summary><div class="muted">想看別的網站，可以加在這裡（最多 5 個，只收 https 開頭的網址）。</div>
         ${sites.map((x, i) => `<div class="row" style="gap:6px;align-items:center;margin-top:6px"><span class="grow" style="overflow-wrap:anywhere">${esc(x.n)}</span><button class="ghost" style="min-height:44px" onclick="rdDelSite(${i})" aria-label="刪除 ${esc(x.n)}">刪除</button></div>`).join('')}
         <label class="muted" style="font-size:13px;display:block;margin-top:6px">網站名稱（可以不填）<input class="rdin" id="rdSn" maxlength="30"></label>
         <label class="muted" style="font-size:13px;display:block;margin-top:6px">網址<input class="rdin" id="rdSu" maxlength="300" inputmode="url" placeholder="https://"></label>
@@ -2164,6 +2165,53 @@
   };
   const viewWordsGm0 = window.viewWords;
   window.viewWords = function () { return langCanOn() && draft && draft.gm ? gmView() : viewWordsGm0.apply(this, arguments); };
+  // ---------- P3B1_NW 今天的文章＋讀解 4 題 ----------
+  const rdNews = {};
+  function nwCard(l) {
+    const n = rdNews[l]; if (!n || n.closed) return '';
+    return `<div class="card"><h3>📃 今天的文章</h3><div lang="${esc(l)}" style="margin-top:4px">${esc(n.title)}</div>
+      <div class="muted" style="font-size:13px;margin-top:4px">${esc(n.lv)} 程度・${esc(n.label)}${n.done ? '・今天答過了' : ''}</div>
+      <button class="ghost" style="min-height:44px;margin-top:6px" onclick="nwGo('${esc(l)}')">${n.done ? '再看一次今天的文章' : '讀今天的文章'}</button></div>`;
+  }
+  window.nwGo = async function (lang) {
+    go('words'); draft = { nw: { lang: lang, pick: [null, null, null, null], busy: false } }; render(); window.scrollTo(0, 0);
+    try { rdNews[lang] = await call('newsGet', lang); } catch (e) { rdNews[lang] = null; }
+    if (draft && draft.nw) render();
+  };
+  window.nwBack = function () { const l = draft.nw.lang; rdGo(l); };
+  window.nwPick = function (i, j) { const g = draft.nw, n = rdNews[g.lang]; if (!n || n.done) return; g.pick[i] = j; render(); };
+  window.nwWrong = function () { draft.nw.onlyWrong = !draft.nw.onlyWrong; render(); window.scrollTo(0, 0); };
+  window.nwSubmit = async function () {
+    const g = draft.nw, n = rdNews[g.lang]; if (!n || n.done || g.busy || g.pick.some(p => p === null)) return;
+    g.busy = true;
+    try { const r = await call('newsAnswer', g.lang, n.id, g.pick.slice()); n.done = r.done; g.busy = false; render(); window.scrollTo(0, 0); }
+    catch (e) { g.busy = false; toast('沒有送出去：' + (e.message || e)); if (/換新了/.test(String(e.message || e))) { try { rdNews[g.lang] = await call('newsGet', g.lang); g.pick = [null, null, null, null]; } catch (e2) { /* 保留原畫面 */ } render(); } }
+  };
+  window.nwView = function () {
+    const g = draft.nw, l = g.lang, n = rdNews[l];
+    const back = '<div class="row" style="margin-top:8px"><button class="ghost grow" style="min-height:44px" onclick="nwBack()">回到閱讀巷</button></div>';
+    if (!n || n.closed) return P3A2_CSS + `<div class="card"><h2>📃 今天的文章</h2><div class="muted">今天沒有文章。</div></div>${back}`;
+    const done = n.done, url = n.src && n.src.url;
+    const paras = String(n.body).split(/\n+/).filter(x => x.trim()).map(x => `<p lang="${esc(l)}" style="margin:8px 0;font-size:17px;line-height:1.7;overflow-wrap:anywhere">${esc(x)}</p>`).join('');
+    const all = g.pick.every(p => p !== null), wrongN = done ? done.res.filter(x => !x.ok).length : 0;
+    const qs = n.qs.map((q, i) => {
+      if (done && g.onlyWrong && done.res[i].ok) return '';
+      const r = done ? done.res[i] : null, pk = done ? done.picks[i] : g.pick[i];
+      const ch = q.choices.map((c, j) => done
+        ? `<div style="margin-top:6px;padding:10px 12px;min-height:44px;box-sizing:border-box;border-radius:12px;border:${j === r.a ? '2px solid #2f5a3a;background:#e5efe0' : j === pk ? '2px dashed #5f5a55' : '1px solid #d8d4ce'}" lang="${esc(l)}">${j === r.a ? '✓ ' : j === pk ? '你選的　' : ''}${esc(c)}</div>`
+        : `<button class="jwb${pk === j ? ' on' : ''}" style="display:block;width:100%;text-align:left;margin-top:6px" aria-pressed="${pk === j}" onclick="nwPick(${i},${j})" lang="${esc(l)}"><span class="ck">✓ </span>${esc(c)}</button>`).join('');
+      return `<div class="card"><div class="muted" style="font-size:12px">第 ${i + 1} 題</div><div lang="${esc(l)}" style="margin:4px 0">${esc(q.q)}</div>${ch}${done ? `<div style="margin-top:8px"><b>${r.ok ? '答對了' : '答錯了'}</b></div>${r.cite ? `<div class="muted" style="font-size:14px;margin-top:2px" lang="${esc(l)}">本文這一句：${esc(r.cite)}</div>` : ''}` : ''}</div>`;
+    }).join('');
+    return P3A2_CSS + `<div class="card"><div class="muted" style="font-size:12px">${esc(n.lv)} 程度・${esc(n.date)}</div><h2 lang="${esc(l)}" style="margin:4px 0">${esc(n.title)}</h2>
+        <div class="muted" style="font-size:13px">${esc(n.label)}</div>${paras}
+        ${url ? `<a class="rdsite" href="${esc(url)}" target="_blank" rel="noopener noreferrer">看原本的新聞 ↗<span class="muted" style="display:block;font-size:13px">會開新的分頁</span></a>` : ''}</div>
+      ${done ? `<div class="card"><h3 style="margin:0">答過了</h3><div class="muted" style="font-size:13px;margin-top:4px">答過的文章不能再改。你的答案在 App 裡只有你自己看得到。</div>${wrongN ? `<button class="ghost" style="min-height:44px;margin-top:8px" onclick="nwWrong()">${g.onlyWrong ? '看全部 ' + done.res.length + ' 題' : '再看一次答錯的題'}</button>` : ''}</div>` : ''}
+      ${qs}
+      ${done ? '' : `<div class="row" style="margin-top:8px">${all ? `<button class="grow" style="min-height:44px" onclick="nwSubmit()">送出答案</button>` : '<button class="jwoff grow" disabled aria-disabled="true">每一題都選好，才能送出</button>'}</div>`}
+      ${back}`;
+  };
+  const viewWordsNw0 = window.viewWords;
+  window.viewWords = function () { return langCanOn() && draft && draft.nw ? nwView() : viewWordsNw0.apply(this, arguments); };
   // FAM_TALK_v1：想找人說說（文案審查 245）。她那頁 viewTalk 的家人版：沒有學校輔導室、沒有「讓爸爸知道」那張卡（那顆按鈕會叫後端寄信），所以只動前端、不記錄。
   OWN_TABS.push('talk'); OWN_CARDS.push('talk', 'talkEntry');
   window.viewTalk = () => window.card('talk', `<div class="card"><h2 style="margin:0">🫶 想找人說說</h2>
