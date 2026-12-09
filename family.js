@@ -31,6 +31,7 @@
   // 家人島畫得出來的卡片（白名單）：Index.html 用 card('key', html) 包起來的卡片，key 不在這裡就不畫；要開放新卡片時把 key 加進來，後端 OWN_API 也要有對應的函式
   //   不在這裡、家人島看不到的：diaryShare（日めくり的分享按鈕，等拜訪家人島那一版）、link（跨科連結）、lightWord（燈塔的話）、adv（學習顧問）、keeperImg（管理員上傳圖片）、hallLink（v2.44 我的家去音樂廳的按鈕，家人島沒有音樂廳）
   const OWN_CARDS = ['diaryShare', 'kairan', 'timeline', 'homeMate', 'moveArt', 'habit', 'move', 'islet', 'xpEx', 'water', 'medit', 'diary', 'news', 'version', 'famlog'];   // FAMVER_BTN_v1：   // water、diary：2b-1   // medit：冥想計時（MEDIT_v1）   // news、version：版本說明的兩張卡（FAM_NEWSCARDS_v1）
+  window.MOD_VIEWS = window.MOD_VIEWS || {}; let MOD_LINKS = [];   // FAM_MODS_2B_v1：模組檔只做 MOD_VIEWS.<tab> = 畫面函式；MOD_LINKS 每次 apply 由開著的模組的 link 算
   let OWN_FNS_ALL = null;   // FAM_MODS_v1：index.html 和各 patch push 進 OWN_FNS 的全部，第一次 apply 時留一份，之後每次照模組重算
   function apply() {
     b1Open();   // B1
@@ -44,6 +45,12 @@
     if (!OWN_FNS_ALL) OWN_FNS_ALL = OWN_FNS.slice();
     OWN_FNS.length = 0; OWN_FNS_ALL.forEach(f => { if ((window.MOD_ALWAYS || {})[f] || modOn('api', f)) OWN_FNS.push(f); });
     if (window.FamIsle) FamIsle.cards = OWN_CARDS.filter(c => modOn('cards', c));
+    // FAM_MODS_2B_v1：開著、且帶 file 的模組，自己的 tabs／api 併進白名單（真正的門還是後端 OWN_API ∧ modAllows_）；link 算成更多頁的入口
+    { const MT = (window.MOD_TABLE && window.MOD_TABLE.modules) || {}; MOD_LINKS = [];
+      MODS.forEach(id => { const m = MT[id]; if (!m || !m.file) return;
+        (m.tabs || []).forEach(t => { if (!OWN_TABS.includes(t)) OWN_TABS.push(t); });
+        (m.api || []).forEach(f => { if (!OWN_FNS.includes(f)) OWN_FNS.push(f); });
+        if (m.link && (m.tabs || []).includes(m.link.tab)) MOD_LINKS.push({ id: id, ic: m.link.ic, name: m.link.name, tab: m.link.tab }); }); }
     if (!OWN_TABS.includes(tab) || !modOn('tabs', tab)) { tab = 'home'; draft = {}; }
     const all = (isle() && isle().dirs) || [], live = liveDirs();
     // 項目的科目換成方向的名字（計畫、確認頁的小標題用），GROUP 也加上方向名字 → 位置，經驗值和房子照位置算
@@ -157,6 +164,24 @@
       <div class="muted" style="text-align:center;font-size:12px">最近四週完成的次數</div>${famWordLink(d)}${shopOn() ? laneLines(d) : ''}${b1On() ? famMarkList(s) : ''}`;
   };
 
+  // ---------- FAM_MODS_2B_v1：模組分頁入口 ----------
+  const modLoaded = {};
+  /** 載模組檔：先載 needs（有 file 的）再載自己；同一個檔只載一次，失敗下次可以再試 */
+  window.modLoad = function (id) {
+    const MT = (window.MOD_TABLE && window.MOD_TABLE.modules) || {}, m = MT[id];
+    if (!m || !m.file) return Promise.reject(new Error('沒有這個模組檔：' + id));
+    if (modLoaded[id]) return modLoaded[id];
+    const pre = (m.needs || []).filter(n => n !== 'core' && MT[n] && MT[n].file).reduce((p, n) => p.then(() => window.modLoad(n)), Promise.resolve());
+    return (modLoaded[id] = pre.then(() => loadScript('mods/' + m.file)).catch(e => { delete modLoaded[id]; throw e; }));
+  };
+  /** 點入口：載完才換分頁（畫面不會先閃回首頁）；載不到就留在更多頁 */
+  window.modOpen = function (id, t) {
+    window.modLoad(id).then(() => { if (!(window.MOD_VIEWS || {})[t]) throw new Error('模組沒有登記畫面'); draft = {}; go(t); }, () => toast('這一頁現在打不開，晚點再試一次'));
+  };
+  function modLinksCard() {
+    if (!MOD_LINKS.length) return '';
+    return `<div class="card">${MOD_LINKS.map(l => `<button class="ghost" style="width:100%;margin-top:6px" onclick="modOpen('${l.id}','${l.tab}')">${esc(l.ic)} ${esc(l.name)}</button>`).join('')}</div>`;
+  }
   // ---------- 更多 ----------
   window.viewMore = function () {
     return `<div class="card"><h2>🧭 我的方向</h2>${liveDirs().map(d => { const r = resident(SLOT[d.slot]);
@@ -172,6 +197,7 @@
       <button class="ghost" onclick="famOwnSwitch(false)">🎈 ${esc(herGo())}</button></div>
       <div class="muted" style="margin-top:8px">版本 v${APP_VERSION}・家人島第一版</div></div>
     ${card('daylog', `<div class="card"><button class="ghost" style="width:100%" onclick="go('day')">🧾 這一天做了什麼</button><div class="muted" style="margin-top:6px">選一天，看那天做了哪些事。</div></div>`)}
+    ${modLinksCard()}
     ${privacy()}
     ${visitCard()}
     ${ticketCard()}
