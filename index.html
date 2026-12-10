@@ -232,6 +232,11 @@
   .seenBy { font-size: 12px; color: var(--muted); }
   .famLock { text-align: center; padding: 22px 16px; }
   .reqst { font-size: 13px; margin: 4px 0; } .reqst::before { content: '・'; color: var(--plum); }
+  .dpg { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: 2px; }   /* SEE_DROP_v1 */
+  .dpq { position: relative; width: 24px; height: 24px; min-height: 0; padding: 0; margin: 0 4px 0 0; border-radius: 50%; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; background: #fff; border: 1px solid #d8d4ce; color: var(--plum); font-size: 14px; font-weight: 700; line-height: 1; }
+  .dpq::after { content: ''; position: absolute; inset: -10px; }
+  .dpq.on { background: var(--plum-light); border: 2px solid var(--plum); }
+  .dptip { flex: 0 0 100%; margin: 6px 0 2px; padding: 10px 12px; background: #fbf8f1; border: 1px solid #d8d4ce; border-radius: 12px; font-size: 14px; line-height: 1.6; }
   .pill { display: inline-block; background: var(--plum-light); color: var(--plum); border-radius: 8px; padding: 2px 8px; margin: 2px 4px 2px 0; font-size: 13px; }
   .rc-slot { margin-top: 4px; } .rc-slot:empty { display: none; }
   .rc-entry { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 44px; box-sizing: border-box; padding: 8px 10px; border-radius: 12px; background: var(--plum-light); color: var(--plum); font-size: 14px; cursor: pointer; }
@@ -611,12 +616,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.55';
+const APP_VERSION = '2.52.56';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.56', date: '2026-12-11', guide: ['島の屋台（素材與料理）'], items: ['🧺 竹籃裡的稀有素材和智慧島的珍品旁邊多了「？」，點一下會告訴你在哪裡、做什麼會拿到；再點一下收起來。'] },
   { v: '2.52.55', date: '2026-12-10', guide: ['吃藥'], items: ['💊 畫面最上面的吃藥提醒，沒設過提醒時間的話，改成時段一開始就出現：早上 7:00、晚上 19:00。自己設過提醒時間的話，照你設的時間。'] },   // MED_REMIND_v1
   { v: '2.52.54', date: '2026-12-09', minor: true, fam: true, guide: '無', items: ['🛠️ 家人自己的島：整理了「更多」頁的程式，畫面和用法都沒有變。'] },
   { v: '2.52.53', date: '2026-12-09', fam: false, guide: [], items: ['📚 會考單元對照表更新到最新版（內容不變，只是對齊來源）。'] },
@@ -4827,6 +4833,17 @@ const FOOD_SVG = Object.assign({}, {
 function dishIc(d) { const g = FOOD_SVG[d.svg || d.id]; return g ? `<span class="fsvg">${g}</span>` : d.ic; }
 knowDish = (function (base) { return d => Object.keys(d.use).every(m => MATS[m]) && base(d); })(knowDish);   // DISH1_v1：用料有還沒登記的素材（櫻餅的櫻花 12/12 才有）先不顯示，免得屋台畫面出錯
 function matText(m) { const x = MATS[m]; return x.ic + x.n; }
+/* SEE_DROP_v1 */ // 竹籃裡稀有素材、智慧島珍品旁的「？」：一次只開一顆，再點同一顆收起
+let dpOpen = null;
+const DP_TUTOR = { feather: '孔明', onsen: '小苗', type: '阿律', stardust: '愛因斯坦', photo: '怡容', bookmark: '瞇', banana: '郭哥', pinecan: '鳳梨刀', piecrust: '魏老數學課', soda: '魏老理化課' };   // 文案 291：固定對照表，不用 WISDOM_T 組字
+function dpToggle(m) { dpOpen = dpOpen === m ? null : m; render(); }
+function dpText(m) {
+  const how = (subj, tail) => subj + '：這週的計畫全部做完、做完一個 Boss 項目（歷屆、模卷），或燈塔海灘當天的漂流瓶都撿過、' + subj + '的最多，' + tail;
+  const T = { matcha: how('國文', '就會拿到。'), honey: how('英文', '就會拿到。'), azuki: how('數學', '會拿到紅豆或糯米其中一種。'), mochi: how('數學', '會拿到紅豆或糯米其中一種。'), fluorite: how('自然', '就會拿到。'), katsuo: how('社會', '就會拿到。') };
+  if (T[m]) return T[m];
+  return DP_TUTOR[m] ? '在智慧島，每上完' + DP_TUTOR[m] + '的一講，就會送你一個。' : '';
+}
+function dpHas(m) { return !!(MATS[m] && (MATS[m].rare || DP_TUTOR[m]) && !isFamily() && !ownMode()); }
 function matStreet(m) { const s = MATS[m].s; return s === '智' ? '智慧島的老師' : streetName(SUBJECT_NAME[s]) + '的' + resident(s).name; }
 // 首頁勾「完成」之後：剛拿到的素材跳一個小提示
 function matSnap() { return { got: Object.assign({}, D.mats.got), have: Object.assign({}, D.mats.have) }; }   // MILK_FIX_v1
@@ -4923,7 +4940,7 @@ function yataiLine() {
 function viewYatai() {
   const kp = keeperOf('yatai'), daily = S.save['daily:' + S.today], fam = isFamily(), M = D.mats;
   const basket = ['國', '英', '數', '自', '社', '智'].map(s => { const ms = Object.keys(MATS).filter(m => MATS[m].s === s && ((M.got[m] || 0) > 0 || (M.have[m] || 0) > 0));
-    return ms.length ? `<div class="row" style="gap:6px;margin-top:6px;align-items:center"><span class="muted" style="width:56px">${s === '智' ? '智慧島' : streetName(SUBJECT_NAME[s])}</span>${ms.map(m => `<span class="pill" ${MATS[m].rare ? 'style="border:1px solid var(--gold)"' : ''}>${matText(m)} ×${M.have[m]}</span>`).join('')}</div>` : ''; }).join('');
+    return ms.length ? `<div class="row" style="gap:6px;margin-top:6px;align-items:center"><span class="muted" style="width:56px">${s === '智' ? '智慧島' : streetName(SUBJECT_NAME[s])}</span>${ms.map(m => { const pill = `<span class="pill" ${MATS[m].rare ? 'style="border:1px solid var(--gold)"' : ''}>${matText(m)} ×${M.have[m]}</span>`; return dpHas(m) ? `<span class="dpg">${pill}<button class="dpq${dpOpen === m ? ' on' : ''}" aria-label="${esc(MATS[m].n)}是哪裡來的" aria-expanded="${dpOpen === m}" onclick="dpToggle('${m}')">？</button></span>` : pill; }).join('')}${ms.filter(m => dpHas(m) && dpOpen === m).map(m => `<div class="dptip">${esc(dpText(m))}</div>`).join('')}</div>` : ''; }).join('');   /* SEE_DROP_v1 */
   const fans = d => { const who = SUBJECTS.filter(s => D.kizuna.her[s].lv >= 2 && favFood(s) && favFood(s).id === d.id).map(s => resident(s).name)
       .concat(KZ_TUTORS.filter(t => D.kizuna.tutor[t].lv >= 2 && FOOD_TUTOR[t] === d.id).map(t => WISDOM_T[t].name));
     return who.length ? `<div class="muted" style="font-size:12px">💕 ${who.map(esc).join('、')}最喜歡</div>` : ''; };
@@ -10550,7 +10567,7 @@ function viewGuide() {
     p('🏠 搬到小島（即將開放，12 月底）：植木屋、獨立書店、島の屋台和音樂廳可以搬一間到小島上住，功能和等級都不變，隨時可以搬回來。'))}
   ${sec('🏮', '島の屋台（素材與料理）', p('首頁上方的 🏮 是碼頭邊的屋台。第一次去要先請一位店主（名字、樣子、個性），他會先跟你打招呼。') +
     p('在首頁把計畫格勾「完成」，那個街區的島民就會塞一個素材給你：國文街區是茶葉、竹葉、紫蘇，英文街區是砂糖、牛奶，數學街區是米、麵粉，自然街區和社會街區照分科給（理化岩鹽、生物地瓜和番茄、地科陶土、歷史檜木、地理昆布和魚、公民布）。每個街區一天最多 3 個。') +
-    p('Boss 項目（歷屆、模卷）或某一科這週的計畫全部做完，會拿到稀有素材（抹茶粉、蜂蜜、紅豆、糯米、螢石、柴魚）；燈塔當天漂回來的瓶子都撿過（答錯也算），也會拿到 1 個稀有素材，是那天瓶子最多的那一科的，一樣多的話挑其中一科，一天最多 1 個；同一天裡，國文、英文、數學、自然、社會都有做完的計畫格（自然、社會裡哪一科都算），也會拿到 1 個稀有素材，種類不一定，一天最多 1 個，和別的方式分開算；智慧島每上完一講，老師會送一樣珍品。') +
+    p('Boss 項目（歷屆、模卷）或某一科這週的計畫全部做完，會拿到稀有素材（抹茶粉、蜂蜜、紅豆、糯米、螢石、柴魚）；燈塔當天漂回來的瓶子都撿過（答錯也算），也會拿到 1 個稀有素材，是那天瓶子最多的那一科的，一樣多的話挑其中一科，一天最多 1 個；同一天裡，國文、英文、數學、自然、社會都有做完的計畫格（自然、社會裡哪一科都算），也會拿到 1 個稀有素材，種類不一定，一天最多 1 個，和別的方式分開算；智慧島每上完一講，老師會送一樣珍品。竹籃裡稀有素材和珍品旁邊的「？」，點一下會告訴你在哪裡、做什麼會拿到。') +
     p('🏮 節日的料理（紅豆湯圓、跨年蕎麥麵、刈包、年糕、三色糰子、櫻餅、潤餅）只在節日前後出現，過了就先收起來，到時候會再來；已經做好的還是可以送人、賣掉。智慧島老師的私房菜，要先拿到那位老師給的珍品才學得會。') +
     p('🔀 換素材：同一種常見素材 2 個，可以在屋台換 1 個另一種常見素材（例如 2 個竹葉換 1 個米），一天可以換 2 次，不花島幣。稀有素材和智慧島的珍品不能換，也換不到。') +
     p('料理大多要兩三個街區的素材，湊齊了按「做」就做好了。拿到新的素材，店主就會教你一道用得到它的料理。素材不會扣經驗值和島幣；如果取消了勾選，竹籃最少是 0，做好的料理不會收回。') +
