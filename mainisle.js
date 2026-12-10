@@ -539,6 +539,13 @@
     if (fv && typeof openFamVisit === 'function') return sail(() => openFamVisit(fv.who));
   };
   window.mainFocus = function (key) { if (window.MainIsle3D && MainIsle3D.focus) MainIsle3D.focus(key); mainInfo('isle', key); };   // 點下面的島名：鏡頭轉過去（工程顧問 10/27）
+  function mapScroll_(id) {   // MAPSCROLL_v1：手機上 3D 地圖吃單指滑動，點了以後說明卡不在畫面內就捲進來
+    const el = document.getElementById(id); if (!el) return;
+    const r = el.getBoundingClientRect(), h = window.innerHeight || document.documentElement.clientHeight;
+    if (r.top >= 0 && r.bottom <= h) return;
+    const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  }
   window.mainInfo = function (kind, key, greeted) {
     iqUi = null;   // ISLE_QUEST_v1：換一個地方看（或再點一次島民），下次吧、打開的輸入框都重來
     ord = null;   // ORDER_v1：換地方就清掉
@@ -546,6 +553,7 @@
     if (info.first) meet(key);
     if (kind === 'place' && key === 'hall') loadBoard();
     paintInfo();
+    mapScroll_('miInfo');   // MAPSCROLL_v1
   };
 
   // ---------- 玉山聚會所的公告（2b-2）：只在點聚會所時讀 ----------
