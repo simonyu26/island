@@ -611,12 +611,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.54';
+const APP_VERSION = '2.52.55';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.55', date: '2026-12-10', guide: ['吃藥'], items: ['💊 畫面最上面的吃藥提醒，沒設過提醒時間的話，改成時段一開始就出現：早上 7:00、晚上 19:00。自己設過提醒時間的話，照你設的時間。'] },   // MED_REMIND_v1
   { v: '2.52.54', date: '2026-12-09', minor: true, fam: true, guide: '無', items: ['🛠️ 家人自己的島：整理了「更多」頁的程式，畫面和用法都沒有變。'] },
   { v: '2.52.53', date: '2026-12-09', fam: false, guide: [], items: ['📚 會考單元對照表更新到最新版（內容不變，只是對齊來源）。'] },
   { v: '2.52.52', date: '2026-12-07', fam: true, guide: ['吃藥', '島民的訊息和每日新聞', '我的家', '智慧島', '燈塔（錯題的漂流瓶）', '衛星小島', '讀書計時（集中の砂時計）', '運動計時', '運動集章卡'], items: ['📝 忘了計時的時候用的「補登」，統一改叫「補記」：畫面上寫「🕘 補記一筆」，補記過的紀錄標「🕘 補記」，提示和錯誤訊息也一起改了。', '🌊 提示和玩法說明提到答錯的題漂去的海灘時，每一句第一次都寫「燈塔海灘」；按鈕和樓層名還是「海灘」。', '🏠 島民和說明對你說話時，改寫「你的家」；功能的名字還是「我的家」。'] },
@@ -3151,10 +3152,10 @@ function medPut(c) { S.save.med = c; queueSave('med', 'saveMedCfg', c); D = deri
 function medSetHour(k, i, v) { const c = medCfg(); c[k] = c[k].slice(); c[k][i] = Number(v);
   if (c[k][1] <= c[k][0]) return toast('結束要比開始晚喔'), softRender();
   medPut(c); }
-/* ===== MED_PIN_v1 吃藥置頂橫幅（爸爸 11/24）：只在她自己的島；時段的「提醒時間」（沒設就是時段結束）到了、當天還沒勾，每一頁最上方固定一條，到午夜為止。
+/* ===== MED_PIN_v1 吃藥置頂橫幅（爸爸 11/24）：只在她自己的島；時段的「提醒時間」（沒設就是時段開始）到了、當天還沒勾，每一頁最上方固定一條，到午夜為止。
    「今天不用」只存在這支手機（local，每天每時段一個），不寫 med:、不上雲端、家人看不到。專心、作答、計時、全螢幕 3D 的頁面不出現（美術與工程 11/24 的聯集清單）。 ===== */
 const MED_PIN_OFF = ['focus', 'walk', 'moveStop', 'hall', 'light', 'lamp', 'recall', 'words', 'lightword', 'wlesson', 'whut', 'wisdom', 'club', 'printWrong', 'exam', 'cheerWrite', 'house', 'mainisle', 'famvisit', 'setup'];
-function medRemind(k) { const c = medCfg(), r = c.r && c.r[k]; return Number.isInteger(r) && r >= c[k][0] && r <= 23 ? r : Math.min(c[k][1], 23); }
+function medRemind(k) { const c = medCfg(), r = c.r && c.r[k]; return Number.isInteger(r) && r >= c[k][0] && r <= 23 ? r : Math.min(c[k][0], 23); }   // MED_REMIND_v1：沒設就從時段開始
 function medSkipKey(k) { return 'medskip:' + S.today + ':' + k; }
 function medPinSlot() {
   if (!S || !S.save || !D || !D.cfg || isFamily() || ownMode() || tab === 'setup' || MED_PIN_OFF.indexOf(tab) >= 0) return '';
