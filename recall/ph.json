@@ -1,0 +1,803 @@
+{
+"v": 1,
+"group": "ph",
+"subject": "英",
+"level": "會考",
+"owner": "all",
+"title": "動詞片語",
+"icon": "🏗️",
+"types": {
+"ph1": {
+"stem": "選出適當的片語",
+"sec": 15,
+"pool": "own",
+"opts": 4
+}
+},
+"cards": [
+{
+"id": "ph-001",
+"t": "ph1",
+"q": "Can you ＿＿ my cat this weekend?（照顧）",
+"o": [
+"look after",
+"look for",
+"look up",
+"look out"
+],
+"n": "look after：照顧",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-002",
+"t": "ph1",
+"q": "Can you help me ＿＿ my keys?（尋找）",
+"o": [
+"look for",
+"look after",
+"look up",
+"look out"
+],
+"n": "look for：尋找",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-003",
+"t": "ph1",
+"q": "Please ＿＿ the word in a dictionary.（查閱）",
+"o": [
+"look up",
+"look after",
+"look out",
+"look down"
+],
+"n": "look up：查閱",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-004",
+"t": "ph1",
+"q": "＿＿! A car is coming.（小心）",
+"o": [
+"look out",
+"look after",
+"look for",
+"look into"
+],
+"n": "look out：小心",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-005",
+"t": "ph1",
+"q": "Don't ＿＿ your dream.（放棄）",
+"o": [
+"give up",
+"give back",
+"give out",
+"give off"
+],
+"n": "give up：放棄",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-006",
+"t": "ph1",
+"q": "Please ＿＿ my book tomorrow.（歸還）",
+"o": [
+"give back",
+"give up",
+"give out",
+"give off"
+],
+"n": "give back：歸還",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-007",
+"t": "ph1",
+"q": "Please ＿＿ the light.（打開）",
+"o": [
+"turn on",
+"turn off",
+"turn into",
+"turn around"
+],
+"n": "turn on：打開（電器、燈）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-008",
+"t": "ph1",
+"q": "＿＿ the TV before you go to bed.（關掉）",
+"o": [
+"turn off",
+"turn on",
+"turn into",
+"turn around"
+],
+"n": "turn off：關掉（電器、燈）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-009",
+"t": "ph1",
+"q": "Can you ＿＿ the music? It is too loud.（轉小聲）",
+"o": [
+"turn down",
+"turn up",
+"turn into",
+"turn around"
+],
+"n": "turn down：把音量轉小",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-010",
+"t": "ph1",
+"q": "Please ＿＿ the volume. I can't hear it.（轉大聲）",
+"o": [
+"turn up",
+"turn down",
+"turn into",
+"turn around"
+],
+"n": "turn up：把音量轉大",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-011",
+"t": "ph1",
+"q": "It is cold. ＿＿ your coat.（穿上）",
+"o": [
+"put on",
+"put off",
+"put away",
+"put out"
+],
+"n": "put on：穿上",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-012",
+"t": "ph1",
+"q": "Don't ＿＿ your homework until tomorrow.（拖延）",
+"o": [
+"put off",
+"put on",
+"put away",
+"put out"
+],
+"n": "put off：拖延",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-013",
+"t": "ph1",
+"q": "Please ＿＿ your toys.（收好）",
+"o": [
+"put away",
+"put on",
+"put off",
+"put out"
+],
+"n": "put away：收好、放回原處",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-014",
+"t": "ph1",
+"q": "The firefighters ＿＿ the fire.（撲滅）",
+"o": [
+"put out",
+"put on",
+"put off",
+"put away"
+],
+"n": "put out：撲滅",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-015",
+"t": "ph1",
+"q": "Please ＿＿ your shoes.（脫掉）",
+"o": [
+"take off",
+"take on",
+"take up",
+"take in"
+],
+"n": "take off：脫掉",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-016",
+"t": "ph1",
+"q": "I ＿＿ my mother. We both have big eyes.（長得像）",
+"o": [
+"take after",
+"take off",
+"take up",
+"take in"
+],
+"n": "take after：長得像（家人）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-017",
+"t": "ph1",
+"q": "I want to ＿＿ tennis this year.（開始學）",
+"o": [
+"take up",
+"take off",
+"take after",
+"take in"
+],
+"n": "take up：開始從事（興趣）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-018",
+"t": "ph1",
+"q": "I ＿＿ at six every day.（起床）",
+"o": [
+"get up",
+"get on",
+"get off",
+"get over"
+],
+"n": "get up：起床",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-019",
+"t": "ph1",
+"q": "I ＿＿ the bus at the station every morning.（上（車））",
+"o": [
+"get on",
+"get off",
+"get up",
+"get over"
+],
+"n": "get on：上（車）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-020",
+"t": "ph1",
+"q": "We ＿＿ the train at Taipei.（下（車））",
+"o": [
+"get off",
+"get on",
+"get up",
+"get over"
+],
+"n": "get off：下（車）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-021",
+"t": "ph1",
+"q": "It took her a week to ＿＿ the cold.（康復）",
+"o": [
+"get over",
+"get off",
+"get on",
+"get up"
+],
+"n": "get over：從（疾病、打擊）恢復",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-022",
+"t": "ph1",
+"q": "Please ＿＿ before dinner.（回來）",
+"o": [
+"come back",
+"come up",
+"come out",
+"come across"
+],
+"n": "come back：回來",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-023",
+"t": "ph1",
+"q": "You may ＿＿ some old photos in the box.（偶然發現）",
+"o": [
+"come across",
+"come back",
+"come out",
+"come up"
+],
+"n": "come across：偶然遇見、發現",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-024",
+"t": "ph1",
+"q": "Can you ＿＿ a good idea?（想出）",
+"o": [
+"come up with",
+"come back",
+"come out",
+"come in"
+],
+"n": "come up with：想出（點子）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-025",
+"t": "ph1",
+"q": "We have ＿＿ milk. Let's buy some.（用完）",
+"o": [
+"run out of",
+"run into",
+"run away from",
+"run over"
+],
+"n": "run out of：用完",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-026",
+"t": "ph1",
+"q": "I often ＿＿ my teacher at the mall.（碰巧遇到）",
+"o": [
+"run into",
+"run out of",
+"run away from",
+"run after"
+],
+"n": "run into：碰巧遇到",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-027",
+"t": "ph1",
+"q": "My old car may ＿＿ on the way.（故障）",
+"o": [
+"break down",
+"break up",
+"break out",
+"break in"
+],
+"n": "break down：故障",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-028",
+"t": "ph1",
+"q": "Did they ＿＿ last month?（分手）",
+"o": [
+"break up",
+"break down",
+"break out",
+"break in"
+],
+"n": "break up：分手、結束關係",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-029",
+"t": "ph1",
+"q": "A fire can easily ＿＿ in the kitchen.（爆發）",
+"o": [
+"break out",
+"break down",
+"break up",
+"break in"
+],
+"n": "break out：（火災、戰爭）爆發",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-030",
+"t": "ph1",
+"q": "They may ＿＿ the game because of the rain.（取消）",
+"o": [
+"call off",
+"call up",
+"call out",
+"call in"
+],
+"n": "call off：取消",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-031",
+"t": "ph1",
+"q": "I will ＿＿ my grandma tonight.（打電話給）",
+"o": [
+"call up",
+"call off",
+"call out",
+"call in"
+],
+"n": "call up：打電話給",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-032",
+"t": "ph1",
+"q": "Please ＿＿ with your work.（繼續）",
+"o": [
+"carry on",
+"carry out",
+"carry away",
+"carry off"
+],
+"n": "carry on：繼續",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-033",
+"t": "ph1",
+"q": "They will ＿＿ the plan next week.（執行）",
+"o": [
+"carry out",
+"carry on",
+"carry away",
+"carry off"
+],
+"n": "carry out：執行、實施",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-034",
+"t": "ph1",
+"q": "＿＿ a minute. I will be right back.（等一下）",
+"o": [
+"hold on",
+"hold out",
+"hold back",
+"hold in"
+],
+"n": "hold on：等一下、別掛斷",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-035",
+"t": "ph1",
+"q": "I do not want to ＿＿ my team.（使失望）",
+"o": [
+"let down",
+"let in",
+"let out",
+"let go"
+],
+"n": "let down：使失望",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-036",
+"t": "ph1",
+"q": "Can you ＿＿ a story about a dragon?（編造）",
+"o": [
+"make up",
+"make out",
+"make for",
+"make into"
+],
+"n": "make up：編造（故事、藉口）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-037",
+"t": "ph1",
+"q": "Can you ＿＿ the pen on the floor?（撿起）",
+"o": [
+"pick up",
+"pick on",
+"pick at",
+"pick over"
+],
+"n": "pick up：撿起",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-038",
+"t": "ph1",
+"q": "He did not ＿＿ at the party.（出現）",
+"o": [
+"show up",
+"show off",
+"show in",
+"show around"
+],
+"n": "show up：出現、到場",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-039",
+"t": "ph1",
+"q": "He likes to ＿＿ his new phone.（炫耀）",
+"o": [
+"show off",
+"show up",
+"show in",
+"show around"
+],
+"n": "show off：炫耀",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-040",
+"t": "ph1",
+"q": "They ＿＿ a new club last year.（成立）",
+"o": [
+"set up",
+"set off",
+"set aside",
+"set down"
+],
+"n": "set up：成立、建立",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-041",
+"t": "ph1",
+"q": "「照顧」是哪一個片語？",
+"o": [
+"look after",
+"look for",
+"look up",
+"look out"
+],
+"n": "look after：照顧",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-042",
+"t": "ph1",
+"q": "「尋找」是哪一個片語？",
+"o": [
+"look for",
+"look after",
+"look up",
+"look out"
+],
+"n": "look for：尋找",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-043",
+"t": "ph1",
+"q": "「查閱」是哪一個片語？",
+"o": [
+"look up",
+"look after",
+"look for",
+"look out"
+],
+"n": "look up：查閱",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-044",
+"t": "ph1",
+"q": "「小心」是哪一個片語？",
+"o": [
+"look out",
+"look after",
+"look for",
+"look up"
+],
+"n": "look out：小心",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-045",
+"t": "ph1",
+"q": "「打開（電器、燈）」是哪一個片語？",
+"o": [
+"turn on",
+"turn off",
+"turn down",
+"turn up"
+],
+"n": "turn on：打開（電器、燈）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-046",
+"t": "ph1",
+"q": "「關掉（電器、燈）」是哪一個片語？",
+"o": [
+"turn off",
+"turn on",
+"turn down",
+"turn up"
+],
+"n": "turn off：關掉（電器、燈）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-047",
+"t": "ph1",
+"q": "「把音量轉小」是哪一個片語？",
+"o": [
+"turn down",
+"turn on",
+"turn off",
+"turn up"
+],
+"n": "turn down：把音量轉小",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-048",
+"t": "ph1",
+"q": "「把音量轉大」是哪一個片語？",
+"o": [
+"turn up",
+"turn on",
+"turn off",
+"turn down"
+],
+"n": "turn up：把音量轉大",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-049",
+"t": "ph1",
+"q": "「穿上」是哪一個片語？",
+"o": [
+"put on",
+"put off",
+"put away",
+"put out"
+],
+"n": "put on：穿上",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-050",
+"t": "ph1",
+"q": "「拖延」是哪一個片語？",
+"o": [
+"put off",
+"put on",
+"put away",
+"put out"
+],
+"n": "put off：拖延",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-051",
+"t": "ph1",
+"q": "「收好、放回原處」是哪一個片語？",
+"o": [
+"put away",
+"put on",
+"put off",
+"put out"
+],
+"n": "put away：收好、放回原處",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-052",
+"t": "ph1",
+"q": "「撲滅」是哪一個片語？",
+"o": [
+"put out",
+"put on",
+"put off",
+"put away"
+],
+"n": "put out：撲滅",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-053",
+"t": "ph1",
+"q": "「起床」是哪一個片語？",
+"o": [
+"get up",
+"get on",
+"get off",
+"get over"
+],
+"n": "get up：起床",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-054",
+"t": "ph1",
+"q": "「上（車）」是哪一個片語？",
+"o": [
+"get on",
+"get up",
+"get off",
+"get over"
+],
+"n": "get on：上（車）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-055",
+"t": "ph1",
+"q": "「下（車）」是哪一個片語？",
+"o": [
+"get off",
+"get up",
+"get on",
+"get over"
+],
+"n": "get off：下（車）",
+"src": "自編",
+"link": ""
+},
+{
+"id": "ph-056",
+"t": "ph1",
+"q": "「從（疾病、打擊）恢復」是哪一個片語？",
+"o": [
+"get over",
+"get up",
+"get on",
+"get off"
+],
+"n": "get over：從（疾病、打擊）恢復",
+"src": "自編",
+"link": ""
+}
+]
+}
