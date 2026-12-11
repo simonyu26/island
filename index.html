@@ -616,12 +616,15 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.57';
+const APP_VERSION = '2.52.60';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.60', date: '2026-12-12', fam: true, guide: '無', items: ['💤 家人自己的島：多了「睡眠」和「身體測量」兩個工具，睡眠記上床和起床的時間，身體測量記體重、血壓這些數字。在「修改我的島」裡可以打開或關掉。在 App 裡只有你自己看得到。'] },   // SLEEP_BODY_v1
+  { v: '2.52.59', date: '2026-12-12', minor: true, fam: true, guide: '無', items: ['🛠️ 家人自己的島：有幾句畫面上的字換了說法，用法都沒有變。'] },
+  { v: '2.52.58', date: '2026-12-12', guide: '無', items: ['⚡ 英文的快問快答多了兩組：動詞片語 56 張、詞性變化 52 張。練法照舊，一天最多練兩組；英文所有組的新卡，一天合計最多 6 張，會慢慢加進來。'] },
   { v: '2.52.57', date: '2026-12-11', fam: true, guide: '無', items: ['🛠️ 用手機看 3D 小島時，點了建築物或地點，畫面會自動捲到下面的說明卡，不用自己往下找。'] },
   { v: '2.52.56', date: '2026-12-11', guide: ['島の屋台（素材與料理）'], items: ['🧺 竹籃裡的稀有素材和智慧島的珍品旁邊多了「？」，點一下會告訴你在哪裡、做什麼會拿到；再點一下收起來。'] },
   { v: '2.52.55', date: '2026-12-10', guide: ['吃藥'], items: ['💊 畫面最上面的吃藥提醒，沒設過提醒時間的話，改成時段一開始就出現：早上 7:00、晚上 19:00。自己設過提醒時間的話，照你設的時間。'] },   // MED_REMIND_v1
@@ -6653,7 +6656,7 @@ function sayNote(sets) {
    答對往後排 1／3／7／21／30 天，答錯回第 1 格明天再來；時間到不升格，排在這一輪最後再問一次。
    答錯或時間到，答案至少停 3 秒才能按下一題。一輪暫停 2 次（題目不遮）；切到背景自動暫停，不算次數。
    21:30 以後、模考和會考前一週（PORTS）不倒數。一輪做完才叫一次 saveRecall；「再來一輪練錯的」不送後端、不加經驗值。 */
-const RC_LIVE = { 國: ['zy', 'zx', 'zi', 'cy'], 英: ['vf', 'pr'] };   // 上線的牌組（字義 zi、成語 cy：RECALL_B2_v1）；英文 12 月
+const RC_LIVE = { 國: ['zy', 'zx', 'zi', 'cy'], 英: ['vf', 'ph', 'pf', 'pr'] };   // 上線的牌組（字義 zi、成語 cy：RECALL_B2_v1）；英文 12 月
 const RC_GROUP = { zy: ['字音', '🔊'], zx: ['字形', '✒️'], zi: ['字義', '🧠'], cy: ['成語', '🀄'], vf: ['三態變化', '🕰️'], ph: ['動詞片語', '🏗️'], pf: ['詞性變化', '🦋'], pr: ['介系詞', '🌉'] };
 const RC_NEW_DAY = { 英: 6 };   // RECALL_EN_v1：英文每天新卡「所有組合計」最多 6 張（學習策略 11/23）；沒列的科目照舊每組每輪 RC_NEW
 const RC_BOX = [1, 3, 7, 21, 30], RC_ROUND = 20, RC_NEW = 10, RC_NONEW = 15, RC_PAUSE = 2, RC_LOCK = 3;
@@ -10276,6 +10279,7 @@ let sleepFail = false;
 function sleepOn() { return !isFamily() && !ownMode() && !!(S && S.sleepOk); }
 function sleepRow() { return sleepOn() ? `<div class="srow"><button class="ghost" onclick="go('sleep')">💤 睡眠</button><div class="msub">記下上床和起床的時間，看看自己最近睡得怎麼樣。在 App 裡只有你自己看得到。</div></div>` : ''; }
 function viewSleepTab() {
+  if (!sleepOn() && ownMode() && window.MOD_VIEWS && MOD_VIEWS.sleep) return MOD_VIEWS.sleep();   // SLEEP_BODY_v1：家人自己的島由模組檔畫完整版（family.js 的 modOpen 先載檔才換分頁）
   if (!sleepOn()) return `<div class="card"><div class="muted">這裡沒有東西。</div><button class="ghost" style="width:100%;margin-top:8px" onclick="go('more')">← 回到更多</button></div>`;
   if (window.SleepMod && MOD_VIEWS.sleep) return MOD_VIEWS.sleep();
   if (sleepFail) return `<div class="card"><div class="muted">睡眠這頁現在打不開，晚點再試一次。</div><button class="ghost" style="width:100%;margin-top:8px" onclick="sleepFail=false;render()">再試一次</button><button class="ghost" style="width:100%;margin-top:8px" onclick="go('more')">← 回到更多</button></div>`;

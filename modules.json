@@ -9,6 +9,47 @@
   "health"
  ],
  "modules": {
+  "body": {
+   "ai": false,
+   "api": [
+    "saveBody",
+    "saveBodyCfg"
+   ],
+   "board": [],
+   "cards": [],
+   "default": {
+    "一般": false,
+    "會考準備": false,
+    "語言學習": false
+   },
+   "desc": "想量的時候記體重、體脂、血壓這些數字，只跟自己的過去比。在 App 裡只有你自己看得到。",
+   "file": "mod_body.js",
+   "id": "body",
+   "keeper": null,
+   "keys": {
+    "body:": "never",
+    "bodyCfg": "never"
+   },
+   "learn": false,
+   "link": {
+    "ic": "📏",
+    "name": "身體測量",
+    "tab": "body"
+   },
+   "name": "身體測量",
+   "needs": [
+    "core",
+    "sleep"
+   ],
+   "note": "第一版是工具、不是地方：不畫 3D、不設管理角色、不給獎勵、不送 AI。分頁與入口由 P2 的 family.js 依 tabs、link 產生；mod 檔只登記 MOD_VIEWS。",
+   "on3d": false,
+   "owner": "規劃健康模組工作串",
+   "place": [],
+   "tabs": [
+    "body"
+   ],
+   "ver": 1
+  },
   "core": {
    "ai": true,
    "api": [
@@ -250,6 +291,46 @@
    "place": [],
    "tabs": [
     "moveStop"
+   ],
+   "ver": 1
+  },
+  "sleep": {
+   "ai": false,
+   "api": [
+    "saveSleep",
+    "saveSleepCfg"
+   ],
+   "board": [],
+   "cards": [],
+   "default": {
+    "一般": true,
+    "會考準備": false,
+    "語言學習": true
+   },
+   "desc": "記下上床和起床的時間，看看自己最近睡得怎麼樣。在 App 裡只有你自己看得到。",
+   "file": "mod_sleep.js",
+   "id": "sleep",
+   "keeper": null,
+   "keys": {
+    "sleep:": "never",
+    "sleepCfg": "never"
+   },
+   "learn": false,
+   "link": {
+    "ic": "💤",
+    "name": "睡眠",
+    "tab": "sleep"
+   },
+   "name": "睡眠",
+   "needs": [
+    "core"
+   ],
+   "note": "第一版是工具、不是地方：不畫 3D、不設管理角色、不給獎勵、不送 AI。分頁與入口由 P2 的 family.js 依 tabs、link 產生；mod 檔只登記 MOD_VIEWS。",
+   "on3d": false,
+   "owner": "規劃健康模組工作串",
+   "place": [],
+   "tabs": [
+    "sleep"
    ],
    "ver": 1
   }

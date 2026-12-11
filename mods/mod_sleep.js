@@ -97,20 +97,23 @@
 .slp-chips{display:flex;flex-wrap:wrap;gap:8px}
 .slp-ch{white-space:nowrap;min-height:44px;padding:0 10px;border-radius:12px;background:var(--washi,#fffdf8);color:var(--ink);border:1px solid var(--line-strong,#5f5a55)}
 .slp-ch.on{background:var(--plum-light);color:var(--plum);border:2px solid var(--plum);font-weight:700}.slp-ch.on::before{content:"✓ "}
-.slp-q{display:flex;gap:6px}.slp-q .slp-ch{flex:1;padding:0}
+.slp-q{display:flex;gap:6px}.slp-q .slp-ch{flex:1;padding:0;min-width:44px}
+@media (max-width:360px){.slp-q{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}}
 .slp-kv{display:flex;justify-content:space-between;margin-top:4px}
 .slp-pill{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px}
-.slp-r{color:var(--warn,#a33a2a);background:var(--warn-bg,#f8e3de)}.slp-y{color:var(--note,#8a5a2c);background:var(--note-bg,#fff1c2)}.slp-g{color:var(--ok,#2f5a3a);background:var(--ok-bg,#e5efe0)}.slp-n{color:var(--muted)}
+.slp-r{color:var(--warn,#a8352a);background:var(--warn-bg,#f8e3de)}.slp-y{color:var(--note,#8a5a2c);background:var(--note-bg,#fff1c2)}.slp-g{color:var(--ok,#2f5a3a);background:var(--ok-bg,#e5efe0)}.slp-n{color:var(--muted)}
 .slp-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-top:6px;align-items:center}
 .slp-time{width:100%;height:44px}
 .slp-chart{max-width:100%;height:auto}
+.slp-full .slp-chart{width:100%}   /* 美術 12/10：390 寬圖要撐滿卡片 */
+@media (max-width:360px){.slp-full .slp-time{padding:0 6px;font-size:15px}.slp-full .slp-btns{flex-direction:column}}   /* 美術 12/10：320 寬 AM 不被圖示擠切、兩顆鈕各佔一列 */
 .slp-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;margin-top:12px;padding:6px 12px;border-radius:12px;background:var(--washi,#fffdf8);color:var(--ink);border:1px solid var(--line-strong,#5f5a55);text-align:left;font:inherit}
 .slp-tr{flex:0 0 44px;height:26px;border-radius:13px;background:var(--line,#e4dccf);border:1px solid var(--line-strong,#5f5a55);box-sizing:border-box;position:relative}.slp-tr::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--washi,#fffdf8);border:1px solid var(--line-strong,#5f5a55);box-sizing:border-box}
 .slp-sw[aria-checked=true] .slp-tr{background:var(--plum);border-color:var(--plum)}.slp-sw[aria-checked=true] .slp-tr::after{left:20px;border-color:var(--plum)}`;
   function injectCss() { if (document.getElementById('slp-css')) return; const s = document.createElement('style'); s.id = 'slp-css'; s.textContent = CSS; document.head.appendChild(s); }
   const simple = () => !!root.SLEEP_SIMPLE && !(typeof ownMode === 'function' && ownMode());   // 家人島（ownMode）永遠是完整版；簡化版只給她的島（index.html 設旗標）
   const cfg = () => Object.assign({}, DEF_CFG, (typeof S !== 'undefined' && S && S.save && S.save.sleepCfg) || {});   // S 是 index.html 的全域 let，不在 window 上
-  const LV = { r: '紅', y: '黃', g: '綠' };
+  const LV = { r: '沒到', y: '要留意', g: '達到' };   // 文案 308：格子寫結果，不只寫顏色
   let draft = null, range = 30, metric = 'hrs';
 
   function today() { return S.today; }
@@ -154,12 +157,12 @@
     injectCss();
     if (simple()) return simpleCard();
     const d = getDraft(), saved = !!rec(S.save, today());
-    let h = `<div class="card"><h3 class="tf">💤 昨晚的睡眠</h3>
+    let h = `<div class="card slp-full"><h3 class="tf">💤 昨晚的睡眠</h3>
 <div class="muted">起床後記一次就好。在 App 裡只有你自己看得到。</div>
 <div class="slp-row"><div><label>上床</label><input class="slp-time" type="time" value="${esc(d.bed)}" onchange="SleepMod.set('bed',this.value)"></div>
 <div><label>起床</label><input class="slp-time" type="time" value="${esc(d.wake)}" onchange="SleepMod.set('wake',this.value)"></div></div>`;
       h += `<label>睡得怎麼樣（1～5）</label><div class="slp-q">${[1, 2, 3, 3.5, 4, 5].map(q => `<button class="slp-ch${d.q === q ? ' on' : ''}" onclick="SleepMod.set('q',${q})">${q}</button>`).join('')}</div>
-<label>有沒有影響睡眠的事（可不選）</label><div class="slp-chips">${TAGS.map(t => `<button class="slp-ch${(d.tags || []).includes(t) ? ' on' : ''}" onclick="SleepMod.tag('${t}')">${t}</button>`).join('')}</div>
+<label>影響睡眠的事（選填）</label><div class="slp-chips">${TAGS.map(t => `<button class="slp-ch${(d.tags || []).includes(t) ? ' on' : ''}" onclick="SleepMod.tag('${t}')">${t}</button>`).join('')}</div>
 <input maxlength="40" placeholder="想多寫一句也可以" value="${esc(d.note || '')}" style="width:100%;margin-top:8px" onchange="SleepMod.set('note',this.value)">`;
     {
       const tmp = Object.assign({}, S.save), mk = 'sleep:' + today().slice(0, 7);
@@ -169,12 +172,12 @@
       if (c.show.includes('warn')) {
         h += `<div class="slp-kv"><span>要留意</span><b>${w.score}</b></div><div class="muted" style="line-height:1.9">` + w.parts.map(p => {
           const tag = p.lv ? `<span class="slp-pill slp-${p.lv}">${LV[p.lv]}</span>` : '<span class="slp-pill slp-n">—</span>';
-          const txt = p.k === 'hrs' ? `睡了 ${p.v} 小時（${p.lv === 'r' ? '+1' : p.lv === 'y' ? '+0.5' : '−0.5'}）`
-            : p.k === 'avg' ? (p.v == null ? '7 天平均：資料不夠' : `7 天平均 ${p.v.toFixed(1)} 小時${p.lv ? '（+1）' : ''}`)
+          const txt = p.k === 'hrs' ? `睡了 ${p.v} 小時${p.lv === 'r' ? '（+1）' : p.lv === 'y' ? '（+0.5）' : ''}`
+            : p.k === 'avg' ? (p.v == null ? '最近 7 天沒有紀錄' : `7 天平均 ${p.v.toFixed(1)} 小時${p.lv ? '（+1）' : ''}`)
             : p.k === 'bed' ? (p.lv ? `晚於 ${c.items.bed.red} 上床（+1）` : `沒有晚於 ${c.items.bed.red} 上床`)
             : `品質 ${p.v}${p.lv ? '（+1）' : ''}`;
           return tag + txt;
-        }).join('<br>') + '</div>';
+        }).join('<br>') + (w.parts.some(p => p.lv === 'g') ? '<br>有一項在綠色：−0.5' : '') + '</div>';
       }
       const s = d.q != null ? Math.round(hrs * d.q * 100) / 100 : null;
       if (c.show.includes('sum') && s != null) h += `<div class="slp-kv"><span>綜合（時數 × 品質）</span><b>${s}</b></div>`;
@@ -204,15 +207,15 @@
       Object.assign(o, { lo, hi, step: Math.max(1, Math.ceil((hi - lo) / 4)) });
     }
     const a7 = avg7(S.save, today()), p7 = avg7(S.save, dateAdd(today(), -7));
-    return `<div class="card"><h3 class="tf">💤 睡眠的變化</h3>
+    return `<div class="card slp-full"><h3 class="tf">💤 睡眠的變化</h3>
 <div class="slp-chips" style="margin-top:10px">${keys.map(k => `<button class="slp-ch${k === metric ? ' on' : ''}" style="flex:1" onclick="SleepMod.view('m','${k}')">${NAME[k]}</button>`).join('')}</div>
 <div class="slp-chips" style="margin-top:8px">${[[14, '2 週'], [30, '1 個月'], [90, '3 個月']].map(([n, t]) => `<button class="slp-ch${n === range ? ' on' : ''}" style="flex:1" onclick="SleepMod.view('r',${n})">${t}</button>`).join('')}</div>
 <div id="slp-chart" style="margin-top:8px">${svgLine(pts, o)}</div>
 <div class="slp-leg"><span><svg width="18" height="8" aria-hidden="true"><line x1="0" y1="4" x2="18" y2="4" stroke="var(--plum)" stroke-width="2"/></svg> 每天</span>${o.avg ? '<span><svg width="18" height="8" aria-hidden="true"><line x1="0" y1="4" x2="18" y2="4" stroke="var(--fuji,#8a6fa8)" stroke-width="2.5" stroke-dasharray="5 3"/></svg> 7 天平均</span>' : ''}</div>
-${metric === 'hrs' ? `<div class="slp-leg"><span><span class="slp-pill slp-g">綠</span>${c.items.hrs.green} 小時以上</span><span><span class="slp-pill slp-y">黃</span>${c.items.hrs.red}～${c.items.hrs.green} 小時</span><span><span class="slp-pill slp-r">紅</span>不到 ${c.items.hrs.red} 小時</span></div>` : ''}
-${a7 != null ? `<div class="slp-kv" style="margin-top:10px"><span>這 7 天平均</span><b>${a7.toFixed(1)} 小時</b></div>` : ''}
-${p7 != null ? `<div class="slp-kv"><span>前 7 天平均</span><b>${p7.toFixed(1)} 小時</b></div>` : ''}
-<div class="slp-row" style="margin-top:12px"><div><button class="ghost" style="width:100%" onclick="SleepMod.cfgOpen()">⚙️ 要留意的門檻</button></div><div><button class="ghost" style="width:100%" onclick="SleepMod.exportCsv()">⬇️ 匯出 CSV</button></div></div></div>`;
+${metric === 'hrs' ? `<div class="slp-leg"><span><span class="slp-pill slp-g">達到</span>${c.items.hrs.green} 小時以上</span><span><span class="slp-pill slp-y">要留意</span>${c.items.hrs.red}～${c.items.hrs.green} 小時</span><span><span class="slp-pill slp-r">沒到</span>不到 ${c.items.hrs.red} 小時</span></div>` : ''}
+${a7 != null ? `<div class="slp-kv" style="margin-top:10px"><span>最近 7 天平均</span><b>${a7.toFixed(1)} 小時</b></div>` : ''}
+${p7 != null ? `<div class="slp-kv"><span>再前 7 天平均</span><b>${p7.toFixed(1)} 小時</b></div>` : ''}
+<div class="slp-row slp-btns" style="margin-top:12px"><div><button class="ghost" style="width:100%" onclick="SleepMod.cfgOpen()">⚙️ 要留意的門檻</button></div><div><button class="ghost" style="width:100%" onclick="SleepMod.exportCsv()">⬇️ 匯出 CSV</button></div></div></div>`;
   }
 
   /** 警訊設定頁 */
@@ -223,7 +226,7 @@ ${p7 != null ? `<div class="slp-kv"><span>前 7 天平均</span><b>${p7.toFixed(
     const num = (k, f, v) => `<input inputmode="decimal" style="width:64px" value="${v}" onchange="SleepMod.cfgSet('${k}','${f}',this.value)">`;
     const pill = lv => `<span class="slp-pill slp-${lv}">${LV[lv]}</span>`;
     return `<div class="card"><h3 class="tf">⚙️ 要留意的門檻</h3>
-<div class="slp-sub" style="background:var(--info-bg,#e3ecf5);color:var(--info,#2b4a6f);border-left:4px solid var(--info,#2b4a6f);border-radius:8px;font-size:13px">ℹ️ 「要留意」的分數越低越好：每一項落在紅色加 1，黃色加 0.5，有一項在綠色就減 0.5。只拿來看自己的變化，不跟任何人比。</div>
+<div class="slp-sub" style="background:var(--info-bg,#e3ecf5);color:var(--info,#2b4a6f);border-left:4px solid var(--info,#2b4a6f);border-radius:8px;font-size:13px">ℹ️ 「要留意」的分數越低越好：每一項「沒到」加 1，「要留意」加 0.5，有一項「達到」就減 0.5。只拿來看自己的變化，不跟任何人比。</div>
 <label>建議睡眠時數（美國睡眠醫學會的建議）</label><div class="slp-chips">${[['teen', '青少年 8～10 小時'], ['adult', '成人 7 小時以上']].map(([k, t]) => `<button class="slp-ch${c.band === k ? ' on' : ''}" style="flex:1" onclick="SleepMod.cfgSet('','band','${k}')">${t}</button>`).join('')}</div>
 ${ck('bed', '上床時間')}<div>${pill('r')}晚於 <input type="time" style="width:110px" value="${it.bed.red}" onchange="SleepMod.cfgSet('bed','red',this.value)"></div>
 ${ck('hrs', '睡眠時數')}<div>${pill('r')}少於 ${num('hrs', 'red', it.hrs.red)} 小時</div><div style="margin-top:6px">${pill('y')}${it.hrs.red} ～ ${it.hrs.green} 小時</div><div style="margin-top:6px">${pill('g')}${num('hrs', 'green', it.hrs.green)} 小時以上</div>
@@ -255,7 +258,7 @@ ${ck('q', '睡眠品質')}<div>${pill('r')}${num('q', 'red', it.q.red)} 分以�
       S.save.sleepCfg = c; render();
     },
     cfgShow(k) { const c = cfgDraft || (cfgDraft = JSON.parse(JSON.stringify(cfg()))); c.show = c.show.includes(k) ? c.show.filter(x => x !== k) : c.show.concat(k); S.save.sleepCfg = c; render(); },
-    cfgSave() { const c = cfgDraft || cfg(); if (c.items.hrs.red > c.items.hrs.green) return toast('紅色的時數要比綠色少'); S.save.sleepCfg = c; queueSave('sleepCfg', 'saveSleepCfg', c); cfgDraft = null; root.SLEEP_CFG_OPEN = false; toast('存好了'); render(); },
+    cfgSave() { const c = cfgDraft || cfg(); if (c.items.hrs.red > c.items.hrs.green) return toast('「沒到」的時數要比「達到」少'); S.save.sleepCfg = c; queueSave('sleepCfg', 'saveSleepCfg', c); cfgDraft = null; root.SLEEP_CFG_OPEN = false; toast('存好了'); render(); },
     async exportCsv() {
       const text = csv(S.save), name = 'sleep_' + today() + '.csv';
       try { const f = new File(['﻿' + text], name, { type: 'text/csv' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
@@ -263,7 +266,8 @@ ${ck('q', '睡眠品質')}<div>${pill('r')}${num('q', 'red', it.q.red)} 分以�
     }
   };
   // 掛點（P2 設計 §2b）：MOD_VIEWS 由 family.js 先建好，這裡只登記畫面；分頁、入口列由 family.js 照模組表的 tabs、link 產生
-  const viewSleep = () => { injectCss(); return (root.SLEEP_CFG_OPEN ? cfgPage() : card() + trend()) + `<div class="row" style="margin-top:8px"><button class="ghost grow" onclick="SleepMod.cfgClose();go('more')">← 回到更多</button></div>`; };
+  // 完整版的 card() 已經接了 trend()，所以只有簡化版才在這裡接 trend()（12/10 美術 2：原本畫兩次）
+  const viewSleep = () => { injectCss(); return (root.SLEEP_CFG_OPEN ? cfgPage() : simple() ? card() + trend() : card()) + `<div class="row" style="margin-top:8px"><button class="ghost grow" onclick="SleepMod.cfgClose();go('more')">← 回到更多</button></div>`; };
   api.page = viewSleep; api.cfgClose = () => { root.SLEEP_CFG_OPEN = false; cfgDraft = null; };
   if (root.MOD_VIEWS) root.MOD_VIEWS.sleep = viewSleep;
   root.SleepMod = Object.assign(api, { core });

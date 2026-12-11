@@ -1,0 +1,747 @@
+{
+"v": 1,
+"group": "pf",
+"subject": "英",
+"level": "會考",
+"owner": "all",
+"title": "詞性變化",
+"icon": "🦋",
+"types": {
+"pf1": {
+"stem": "選出適當的詞性",
+"sec": 15,
+"pool": "own",
+"opts": 4
+}
+},
+"cards": [
+{
+"id": "pf-001",
+"t": "pf1",
+"q": "She is a very ＿＿ girl.（create）",
+"o": [
+"creative",
+"creation",
+"creatively",
+"create"
+],
+"n": "空格修飾名詞 girl，用形容詞 creative",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-002",
+"t": "pf1",
+"q": "Please be ＿＿ with the glass.（care）",
+"o": [
+"careful",
+"care",
+"carefully",
+"carelessly"
+],
+"n": "be 動詞後面接形容詞：careful",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-003",
+"t": "pf1",
+"q": "She always drives ＿＿.（care）",
+"o": [
+"carefully",
+"care",
+"careful",
+"carefulness"
+],
+"n": "修飾動詞 drives，用副詞 carefully",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-004",
+"t": "pf1",
+"q": "He is a ＿＿ businessman.（success）",
+"o": [
+"successful",
+"success",
+"successfully",
+"succeed"
+],
+"n": "空格修飾名詞，用形容詞 successful",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-005",
+"t": "pf1",
+"q": "She ＿＿ passed the test.（success）",
+"o": [
+"successfully",
+"success",
+"successful",
+"succeed"
+],
+"n": "修飾動詞 passed，用副詞 successfully",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-006",
+"t": "pf1",
+"q": "The garden is ＿＿.（beauty）",
+"o": [
+"beautiful",
+"beauty",
+"beautifully",
+"beautify"
+],
+"n": "be 動詞後面接形容詞：beautiful",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-007",
+"t": "pf1",
+"q": "She sings ＿＿.（beauty）",
+"o": [
+"beautifully",
+"beauty",
+"beautiful",
+"beautify"
+],
+"n": "修飾動詞 sings，用副詞 beautifully",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-008",
+"t": "pf1",
+"q": "I felt great ＿＿.（happy）",
+"o": [
+"happiness",
+"happy",
+"happily",
+"unhappy"
+],
+"n": "形容詞 great 後面接名詞：happiness",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-009",
+"t": "pf1",
+"q": "They lived ＿＿ together.（happy）",
+"o": [
+"happily",
+"happy",
+"happiness",
+"unhappy"
+],
+"n": "修飾動詞 lived，用副詞 happily",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-010",
+"t": "pf1",
+"q": "It is ＿＿ to swim here.（danger）",
+"o": [
+"dangerous",
+"danger",
+"dangerously",
+"endanger"
+],
+"n": "It is 後面接形容詞：dangerous",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-011",
+"t": "pf1",
+"q": "The animal is in ＿＿.（danger）",
+"o": [
+"danger",
+"dangerous",
+"dangerously",
+"endangered"
+],
+"n": "in danger 是固定說法，danger 是名詞",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-012",
+"t": "pf1",
+"q": "She is very ＿＿ to everyone.（friend）",
+"o": [
+"friendly",
+"friend",
+"friendship",
+"friendliness"
+],
+"n": "very 後面接形容詞：friendly",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-013",
+"t": "pf1",
+"q": "Their ＿＿ lasted for years.（friend）",
+"o": [
+"friendship",
+"friend",
+"friendly",
+"friends"
+],
+"n": "Their 後面接名詞，且是「友誼」：friendship",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-014",
+"t": "pf1",
+"q": "It was a hard ＿＿.（decide）",
+"o": [
+"decision",
+"decide",
+"decisive",
+"decidedly"
+],
+"n": "a hard 後面接名詞：decision",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-015",
+"t": "pf1",
+"q": "He is a ＿＿ leader.（decide）",
+"o": [
+"decisive",
+"decision",
+"decide",
+"decidedly"
+],
+"n": "空格修飾名詞 leader，用形容詞 decisive",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-016",
+"t": "pf1",
+"q": "He is an ＿＿ in the film.（act）",
+"o": [
+"actor",
+"act",
+"active",
+"action"
+],
+"n": "an 後面接名詞，且是「演員」：actor",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-017",
+"t": "pf1",
+"q": "She is very ＿＿ in sports.（act）",
+"o": [
+"active",
+"action",
+"actor",
+"act"
+],
+"n": "very 後面接形容詞：active",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-018",
+"t": "pf1",
+"q": "My ＿＿ is very kind.（teach）",
+"o": [
+"teacher",
+"teach",
+"taught",
+"teaches"
+],
+"n": "My 後面接名詞：teacher",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-019",
+"t": "pf1",
+"q": "Cats and dogs are ＿＿.（differ）",
+"o": [
+"different",
+"difference",
+"differ",
+"differently"
+],
+"n": "are 後面接形容詞：different",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-020",
+"t": "pf1",
+"q": "There is a big ＿＿ between them.（differ）",
+"o": [
+"difference",
+"different",
+"differ",
+"differently"
+],
+"n": "a big 後面接名詞：difference",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-021",
+"t": "pf1",
+"q": "She is an ＿＿ girl.（energy）",
+"o": [
+"energetic",
+"energy",
+"energetically",
+"energize"
+],
+"n": "空格修飾名詞 girl，用形容詞 energetic",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-022",
+"t": "pf1",
+"q": "The map was very ＿＿.（help）",
+"o": [
+"helpful",
+"help",
+"helpfully",
+"helping"
+],
+"n": "very 後面接形容詞：helpful",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-023",
+"t": "pf1",
+"q": "This tool is very ＿＿.（use）",
+"o": [
+"useful",
+"use",
+"usefully",
+"user"
+],
+"n": "very 後面接形容詞：useful",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-024",
+"t": "pf1",
+"q": "It was a hard ＿＿.（choose）",
+"o": [
+"choice",
+"choose",
+"chose",
+"chosen"
+],
+"n": "a hard 後面接名詞：choice",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-025",
+"t": "pf1",
+"q": "He has a lot of ＿＿.（know）",
+"o": [
+"knowledge",
+"known",
+"knew",
+"knowing"
+],
+"n": "a lot of 後面接名詞：knowledge",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-026",
+"t": "pf1",
+"q": "She is ＿＿ for her cooking.（know）",
+"o": [
+"known",
+"knew",
+"knowledge",
+"knowing"
+],
+"n": "be known for：以…聞名",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-027",
+"t": "pf1",
+"q": "She is ＿＿ about the future.（hope）",
+"o": [
+"hopeful",
+"hope",
+"hopefully",
+"hopes"
+],
+"n": "is 後面接形容詞：hopeful",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-028",
+"t": "pf1",
+"q": "Fruit is ＿＿ for you.（health）",
+"o": [
+"healthy",
+"health",
+"healthily",
+"healed"
+],
+"n": "be 動詞後面接形容詞：healthy",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-029",
+"t": "pf1",
+"q": "Exercise is good for your ＿＿.（health）",
+"o": [
+"health",
+"healthy",
+"healthily",
+"heal"
+],
+"n": "your 後面接名詞：health",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-030",
+"t": "pf1",
+"q": "Her ＿＿ surprised me.（strong）",
+"o": [
+"strength",
+"strong",
+"strongly",
+"strengthen"
+],
+"n": "Her 後面接名詞：strength",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-031",
+"t": "pf1",
+"q": "The ＿＿ of the river is 200 km.（long）",
+"o": [
+"length",
+"long",
+"lengthen",
+"longer"
+],
+"n": "The 後面接名詞：length",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-032",
+"t": "pf1",
+"q": "What is the ＿＿ of the tower?（high）",
+"o": [
+"height",
+"high",
+"highly",
+"higher"
+],
+"n": "the 後面接名詞：height",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-033",
+"t": "pf1",
+"q": "The ＿＿ of the road is ten meters.（wide）",
+"o": [
+"width",
+"wide",
+"widely",
+"widen"
+],
+"n": "The 後面接名詞：width",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-034",
+"t": "pf1",
+"q": "The ＿＿ of the lake is 30 meters.（deep）",
+"o": [
+"depth",
+"deep",
+"deeply",
+"deepen"
+],
+"n": "The 後面接名詞：depth",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-035",
+"t": "pf1",
+"q": "Tell me the ＿＿.（true）",
+"o": [
+"truth",
+"true",
+"truly",
+"truthful"
+],
+"n": "the 後面接名詞：truth",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-036",
+"t": "pf1",
+"q": "Everyone wants ＿＿.（free）",
+"o": [
+"freedom",
+"free",
+"freely",
+"freed"
+],
+"n": "wants 後面接名詞：freedom",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-037",
+"t": "pf1",
+"q": "The singer's ＿＿ grew fast.（popular）",
+"o": [
+"popularity",
+"popular",
+"popularly",
+"popularize"
+],
+"n": "singer's 後面接名詞：popularity",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-038",
+"t": "pf1",
+"q": "Please handle the knife ＿＿.（safe）",
+"o": [
+"safely",
+"safe",
+"safety",
+"save"
+],
+"n": "修飾動詞 handle，用副詞 safely",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-039",
+"t": "pf1",
+"q": "＿＿ comes first on the road.（safe）",
+"o": [
+"safety",
+"safe",
+"safely",
+"save"
+],
+"n": "空格是主詞，用名詞 safety",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-040",
+"t": "pf1",
+"q": "I did not ＿＿ the problem.（real）",
+"o": [
+"realize",
+"real",
+"really",
+"reality"
+],
+"n": "did not 後面接動詞原形：realize",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-041",
+"t": "pf1",
+"q": "She has a great ＿＿.（imagine）",
+"o": [
+"imagination",
+"imagine",
+"imaginary",
+"imaginative"
+],
+"n": "a great 後面接名詞：imagination",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-042",
+"t": "pf1",
+"q": "He is an ＿＿ writer.（imagine）",
+"o": [
+"imaginative",
+"imagination",
+"imagine",
+"imaginatively"
+],
+"n": "空格修飾名詞 writer，用形容詞 imaginative",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-043",
+"t": "pf1",
+"q": "＿＿ is a big problem.（pollute）",
+"o": [
+"pollution",
+"pollute",
+"polluted",
+"pollutes"
+],
+"n": "空格是主詞，用名詞 pollution",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-044",
+"t": "pf1",
+"q": "I am ＿＿ on my parents.（depend）",
+"o": [
+"dependent",
+"depend",
+"dependence",
+"dependently"
+],
+"n": "am 後面接形容詞：dependent",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-045",
+"t": "pf1",
+"q": "＿＿ is important.（educate）",
+"o": [
+"education",
+"educate",
+"educated",
+"educates"
+],
+"n": "空格是主詞，用名詞 education",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-046",
+"t": "pf1",
+"q": "She is a ＿＿ from Japan.（visit）",
+"o": [
+"visitor",
+"visit",
+"visits",
+"visited"
+],
+"n": "a 後面接名詞：visitor",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-047",
+"t": "pf1",
+"q": "The factory ＿＿ toys.（produce）",
+"o": [
+"produces",
+"product",
+"production",
+"producer"
+],
+"n": "空格是動詞（主詞 The factory 是單數）：produces",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-048",
+"t": "pf1",
+"q": "She won the ＿＿.（compete）",
+"o": [
+"competition",
+"compete",
+"competitive",
+"competitor"
+],
+"n": "the 後面接名詞，且是「比賽」：competition",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-049",
+"t": "pf1",
+"q": "He is a ＿＿ person.（compete）",
+"o": [
+"competitive",
+"competition",
+"competitor",
+"compete"
+],
+"n": "空格修飾名詞 person，用形容詞 competitive",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-050",
+"t": "pf1",
+"q": "They had an ＿＿.（argue）",
+"o": [
+"argument",
+"argue",
+"argued",
+"arguing"
+],
+"n": "an 後面接名詞：argument",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-051",
+"t": "pf1",
+"q": "Thank you for your ＿＿.（advise）",
+"o": [
+"advice",
+"advise",
+"advised",
+"advises"
+],
+"n": "your 後面接名詞：advice",
+"src": "自編",
+"link": ""
+},
+{
+"id": "pf-052",
+"t": "pf1",
+"q": "I ＿＿ you to rest.（advise）",
+"o": [
+"advise",
+"advice",
+"advisor",
+"advices"
+],
+"n": "I 後面接動詞：advise",
+"src": "自編",
+"link": ""
+}
+]
+}

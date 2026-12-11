@@ -31,7 +31,7 @@
   // 家人島畫得出來的卡片（白名單）：Index.html 用 card('key', html) 包起來的卡片，key 不在這裡就不畫；要開放新卡片時把 key 加進來，後端 OWN_API 也要有對應的函式
   //   不在這裡、家人島看不到的：diaryShare（日めくり的分享按鈕，等拜訪家人島那一版）、link（跨科連結）、lightWord（燈塔的話）、adv（學習顧問）、keeperImg（管理員上傳圖片）、hallLink（v2.44 我的家去音樂廳的按鈕，家人島沒有音樂廳）
   const OWN_CARDS = ['diaryShare', 'kairan', 'timeline', 'homeMate', 'moveArt', 'habit', 'move', 'islet', 'xpEx', 'water', 'medit', 'diary', 'news', 'version', 'famlog'];   // FAMVER_BTN_v1：   // water、diary：2b-1   // medit：冥想計時（MEDIT_v1）   // news、version：版本說明的兩張卡（FAM_NEWSCARDS_v1）
-  window.MOD_VIEWS = window.MOD_VIEWS || {}; let MOD_LINKS = [];   // FAM_MODS_2B_v1：模組檔只做 MOD_VIEWS.<tab> = 畫面函式；MOD_LINKS 每次 apply 由開著的模組的 link 算
+  window.MOD_VIEWS = window.MOD_VIEWS || {}; let MOD_LINKS = [];   // FAM_TERMS_E8_v1   // FAM_MODS_2B_v1：模組檔只做 MOD_VIEWS.<tab> = 畫面函式；MOD_LINKS 每次 apply 由開著的模組的 link 算
   let OWN_FNS_ALL = null;   // FAM_MODS_v1：index.html 和各 patch push 進 OWN_FNS 的全部，第一次 apply 時留一份，之後每次照模組重算
   function apply() {
     b1Open();   // B1
@@ -423,7 +423,7 @@
 
   // 「她的島」對家人說成她的島名（HER_LABEL_v1，爸爸 10/29）；拿不到島名就照稱呼說關係
   const HER_REL = { 爸爸: '女兒', 媽媽: '女兒', 姐姐: '妹妹', 姑姑: '姪女' };
-  const herRel = () => (HER_REL[S && S.who && S.who.name] || '她') + '的島';
+  const herRel = () => (HER_REL[S && S.who && S.who.name] || '島主') + '的島';
   window.herIsle = () => S && S.herName ? S.herName : herRel();
   window.herGo = () => S && S.herName ? '去' + S.herName + (S.herCall ? '（' + S.herCall + '）' : '') : '去' + herRel();
   // ---------- 畫面畫好以後：上方橫幅、收掉會考專用的按鈕、島主夥伴第一次打招呼 ----------
@@ -693,13 +693,13 @@
     const dsel = id => `<select id="${id}">${dirs.map(d => `<option value="${d.slot}">${esc(d.ic)} ${esc(d.name)}</option>`).join('')}</select>`;
     const row = b => `<div class="item"><span style="font-size:22px">${esc(b.ic)}</span><div class="name grow">${esc(b.title)}<div class="muted" style="font-size:12px">${b.author ? esc(b.author) + '・' : ''}${b.d ? esc(b.d.ic) + ' ' + esc(b.d.name) : ''}${b.readAt ? '・' + esc(short(b.readAt)) + ' 讀完' : ''}</div>
         ${b.readAt && b.d ? `<div class="bkland" onclick="go('home')">🏞️ ${esc(streetName(b.d.name))}裡長出了「${esc(b.land || '小書屋')}」<span class="muted">・回小島看看 ›</span></div>` : ''}</div>
-      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${fcTag(b)}<button class="${b.readAt ? 'ghost' : ''}" style="padding:4px 10px;font-size:13px" onclick="famBookRead('${b.key}', ${b.readAt ? 'false' : 'true'})">${b.readAt ? '還沒讀完' : '讀完了'}</button>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${fcTag(b)}<button class="${b.readAt ? 'ghost' : ''}" style="padding:4px 10px;font-size:13px" onclick="famBookRead('${b.key}', ${b.readAt ? 'false' : 'true'})">${b.readAt ? '↩️ 改回沒讀完' : '讀完了'}</button>
         <button class="ghost" style="padding:4px 10px;font-size:13px" onclick="famBookDel('${b.key}')">拿下來</button></div></div>`;
     const cat = draft.bcat || SHELF_CATS[0][0];
     // FAM_BOOKSCENE_v1：場景（她那頁同一個 bookScene）在標題下；管理員站櫃台，所以這句話旁不再放頭像；沒有店貓時多一顆養貓鈕
     return `<div class="card"><h2>📚 書店</h2>${bookScene()}${placeIntro('bookstore') || (kp ? `<div class="row" style="margin-top:6px;flex-wrap:nowrap;cursor:pointer" onclick="openKeeper('bookstore')">
         <div class="speech grow"><b>${esc(kp.name)}</b>${kp.role ? '（' + esc(kp.role) + '）' : ''}<br>いらっしゃいませ～<br>${list.some(b => !b.readAt) ? '書架上有 ' + list.filter(b => !b.readAt).length + ' 本書，挑一本想讀的就好。' : '要不要挑一本新書？'}</div></div>${keeperOf('bookcat') ? '' : `<button class="ghost" style="width:100%;margin-top:10px" onclick="openKeeper('bookcat')">🐾 ${esc(kp.name)}：「店裡好像少了一隻貓……要不要幫我們養一隻？」</button>`}` : '')}</div>
-    <div class="card"><h3>我的書架</h3>${fcCss()}${list.length ? fcChips(list) + (fcList(list).map(row).join('') || '<div class="muted">這個分類還沒有書。</div>') : '<div class="muted">書架還空空的。從下面的書單挑一本，或自己加一本吧。</div>'}
+    <div class="card"><h3>我的書架</h3>${fcCss()}${list.length ? fcChips(list) + (fcList(list).map(row).join('') || '<div class="muted">這個分類沒有書。</div>') : '<div class="muted">書架還空空的。從下面的書單挑一本，或自己加一本吧。</div>'}
       <div class="muted" style="font-size:12px;margin-top:8px">讀完一本，那個方向的街區裡會長出一個地標。書架上的書，在島上只有你自己看得到。</div></div>${shioriHtml()}
     <div class="card"><h3>➕ 自己加一本</h3>
       <input id="fbTitle" maxlength="30" placeholder="書名"><input id="fbAuthor" maxlength="30" placeholder="作者（選填）" style="margin-top:4px">
@@ -786,11 +786,11 @@
     }
     const box = shioriBox || { in: [], out: [], to: [] }, left = 60 - String(d.text || '').length;
     let h = `<div class="card" id="shIn"><div class="row" style="align-items:baseline;flex-wrap:nowrap"><h3 class="grow" style="margin:0">📬 收到的書籤信</h3><button class="ghost" style="padding:2px 8px;font-size:12px;white-space:nowrap" onclick="famShioriGateEdit()">誰可以寄給我</button></div>
-      ${!shioriBox ? '<div class="muted" style="margin-top:6px">翻一下書架…</div>' : box.in.length ? box.in.map(shioriInRow).join('') : `<div class="muted" style="margin-top:6px">還沒有人寄書籤信給你。${gate.length ? '' : '你目前沒有讓任何人寄。'}</div>`}</div>`;
+      ${!shioriBox ? '<div class="muted" style="margin-top:6px">翻一下書架…</div>' : box.in.length ? box.in.map(shioriInRow).join('') : `<div class="muted" style="margin-top:6px">書籤信會收在這裡。${gate.length ? '' : '你目前沒有讓任何人寄。'}</div>`}</div>`;
     h += `<div class="card"><h3>📑 寫一張書籤信</h3>
-      <div class="muted">寫一句話給家人，可以夾在書單的一本書裡送過去，也可以只寄書籤信。${kpn}會在對方下次進書店時轉交。在 App 裡只有你和收到的人看得到，不算點數。</div>`;
+      <div class="muted">寫一句話給家人，可以夾在書單的一本書裡送過去，也可以只寄書籤信。${kpn}會在對方下次進書店時轉交。在 App 裡只有你和收到的人看得到。</div>`;
     if (!shioriBox) h += '<div class="muted" style="margin-top:6px">翻一下書架…</div></div>';
-    else if (!box.to.length) h += '<div class="muted" style="margin-top:6px">現在還沒有可以寄的人。</div></div>';   // 只列已經開放給自己的人，沒開放的不出現、不說原因（文案審查 107）
+    else if (!box.to.length) h += '<div class="muted" style="margin-top:6px">沒有可以寄的人。</div></div>';   // 只列已經開放給自己的人，沒開放的不出現、不說原因（文案審查 107）
     else h += `<div class="row" style="gap:6px;margin-top:8px"><span class="muted">給</span>${box.to.map(n => `<button type="button" class="${d.to === n ? '' : 'ghost'}" style="padding:4px 12px" onclick="shDraftSet('to','${n}')">${esc(n)}</button>`).join('')}</div>
       <div class="row" style="gap:6px;margin-top:8px"><span class="muted">樣式</span>${SHIORI_STYLES.map(x => `<button type="button" class="${d.style === x[0] ? '' : 'ghost'}" style="padding:4px 12px" onclick="shDraftSet('style','${x[0]}')">${x[1]}</button>`).join('')}</div>
       <div class="row" style="margin-top:8px;flex-wrap:nowrap"><span class="muted" style="white-space:nowrap">夾一本書</span><select id="shBook" class="grow" onchange="shDraft.book=this.value"><option value="">不夾書，只寄書籤信</option>${SHELF_CATS.map(([c, n]) => `<optgroup label="${esc(n)}">${BOOK_CATALOG.filter(b => b.cat === c).map(b => `<option value="${b.id}"${d.book === b.id ? ' selected' : ''}>${esc(b.title)}</option>`).join('')}</optgroup>`).join('')}</select></div>
@@ -969,7 +969,7 @@
       const photo = await shrinkPhoto(file);
       await flush();
       const res = await Promise.race([call('scanPlan', wk, photo),
-        new Promise((_, bad) => setTimeout(() => bad(new Error('等了 150 秒還沒讀完，可能是網路或 AI 太忙，過一下再拍一次')), 150000))]);
+        new Promise((_, bad) => setTimeout(() => bad(new Error('等了 150 秒沒有結果，可能是網路或 AI 太忙，過一下再拍一次')), 150000))]);
       if (res && res.quota) {
         clearInterval(scanOverlay.t);
         return scanOverlay(`<div class="big">🌙</div><h3 style="text-align:center">今天的 AI 次數用完了</h3><div class="muted" style="text-align:center">這週的計畫可以點日子自己排，明天再拍也可以。</div><div class="row" style="margin-top:12px"><button class="grow" onclick="scanOverlayClose()">好，我自己排</button></div>`);
@@ -1229,7 +1229,7 @@
   const famAiDay = () => (S && Number(S.wordsAiDay)) || 5;   // 家人 AI 每人每天幾次（後端 FAM_AI_DAY，和其他 AI 功能共用；「怎麼玩？」的說明在載入時算，用預設的 5）
   const famWordAi = () => Math.max(0, Number(S.wordsAi) || 0);   // 今天還能叫幾次 AI（後端算，和智慧島共用）
   // FAMWORDS_COPY_191：文案審查 191 改字（明天會恢復、資料存在哪裡）
-  const FAM_WORD_HOW = '拍課本、講義、單字表或書上<b>印刷</b>的英文或日文單字，或直接打字，存成單字卡；每組自己選程度（英文：一般、學測、多益；日文：N5～N1）。按「出 5 題」，AI 照這個程度出題，之前沒答對、還沒練過的字會先出。一天最多 ' + WORD_Q_DAILY + ' 題，答一題 +2 經驗值（一天最多 ' + WORD_XP_DAILY + '），不換島幣。AI 次數和其他 AI 功能（智慧島老師的回話、拍手寫計畫、島民的信）共用，一天 ' + famAiDay() + ' 次：拍一張算 1 次，出一組算 1 次。App 不留照片；單字卡和練習的結果存在 App 管理員的試算表，管理員技術上打得開；其他家人都看不到。請不要拍有個人資料或公司資料的東西。';
+  const FAM_WORD_HOW = '拍課本、講義、單字表或書上<b>印刷</b>的英文或日文單字，或直接打字，存成單字卡；每組自己選程度（英文：一般、學測、多益；日文：N5～N1）。按「出 5 題」，AI 照這個程度出題，之前沒答對、沒練過的字會先出。一天最多 ' + WORD_Q_DAILY + ' 題，答一題 +2 經驗值（一天最多 ' + WORD_XP_DAILY + '），不換島幣。AI 次數和其他 AI 功能（智慧島老師的回話、拍手寫計畫、島民的信）共用，一天 ' + famAiDay() + ' 次：拍一張算 1 次，出一組算 1 次。App 不留照片；單字卡和練習的結果存在 App 管理員的試算表，管理員技術上打得開；其他家人都看不到。請不要拍有個人資料或公司資料的東西。';
   function famWordToday() {
     const all = wordQuizzes();
     return { made: all.filter(q => q.date === S.today).reduce((a, q) => a + (q.items || []).length, 0),
@@ -1238,13 +1238,13 @@
   }
   // 擋下的原因（工程顧問 10/29 條件 6：每一種都要在畫面上說明）
   function famWordBlocked(t) {
-    return t.open ? '上一組還沒答完，答完再出新的一組。' : t.made >= WORD_Q_DAILY ? `今天的 ${WORD_Q_DAILY} 題練完了，明天會再開放。`
+    return t.open ? '上一組答完，才能出新的一組。' : t.made >= WORD_Q_DAILY ? `今天的 ${WORD_Q_DAILY} 題練完了，明天會再開放。`
       : t.ai < 1 ? `今天的 AI 次數用完了（和其他 AI 功能共用，一天 ${famAiDay()} 次），明天會恢復。打字存單字卡不用 AI，現在就可以先存。` : '';
   }
   window.famWordCard = function () {
     const t = famWordToday();
     return `<div class="card"><div class="row" style="flex-wrap:nowrap"><span style="font-size:28px">🔤</span><div class="grow"><b>拍單字出題</b>
-        <div class="muted">要背的英文或日文單字拍下來或打字，AI 照你選的程度出題給你練。${t.open ? '有一組還沒答完。' : '今天 ' + t.made + '／' + WORD_Q_DAILY + ' 題。'}</div></div>
+        <div class="muted">要背的英文或日文單字拍下來或打字，AI 照你選的程度出題給你練。${t.open ? '有一組在答。' : '今天 ' + t.made + '／' + WORD_Q_DAILY + ' 題。'}</div></div>
       <button class="ghost" style="white-space:nowrap" onclick="go('words');window.scrollTo(0,0)">${t.open ? '繼續練' : '去練'}</button></div></div>`;
   };
   const consentCard = () => `<div class="card" id="fwConsent"><h3>🔒 開始之前</h3>
@@ -1257,7 +1257,7 @@
     render();
   };
   window.viewWords = function () {
-    if (!wordsOn()) return `<div class="card"><h2>🔤 拍單字出題</h2><div class="muted">單字出題還沒開放。開放以後，燈塔一樓會多一張「拍單字出題」的卡。</div></div>
+    if (!wordsOn()) return `<div class="card"><h2>🔤 拍單字出題</h2><div class="muted">這一項要 App 管理員打開才能用。</div></div>
       <div class="row"><button class="x grow" onclick="go('light')">回燈塔 🗼</button></div>`;
     if (draft.wv) return famWordNew(draft.wv);
     const t = famWordToday(), kp = keeperOf('lighthouse'), sets = wordSets(), agreed = !!S.save.wordOk;
@@ -1268,8 +1268,8 @@
       return `<div class="item" style="flex-wrap:wrap"><div class="name grow"><b>${esc(x.name)}</b> <span class="pill" style="font-size:12px">${esc(lvName(x.lv))}</span><div class="muted">${x.words.length} 個字・練熟 ${good} 個</div>
           <div class="bar" style="margin-top:4px"><i style="width:${Math.round(good / Math.max(1, x.words.length) * 100)}%"></i></div></div>
         ${t.open && t.open.set === x.id ? '<span class="muted" style="padding:6px 4px">練習中…</span>' : agreed ? `<button style="padding:6px 12px" onclick="wordQuestQ('${x.id}')" ${wordBusy || block ? 'disabled' : ''}>出 ${Math.min(5, x.words.length, WORD_Q_DAILY - t.made) || 5} 題</button>` : ''}
-        <button class="ghost" style="padding:6px 10px" onclick="draft.wsOpen=draft.wsOpen==='${x.id}'?null:'${x.id}';render()">${open ? '收起' : '看字'}</button>
-        ${open ? `<div style="width:100%;margin-top:6px">${x.words.map(w => `<div class="row" style="gap:6px;font-size:14px;padding:3px 0;border-bottom:1px solid #eee"><b class="grow"${lvJa(x.lv) ? ' lang="ja"' : ''}>${esc(w.w)}</b>${sayBtn(w.w, x.lv)}<span class="muted">${esc(w.pos)} ${esc(w.zh)}</span><span class="muted" style="min-width:52px;text-align:right">${w.n ? (wordGood(w) ? '✅ ' : '') + w.ok + '／' + w.n : '還沒練'}</span></div>`).join('')}
+        <button class="ghost" style="padding:6px 10px" onclick="draft.wsOpen=draft.wsOpen==='${x.id}'?null:'${x.id}';render()">${open ? '收起來' : '看字'}</button>
+        ${open ? `<div style="width:100%;margin-top:6px">${x.words.map(w => `<div class="row" style="gap:6px;font-size:14px;padding:3px 0;border-bottom:1px solid #eee"><b class="grow"${lvJa(x.lv) ? ' lang="ja"' : ''}>${esc(w.w)}</b>${sayBtn(w.w, x.lv)}<span class="muted">${esc(w.pos)} ${esc(w.zh)}</span><span class="muted" style="min-width:52px;text-align:right">${w.n ? (wordGood(w) ? '✅ ' : '') + w.ok + '／' + w.n : '沒練過'}</span></div>`).join('')}
           <div class="row" style="margin-top:6px"><button class="ghost" onclick="famEditWords('${x.id}')">✏️ 修改</button><button class="ghost" onclick="famDelWords('${x.id}')">🗑️ 刪掉這組</button></div></div>` : ''}</div>`;
     };
     return `${famFloors('light')}<div class="card"><h2>🔤 拍單字出題</h2>
@@ -1281,7 +1281,7 @@
       ${wordBusy ? '<div class="card"><div class="muted">✍️ 守燈人正在照你的單字出題…（大約 10～30 秒）</div></div>' : ''}
       <div class="card"><h3>📚 我的單字卡</h3>
         ${agreed && block && !t.open ? `<div style="margin-bottom:6px;color:var(--plum)">⏳ ${block}</div>` : ''}
-        ${sets.length ? sets.map(setRow).join('') : '<div class="muted">還沒有單字卡。拍一張單字表，或直接打字，做第一組吧！</div>'}
+        ${sets.length ? sets.map(setRow).join('') : '<div class="muted">單字卡會收在這裡。拍一張單字表，或直接打字，就能做一組。</div>'}
         <button class="${agreed && !(show && !show.done) ? '' : 'ghost'}" style="width:100%;margin-top:10px" onclick="famWordStart()">＋ 新的一組單字卡</button></div>
       <div class="row"><button class="x grow" onclick="go('light')">回燈塔 🗼</button></div>`;
   };
@@ -1360,7 +1360,7 @@
   }
   window.famWordNext = function () {
     const l = famParseTyped(draft.wv.text, draft.wv.lv);
-    if (!l.length) return toast(lvJa(draft.wv.lv) ? '還沒讀到日文單字' : '還沒讀到英文單字');
+    if (!l.length) return toast(lvJa(draft.wv.lv) ? '這張沒讀到日文單字' : '這張沒讀到英文單字');
     draft.wv.items = l; draft.wv.step = 'review'; render();
   };
   window.famWordPhoto = async function (input) {
@@ -1376,7 +1376,7 @@
     try {
       await flush();
       const res = await Promise.race([call('scanWords', photo, w.lv),
-        new Promise((_, bad) => setTimeout(() => bad(new Error('等了 120 秒還沒讀完，可能是網路或 AI 太忙，過一下再拍一次')), 120000))]);
+        new Promise((_, bad) => setTimeout(() => bad(new Error('等了 120 秒沒有結果，可能是網路或 AI 太忙，過一下再拍一次')), 120000))]);
       scanOverlayClose();
       w.items = w.items.concat(res.items.map(x => Object.assign(x, { use: true }))).slice(0, 30); w.shot = null; w.step = 'review';
       S.wordsAi = Math.max(0, famWordAi() - 1);   // 畫面上的次數先減，下次同步會換成後端的數字
@@ -1501,7 +1501,7 @@
   const fqHead = sub => `<h2>📖 挑戰和故事</h2>${sub ? `<div class="muted">${sub}</div>` : ''}`;
   function viewFamQuest() {
     const page = draft.fq, today = fqToday(), open = fqOpenRow();
-    if (!b2On()) return `${FQ_CSS}<div class="card">${fqHead()}<div class="muted">挑戰和故事還沒開放。</div>${fqBack}</div>`;
+    if (!b2On()) return `${FQ_CSS}<div class="card">${fqHead()}<div class="muted">這一項要 App 管理員打開才能用。</div>${fqBack}</div>`;
     if (page === 'top' && S.save.aiOk && !S.save.fqNotice) return `${FQ_CSS}<div class="card">${fqHead()}
       <div style="background:var(--sand);border-radius:14px;padding:12px 14px;line-height:1.7;font-size:15px">${FQ_NOTICE}</div>
       <div class="row" style="margin-top:12px"><button class="fq-line grow" onclick="famQuestAiSet(true)" ${fqBusy ? 'disabled' : ''}>好</button><button class="fq-line grow" onclick="famQuestAiSet(false)" ${fqBusy ? 'disabled' : ''}>挑戰先不用 AI</button></div>
@@ -1646,7 +1646,7 @@
         + `<b style="font-size:12px;line-height:1.3;white-space:nowrap">${esc(shortName(P.name))}</b><small style="font-size:12px;line-height:1.3;color:${P_NEZ};white-space:nowrap">${portMd(P.date)}</small></span>`; }).join('');
     return `<div aria-hidden="true" style="position:relative;height:${tall ? 116 : 84}px;margin-top:6px;border-radius:12px;overflow:hidden;border:1.5px solid ${P_HINOKI};background-color:#f6efe0;background-image:linear-gradient(#e3d7bf 1px,transparent 1px),linear-gradient(90deg,#e3d7bf 1px,transparent 1px);background-size:100% 36px,36px 100%">`
       + `<svg viewBox="0 0 100 44" preserveAspectRatio="none" style="position:absolute;top:0;left:18px;width:calc(100% - 36px);height:44px;overflow:visible">${seg}</svg>${wave}${pt}</div>`
-      + `<span style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">${ports.map(P => esc(P.name) + ' ' + portMd(P.date) + (past(P) ? '，已到' : '，還沒到')).join('；')}</span>`
+      + `<span style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">${ports.map(P => esc(P.name) + ' ' + portMd(P.date) + (past(P) ? '，已到' : '')).join('；')}</span>`
       + (hid > 0 ? `<div class="muted" style="font-size:12px;margin-top:4px"><span style="white-space:nowrap;display:inline-block">海圖只畫最近的 ${PORT_MAP_MAX} 個港，</span><span style="white-space:nowrap;display:inline-block">其他 ${hid} 個在下面的清單裡。</span></div>` : '');
   }
   function portsCardHtml() {
@@ -1658,7 +1658,7 @@
         + (asking ? '' : lnk('刪除', `famPortAsk(${i})`)) + '</div>'
         + (asking ? `<div style="display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:14px;color:${P_NEZ};padding:0 2px 6px;border-bottom:1px solid ${P_LINE};background:#fbf4f7">要刪除「${esc(P.name)}」嗎？${lnk('刪除', `famPortDel(${i})`, `color:${P_PLUM};font-weight:700`, 'famPortDelGo')}${lnk('先不要', 'famPortAsk(-1)')}</div>` : ''); }).join('');
     const empty = `<div style="opacity:.55">${typeof PORT_PIN !== 'undefined' ? `<div aria-hidden="true" style="position:relative;height:84px;margin-top:6px;border-radius:12px;overflow:hidden;border:1.5px solid ${P_HINOKI};background-color:#f6efe0;background-image:linear-gradient(#e3d7bf 1px,transparent 1px),linear-gradient(90deg,#e3d7bf 1px,transparent 1px);background-size:100% 36px,36px 100%"><span style="position:absolute;top:0;left:18px;width:44px;margin-left:-14px;padding-top:46px;display:flex;flex-direction:column;align-items:flex-start"><span style="position:absolute;top:15.2px;left:7.2px;line-height:0">${String(PORT_PIN).replace('width="16" height="16"', 'width="13.6" height="13.6"')}</span><b style="font-size:12px;line-height:1.3">出發</b></span></div>` : ''}</div>`
-      + `<div class="muted" style="font-size:12px;margin-top:6px">還沒有航程。把考試、出遊的日子加進來，日子到了港口就會亮燈。</div>`;
+      + `<div class="muted" style="font-size:12px;margin-top:6px">把考試、出遊的日子加進來，日子到了港口就會亮燈。</div>`;
     const note = `<div class="muted" style="font-size:12px;margin-top:6px">${['最多 12 筆，', '日期要在今天前後一年內。', '記下的航程，', '在 App 裡只有你自己看得到。'].map(x => `<span style="white-space:nowrap;display:inline-block">${x}</span>`).join('')}</div>`;
     const seg = Object.keys(PORT_KIND).map(k => { const on = (f.kind || 'exam') === k;
       return `<button type="button" style="flex:1;min-height:44px;padding:6px 2px;white-space:nowrap;line-height:1.2;border-radius:10px;border:1.5px solid ${on ? P_PLUM : P_HINOKI};background:${on ? P_PLUM : '#fffdf8'};color:${on ? '#fff' : '#2f2a26'};font-size:15px" onclick="famPortKind('${k}')"><span style="display:block;font-size:18px">${PORT_KIND[k][0]}</span>${PORT_KIND[k][1]}</button>`; }).join('');
@@ -1744,7 +1744,7 @@
         <button class="ghost" style="padding:6px 12px" onclick="famTicketRevoke('${t.code}')">收回</button></div></div>`;
   }
   window.viewVisits = function () {
-    if (!S.ticketOk) return `<div class="card"><div class="muted">乘船券還沒開放。</div></div><div class="row"><button class="ghost grow" onclick="go('more')">回到更多</button></div>`;
+    if (!S.ticketOk) return `<div class="card"><div class="muted">這一項要 App 管理員打開才能用。</div></div><div class="row"><button class="ghost grow" onclick="go('more')">回到更多</button></div>`;
     const w = (S.save.wisdom && S.save.wisdom.welcome) || '', list = ticketList(), g = guide();
     const active = list.filter(t => ticketState(t) === 'active'), past = list.filter(t => ticketState(t) !== 'active');
     return `<div class="card"><h2>🎟️ 邀請朋友來島上</h2><div class="muted">朋友會拿到一張乘船券（連結），可以逛你的 3D 小島。他們不能改任何東西。</div></div>
@@ -2324,7 +2324,7 @@
         <div class="muted" style="margin-top:12px">再回${who}一句話，可以不回。在 App 裡只有你和${who}看得到。</div>
         <textarea id="giftReply" maxlength="60" rows="2" style="margin-top:6px" placeholder="60 字內">${esc(g.reply || '')}</textarea>
         <div class="row" style="margin-top:6px"><button class="ghost" onclick="giftAnswer('${g.key}', null, null, document.getElementById('giftReply').value)">${g.reply ? '改一句' : '回一句'}</button></div>
-        <div class="row" style="margin-top:14px"><button class="grow" onclick="giftAnswer('${g.key}', null, ${g.readAt ? 'false' : 'true'})">${g.readAt ? '↩️ 還沒讀完' : '📖 讀過了'}</button>${back}</div></div>
+        <div class="row" style="margin-top:14px"><button class="grow" onclick="giftAnswer('${g.key}', null, ${g.readAt ? 'false' : 'true'})">${g.readAt ? '↩️ 改回沒讀完' : '📖 讀過了'}</button>${back}</div></div>
     </div></div>`;
   };
   // 玩法說明多一張（文案審查 145）：插在「回到島上」那一列前面
