@@ -237,6 +237,15 @@
   .dpq::after { content: ''; position: absolute; inset: -10px; }
   .dpq.on { background: var(--plum-light); border: 2px solid var(--plum); }
   .dptip { flex: 0 0 100%; margin: 6px 0 2px; padding: 10px 12px; background: #fbf8f1; border: 1px solid #d8d4ce; border-radius: 12px; font-size: 14px; line-height: 1.6; }
+  .lkrow { display: flex; align-items: center; gap: 10px; min-height: 72px; flex-wrap: nowrap; padding: 8px 10px; margin-top: 8px; background: #fff; border: 1px solid #d8d4ce; border-radius: 12px; }   /* SEASON_SHOP_v1 */
+  .lkrow.on { background: var(--plum-light); border: 2px solid var(--plum); }
+  .lkrow .lkimg { width: 56px; height: 56px; flex: none; display: block; }
+  .lkrow .lkimg svg { width: 100%; height: 100%; display: block; }
+  .lkrow .lkname { flex: 1; min-width: 0; }
+  .lkrow button, .lkrow .lkon { flex: none; min-height: 44px; padding: 6px 12px; white-space: nowrap; }
+  .lkrow .lkon { display: inline-flex; align-items: center; color: var(--plum); font-weight: bold; }
+  .lkrow button.off { background: #f7f1e5; color: #5f5a55; border: 1px dashed #d8d4ce; opacity: 1; }
+  .lknew { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 8px; background: var(--plum); color: #fff; font-size: 12px; line-height: 18px; vertical-align: 2px; }
   .pill { display: inline-block; background: var(--plum-light); color: var(--plum); border-radius: 8px; padding: 2px 8px; margin: 2px 4px 2px 0; font-size: 13px; }
   .rc-slot { margin-top: 4px; } .rc-slot:empty { display: none; }
   .rc-entry { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 44px; box-sizing: border-box; padding: 8px 10px; border-radius: 12px; background: var(--plum-light); color: var(--plum); font-size: 14px; cursor: pointer; }
@@ -616,12 +625,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.60';
+const APP_VERSION = '2.52.61';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.61', date: '2026-12-13', minor: true, guide: '無', items: ['🛠️ 商店和屋台的程式整理了一下，畫面和用法都沒有變。'] },   // SEASON_SHOP_v1
   { v: '2.52.60', date: '2026-12-12', fam: true, guide: '無', items: ['💤 家人自己的島：多了「睡眠」和「身體測量」兩個工具，睡眠記上床和起床的時間，身體測量記體重、血壓這些數字。在「修改我的島」裡可以打開或關掉。在 App 裡只有你自己看得到。'] },   // SLEEP_BODY_v1
   { v: '2.52.59', date: '2026-12-12', minor: true, fam: true, guide: '無', items: ['🛠️ 家人自己的島：有幾句畫面上的字換了說法，用法都沒有變。'] },
   { v: '2.52.58', date: '2026-12-12', guide: '無', items: ['⚡ 英文的快問快答多了兩組：動詞片語 56 張、詞性變化 52 張。練法照舊，一天最多練兩組；英文所有組的新卡，一天合計最多 6 張，會慢慢加進來。'] },
@@ -4694,7 +4704,7 @@ function teaToday() { return D.mats.by.some(x => x.why === 'islet' && x.m === 't
 function teaBack() { return S.today < addD(TEA_LIVE, 3) ? D.mats.by.filter(x => x.why === 'islet' && x.m === 'tea' && x.date < TEA_LIVE).length : 0; }   // 上線前幾天補的，上線後 3 天內說一聲
 function matHash(str) { let h = 7; for (const c of String(str)) h = (h * 31 + c.charCodeAt(0)) % 1000003; return h; }
 // ISLE_QUEST_v1 島民任務的謝禮：完成那天 1 個，從五條街的一般素材（不含稀有、不含智慧島）照日期挑，全家同一天同一種
-function iqMat(date) { const L = Object.keys(MATS).filter(m => !MATS[m].rare && MATS[m].s !== '智'); return L[matHash(date + ':iq') % L.length]; }
+function iqMat(date) { const L = Object.keys(MATS).filter(m => !MATS[m].rare && MATS[m].s !== '智' && MATS[m].s !== '季');   /* SEASON_SHOP_v1 */ return L[matHash(date + ':iq') % L.length]; }
 /* LH_RARE_v1 */ // 燈塔稀有素材：回傳 [{ m, d }]，一天最多一個
 const LH_RARE_START = '2026-11-17';
 const MATTIME_START = '2026-11-29', MATTIME_MIN = 30;   /* FAM_MATTIME_v1 */ // 11/24 決策：家人島計時加補登滿 30 分鐘給 1 個素材，上線日起算，之前不補發
@@ -4834,6 +4844,85 @@ const FOOD_SVG = Object.assign({}, {
  "imopie": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"58\" rx=\"22\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><ellipse cx=\"32\" cy=\"44\" rx=\"26\" ry=\"10\" fill=\"#f7f1e5\" stroke=\"#e2d4bc\" stroke-width=\"1.2\"/><path d=\"M10 36C10 46 54 46 54 36V40C54 50 10 50 10 40Z\" fill=\"#c98a45\"/><ellipse cx=\"32\" cy=\"36\" rx=\"22\" ry=\"9\" fill=\"#d99a52\"/><path d=\"M32 36L54 36C54 40 48 43 42 44Z\" fill=\"#e8823a\"/><path d=\"M32 36L42 44V48L32 40Z\" fill=\"#d06f2c\"/><path d=\"M42 44C48 43 54 40 54 36V40C54 44 48 47 42 48Z\" fill=\"#c98a45\"/><path d=\"M12 35C14 31 18 29 22 28M26 27.3C29 27 35 27 38 27.3M42 28C46 29 50 31 52 34\" stroke=\"#f0c27f\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" stroke-dasharray=\"3 2\"/><path d=\"M20 33H30M23 33V38M27.5 33V38\" stroke=\"#a8682a\" stroke-width=\"1.6\" stroke-linecap=\"round\"/></svg>",
  "karume": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"58\" rx=\"22\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><path d=\"M44 30L61 12\" stroke=\"#8a5a2c\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M6 32C6 50 46 50 46 32Z\" fill=\"#c07a45\" stroke=\"#8a4f26\" stroke-width=\"1.4\"/><ellipse cx=\"26\" cy=\"32\" rx=\"20\" ry=\"5\" fill=\"#a8622f\"/><path d=\"M10 32C9 21 18 13 27 14C37 14 44 22 42 32C34 35 18 35 10 32Z\" fill=\"#d9a35f\" stroke=\"#a8742e\" stroke-width=\"1.4\"/><path d=\"M13 28C14 21 20 17 26 17\" stroke=\"#f0d09a\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M24 20L28 25L25 29M32 19L34 24M36 26L32 29\" stroke=\"#a8742e\" stroke-width=\"1.3\" fill=\"none\" stroke-linecap=\"round\"/><g fill=\"#f0d09a\"><circle cx=\"20\" cy=\"27\" r=\"1.2\"/><circle cx=\"37\" cy=\"22\" r=\"1\"/><circle cx=\"30\" cy=\"30\" r=\"1\"/></g></svg>"
 });
+/* SEASON_SHOP_v1 季節商店第一季（爸爸 11/18 輕量版）：商品照 from 日期自己上架、上架後永久可買；沒到日子畫面上完全不出現（不預告）。
+   後端 Coins.gs／Code.gs 整年一次登記（SEASON_MAT_、LOOK_、DISH_USE_、DISH_PRICE_），前端每季才加。 */
+// 季節商店第一季料理 4 張（美術 2026-12-05）；key 對應 id（oden／sesametang／luobogao／caozaiguo）
+const SEASON_DISH_SVG = {
+ "oden": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"59\" rx=\"26\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><path d=\"M24 12C21 8 27 6 24 2M34 13C31 9 37 7 34 3\" stroke=\"#c8bfb2\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M6 26H58L54 50C53 55 49 57 44 57H20C15 57 11 55 10 50Z\" fill=\"#6b5a4a\" stroke=\"#4a3d31\" stroke-width=\"1.2\"/><ellipse cx=\"32\" cy=\"26\" rx=\"26\" ry=\"6\" fill=\"#e9c98a\" stroke=\"#c9a766\" stroke-width=\"1.2\"/><ellipse cx=\"22\" cy=\"26\" rx=\"8\" ry=\"3.4\" fill=\"#fffaf0\" stroke=\"#e2d4bc\"/><ellipse cx=\"22\" cy=\"25.5\" rx=\"3\" ry=\"1.2\" fill=\"#e8d9bf\"/><path d=\"M32 23H44V29H32Z\" fill=\"#7a9a6a\"/><path d=\"M33 24H43M33 26H43\" stroke=\"#a3c08f\" stroke-width=\"1\"/><ellipse cx=\"45\" cy=\"27\" rx=\"6\" ry=\"2.6\" fill=\"#fde0d6\"/><path d=\"M41 27C43 25.6 46 25.6 49 27\" stroke=\"#e59a8f\" stroke-width=\"1.4\" fill=\"none\"/><path d=\"M10 33H54\" stroke=\"#4a3d31\" stroke-width=\"1\" opacity=\".35\"/></svg>",
+ "sesametang": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"59\" rx=\"24\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><path d=\"M24 14C21 10 27 8 24 4M34 15C31 11 37 9 34 5\" stroke=\"#c8bfb2\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M8 28H56L52 50C51 55 47 57 42 57H22C17 57 13 55 12 50Z\" fill=\"#5b3a6b\" stroke=\"#3f2750\" stroke-width=\"1.2\"/><ellipse cx=\"32\" cy=\"28\" rx=\"24\" ry=\"6\" fill=\"#efe3c4\" stroke=\"#d8c79a\" stroke-width=\"1.2\"/><circle cx=\"22\" cy=\"26\" r=\"6.2\" fill=\"#fffaf0\" stroke=\"#e2d4bc\"/><circle cx=\"34\" cy=\"28\" r=\"6.2\" fill=\"#fffaf0\" stroke=\"#e2d4bc\"/><circle cx=\"44\" cy=\"25.5\" r=\"5.6\" fill=\"#fffaf0\" stroke=\"#e2d4bc\"/><g fill=\"#2f2a26\"><circle cx=\"20\" cy=\"24\" r=\"1\"/><circle cx=\"24\" cy=\"27\" r=\"1\"/><circle cx=\"32\" cy=\"26\" r=\"1\"/><circle cx=\"36\" cy=\"29\" r=\"1\"/><circle cx=\"43\" cy=\"24\" r=\"1\"/><circle cx=\"46\" cy=\"27\" r=\"1\"/><circle cx=\"28\" cy=\"30\" r=\".9\"/><circle cx=\"39\" cy=\"31\" r=\".9\"/></g><path d=\"M12 44H52\" stroke=\"#e3b84a\" stroke-width=\"2\" opacity=\".8\"/></svg>",
+ "luobogao": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"59\" rx=\"26\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><path d=\"M5 50L12 42H44L57 50Z\" fill=\"#fffaf0\" stroke=\"#e2d4bc\" stroke-width=\"1.2\"/><g stroke=\"#a86a1e\" stroke-width=\"1.2\"><rect x=\"9\" y=\"26\" width=\"20\" height=\"18\" rx=\"2.5\" fill=\"#e3a53c\"/><rect x=\"31\" y=\"22\" width=\"20\" height=\"18\" rx=\"2.5\" fill=\"#e8b24a\"/></g><rect x=\"11\" y=\"28\" width=\"16\" height=\"4\" rx=\"2\" fill=\"#f4cd7a\" opacity=\".8\"/><rect x=\"33\" y=\"24\" width=\"16\" height=\"4\" rx=\"2\" fill=\"#f7d68c\" opacity=\".8\"/><path d=\"M14 38H26M36 34H48\" stroke=\"#b8791e\" stroke-width=\"1.5\" stroke-linecap=\"round\" opacity=\".6\"/><ellipse cx=\"50\" cy=\"50\" rx=\"8\" ry=\"3.4\" fill=\"#fffaf0\" stroke=\"#e2d4bc\"/><ellipse cx=\"50\" cy=\"49.6\" rx=\"5.6\" ry=\"2\" fill=\"#4a2f22\"/></svg>",
+ "caozaiguo": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"59\" rx=\"24\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><path d=\"M4 46C14 34 40 32 60 42C50 56 22 58 4 46Z\" fill=\"#4f7a3e\"/><path d=\"M7 46C22 42 40 40 57 41\" stroke=\"#7fa864\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M12 44C12 28 22 20 32 20C42 20 52 28 52 44Z\" fill=\"#a8c98a\" stroke=\"#7fa864\" stroke-width=\"1.2\"/><path d=\"M17 38C18 30 24 25 31 24\" stroke=\"#d3e6bd\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\"/><g fill=\"#7a2f2f\"><ellipse cx=\"40\" cy=\"36\" rx=\"2.2\" ry=\"1.5\"/><ellipse cx=\"45\" cy=\"40\" rx=\"2\" ry=\"1.4\"/><ellipse cx=\"36\" cy=\"40\" rx=\"2\" ry=\"1.4\"/></g><path d=\"M12 44H52\" stroke=\"#7fa864\" stroke-width=\"1.4\"/></svg>"
+};
+// 季節商店第一季素材 3 張（美術 2026-12-05）；key 對應素材 id（daikon／kurogoma／yomogi）
+const SEASON_MAT_SVG = {
+ "daikon": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"59\" rx=\"20\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><path d=\"M32 22C26 14 20 10 14 11C17 18 24 22 32 22Z\" fill=\"#5f8c48\"/><path d=\"M32 22C32 12 34 6 40 3C42 11 38 18 32 22Z\" fill=\"#6f9a56\"/><path d=\"M32 22C38 15 46 12 52 14C49 20 41 23 32 22Z\" fill=\"#4f7a3e\"/><path d=\"M20 24C20 24 44 24 44 24C44 36 40 50 36 56C34 59 30 59 28 56C24 50 20 36 20 24Z\" fill=\"#fffaf0\" stroke=\"#e2d4bc\" stroke-width=\"1.2\"/><path d=\"M24 28C24 36 26 44 29 50\" stroke=\"#fff\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\" opacity=\".9\"/><path d=\"M20 24H44\" stroke=\"#a8c98a\" stroke-width=\"2.4\"/></svg>",
+ "kurogoma": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"59\" rx=\"24\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><path d=\"M10 36H54L50 54C49 58 46 59 42 59H22C18 59 15 58 14 54Z\" fill=\"#fffaf0\" stroke=\"#e2d4bc\" stroke-width=\"1.2\"/><ellipse cx=\"32\" cy=\"36\" rx=\"22\" ry=\"6\" fill=\"#2f2a26\"/><path d=\"M16 35C22 31 42 31 48 35\" stroke=\"#5a544d\" stroke-width=\"1.4\" fill=\"none\"/><g fill=\"#2f2a26\"><ellipse cx=\"8\" cy=\"52\" rx=\"1.4\" ry=\"1\"/><ellipse cx=\"55\" cy=\"55\" rx=\"1.4\" ry=\"1\"/><ellipse cx=\"6\" cy=\"58\" rx=\"1.2\" ry=\".9\"/><ellipse cx=\"58\" cy=\"50\" rx=\"1.2\" ry=\".9\"/><ellipse cx=\"52\" cy=\"58\" rx=\"1.2\" ry=\".9\"/></g><g fill=\"#5a544d\"><ellipse cx=\"24\" cy=\"33\" rx=\"1.6\" ry=\"1\"/><ellipse cx=\"34\" cy=\"32\" rx=\"1.6\" ry=\"1\"/><ellipse cx=\"41\" cy=\"34\" rx=\"1.4\" ry=\".9\"/></g></svg>",
+ "yomogi": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"59\" rx=\"20\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><path d=\"M30 58C30 46 32 34 32 22\" stroke=\"#6f8a5a\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><g fill=\"#8fae86\" stroke=\"#6f8a5a\" stroke-width=\"1\"><path d=\"M32 50C24 48 16 50 12 44C20 42 28 44 32 50Z\"/><path d=\"M32 42C40 40 48 42 52 36C44 34 36 36 32 42Z\"/><path d=\"M32 34C24 32 16 34 12 28C20 26 28 28 32 34Z\"/><path d=\"M32 26C38 24 44 24 48 18C42 18 36 20 32 26Z\"/><path d=\"M32 22C28 16 30 8 34 4C38 10 36 18 32 22Z\"/></g><g stroke=\"#e9f0e4\" stroke-width=\"1.4\" stroke-linecap=\"round\" opacity=\".9\"><path d=\"M30 46L20 46M34 38L46 38M30 30L20 30M34 22L42 21M33 16L33 8\"/></g></svg>"
+};
+// 季節商店外觀 3 樣（美術 2026-12-01 v1）；格式同 food_svg：key → 64×64 SVG 字串
+const SEASON_LOOK_SVG = {
+ "kagamimochi": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"59\" rx=\"26\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><path d=\"M8 50L32 44L56 50L50 58H14Z\" fill=\"#fffaf0\" stroke=\"#e2d4bc\" stroke-width=\"1.2\"/><path d=\"M8 50L32 55L56 50\" stroke=\"#e2d4bc\" stroke-width=\"1\" fill=\"none\"/><path d=\"M12 46C12 38 20 34 32 34C44 34 52 38 52 46C52 52 44 54 32 54C20 54 12 52 12 46Z\" fill=\"#fffaf0\" stroke=\"#e2d4bc\" stroke-width=\"1.2\"/><path d=\"M17 44C20 41 26 40 32 40\" stroke=\"#fff\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" opacity=\".9\"/><path d=\"M18 36C18 29 24 26 32 26C40 26 46 29 46 36C46 41 40 43 32 43C24 43 18 41 18 36Z\" fill=\"#fffaf0\" stroke=\"#e2d4bc\" stroke-width=\"1.2\"/><path d=\"M22 34C24 32 28 31 32 31\" stroke=\"#fff\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" opacity=\".9\"/><circle cx=\"32\" cy=\"19\" r=\"9\" fill=\"#e8892b\"/><path d=\"M26 15C28 12 31 11 34 12\" stroke=\"#f6b868\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M32 10C31 7 33 5 36 4C37 7 35 9 32 10Z\" fill=\"#4f7a3e\"/><path d=\"M32 10C28 7 25 8 23 10C26 12 30 12 32 10Z\" fill=\"#6f9a56\"/></svg>",
+ "shunlian": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"59\" rx=\"28\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><rect x=\"5\" y=\"9\" width=\"14\" height=\"46\" rx=\"2\" fill=\"#b8322a\" stroke=\"#8f2420\" stroke-width=\"1.2\"/><rect x=\"45\" y=\"9\" width=\"14\" height=\"46\" rx=\"2\" fill=\"#b8322a\" stroke=\"#8f2420\" stroke-width=\"1.2\"/><g stroke=\"#e3b84a\" stroke-width=\"2.2\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M9 15H15M12 14V19M9 24H15M10 28L14 28M9 34H15M12 33V38M9 44H15M10 48H14\"/><path d=\"M49 15H55M52 14V19M49 24H55M50 28H54M49 34H55M52 33V38M49 44H55M50 48H54\"/></g><path d=\"M5 9H19M45 9H59\" stroke=\"#e3b84a\" stroke-width=\"1.5\"/><path d=\"M32 2V9\" stroke=\"#6b4a2e\" stroke-width=\"1.6\" stroke-linecap=\"round\"/><rect x=\"26\" y=\"8\" width=\"12\" height=\"4\" rx=\"1.5\" fill=\"#e3b84a\" stroke=\"#b8902a\" stroke-width=\"1\"/><ellipse cx=\"32\" cy=\"27\" rx=\"12\" ry=\"15\" fill=\"#d6392e\" stroke=\"#8f2420\" stroke-width=\"1.2\"/><path d=\"M32 12C26 17 26 37 32 42M32 12C38 17 38 37 32 42M22 24H42M21 31H43\" stroke=\"#8f2420\" stroke-width=\"1\" fill=\"none\" opacity=\".7\"/><path d=\"M24 19C25 17 27 15 29 14\" stroke=\"#f08a80\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\" opacity=\".9\"/><rect x=\"26\" y=\"41\" width=\"12\" height=\"4\" rx=\"1.5\" fill=\"#e3b84a\" stroke=\"#b8902a\" stroke-width=\"1\"/><path d=\"M32 45V53M29 45L28 54M35 45L36 54\" stroke=\"#e3b84a\" stroke-width=\"1.8\" stroke-linecap=\"round\"/></svg>",
+ "hinaningyo": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"59\" rx=\"28\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><path d=\"M5 56L8 44H56L59 56Z\" fill=\"#b8322a\" stroke=\"#8f2420\" stroke-width=\"1.2\"/><path d=\"M8 44L13 36H51L56 44Z\" fill=\"#d6392e\" stroke=\"#8f2420\" stroke-width=\"1.2\"/><path d=\"M5 56H59\" stroke=\"#e3b84a\" stroke-width=\"1.5\"/><path d=\"M8 44H56\" stroke=\"#e3b84a\" stroke-width=\"1.2\"/><path d=\"M15 36C15 28 18 24 22 24C26 24 29 28 29 36Z\" fill=\"#3d3552\" stroke=\"#2a2440\" stroke-width=\"1\"/><circle cx=\"22\" cy=\"17\" r=\"5\" fill=\"#f6e2d0\"/><path d=\"M17 16C17 11 27 11 27 16C25 14 19 14 17 16Z\" fill=\"#26212c\"/><rect x=\"20\" y=\"6\" width=\"4\" height=\"7\" rx=\"1.5\" fill=\"#26212c\"/><rect x=\"21\" y=\"27\" width=\"2.4\" height=\"8\" fill=\"#e3b84a\"/><path d=\"M34 36C34 29 37 25 42 25C47 25 50 29 50 36Z\" fill=\"#e58aa4\" stroke=\"#b85c7c\" stroke-width=\"1\"/><path d=\"M35 33H49M36 30H48\" stroke=\"#fbd6df\" stroke-width=\"1.4\" opacity=\".9\"/><path d=\"M36 17C36 10 48 10 48 17V25C45 21 39 21 36 25Z\" fill=\"#26212c\"/><circle cx=\"42\" cy=\"17\" r=\"5\" fill=\"#f6e2d0\"/><path d=\"M37 15C38 11 46 11 47 15C44 13 40 13 37 15Z\" fill=\"#26212c\"/><path d=\"M41 6L43 9H45L42 12Z\" fill=\"#e3b84a\"/></svg>"
+};
+Object.assign(FOOD_SVG, SEASON_DISH_SVG);
+Object.assign(MATS, {
+  daikon: { n: '白蘿蔔', ic: '🥕', s: '季', from: '2027-01-01' }, kurogoma: { n: '黑芝麻', ic: '⚫', s: '季', from: '2027-02-01' }, yomogi: { n: '艾草', ic: '🍃', s: '季', from: '2027-03-01' } });
+DISHES.push(
+  { id: 'oden', n: 'おでん', ic: '🍢', use: { daikon: 1, fish: 1, kombu: 1 }, from: '2027-01-01' },
+  { id: 'luobogao', n: '蘿蔔糕', ic: '🍘', use: { daikon: 1, flour: 1, katsuo: 1 }, from: '2027-02-01' },
+  { id: 'sesametang', n: '芝麻湯圓', ic: '🍡', use: { mochi: 1, sugar: 1, kurogoma: 1 }, from: '2027-02-06', win: { 2027: ['2027-02-06', '2027-02-27'] }, back: '這道菜只在元宵前後的幾週做得出來。' },
+  { id: 'caozaiguo', n: '草仔粿', ic: '🥟', use: { mochi: 1, yomogi: 1, azuki: 1 }, from: '2027-03-01' });
+// 沒到 from 日期的料理：不在食譜、不能做、也不算進「還有幾道沒學會」；到了日子就教（不看有沒有拿過素材，素材在素材櫃買得到）
+inWin = (function (base) { return (d, today) => (d.from && (today || S.today) < d.from) ? false : base(d, today); })(inWin);
+knowDish = (function (base) { return d => d.from ? S.today >= d.from : base(d); })(knowDish);
+// 素材名稱後面的圖：有 SVG 的季節素材用 SVG（只在畫面上；toast 是純文字，要用 MATS[m].ic）
+matText = (function (base) { return m => SEASON_MAT_SVG[m] ? `<span class="fsvg">${SEASON_MAT_SVG[m]}</span>${MATS[m].n}` : base(m); })(matText);
+/* 屋台的外觀：買的記在 purchases 的 look 欄；擺哪一樣記在 craft:月 的 { t:'look', look, at, id }，最後一筆（買過的）有效。後端 Coins.gs LOOK_ 驗價和上架日 */
+const LOOKS = [
+  { id: 'kagamimochi', n: '鏡餅', d: '兩層白年糕疊在一起，上面放一顆小橘子。', from: '2027-01-01', price: 8 },
+  { id: 'shunlian', n: '春聯加紅燈籠', d: '兩條紅底金字的對聯，中間掛一盞紅燈籠。', from: '2027-02-01', price: 8 },
+  { id: 'hinaningyo', n: '雛人形', d: '一對穿古裝的小人偶，坐在鋪著紅布的階梯上。', from: '2027-03-01', price: 8 }];
+function lookOf(id) { return LOOKS.find(x => x.id === id) || null; }
+function looksOwned() { const o = {}; ((S.save && S.save.purchases) || []).forEach(x => { if (x && x.look && lookOf(x.look)) o[x.look] = 1; }); return o; }
+function lookCur() {
+  const own = looksOwned(); let cur = null;
+  Object.keys(S.save || {}).filter(k => k.startsWith('craft:')).sort().forEach(k => (((S.save[k] || {}).log) || []).forEach(e => { if (e && e.t === 'look' && own[e.look]) cur = e.look; }));
+  return cur;
+}
+function lookRow(x, cur, own) {
+  const on = cur === x.id, isNew = x.from.slice(0, 7) === S.today.slice(0, 7), short = D.coins < x.price;   // 「新」只在上架那個月，買沒買過都一樣
+  const act = on ? '<span class="lkon">✓ 擺著</span>' : own[x.id] ? `<button class="ghost" ${lookBusy ? 'disabled' : ''} onclick="pickLook('${x.id}')">擺上</button>`
+    : short || lookBusy ? `<button class="ghost off" disabled>買 🪙 ${x.price}</button>` : `<button onclick="buyLook('${x.id}')">買 🪙 ${x.price}</button>`;
+  return `<div class="lkrow${on ? ' on' : ''}"><span class="lkimg">${SEASON_LOOK_SVG[x.id]}</span><div class="lkname"><b>${esc(x.n)}</b>${isNew ? '<span class="lknew">新</span>' : ''}<div class="muted" style="font-size:12px">${esc(x.d)}</div>${!on && !own[x.id] && short ? `<div class="muted" style="font-size:12px">島幣還差 ${x.price - D.coins} 枚。</div>` : ''}</div>${act}</div>`;
+}
+function lookCard() {
+  if (isFamily() || ownMode()) return '';
+  const avail = LOOKS.filter(x => x.from <= S.today); if (!avail.length) return '';   // 還沒有上架的外觀，整張卡不出現
+  const cur = lookCur(), own = looksOwned(), fresh = avail.filter(x => x.from.slice(0, 7) === S.today.slice(0, 7)).map(x => x.id);
+  const top = avail.filter(x => x.id === cur || fresh.includes(x.id)), rest = avail.filter(x => !top.includes(x));
+  return `<div class="card"><h3 style="margin:0">🏮 屋台的外觀</h3><div class="muted" style="margin-top:2px">給屋台換個樣子，一次擺一樣，隨時可以換。</div>
+    ${top.map(x => lookRow(x, cur, own)).join('')}
+    ${rest.length ? `<details class="fold" style="margin-top:8px" ${lookOpen ? 'open' : ''} ontoggle="lookOpen=this.open"><summary><b>其他外觀</b><span class="muted">${rest.length} 樣</span></summary>${rest.map(x => lookRow(x, cur, own)).join('')}<a href="#" class="muted" style="display:block;min-height:44px;line-height:44px" onclick="lookOpen=false;render();return false">▾ 收起來</a></details>` : ''}</div>`;
+}
+let lookBusy = false, lookOpen = false;
+function lookSet(id) {   // 本機先記，背景存（和做料理一樣）；後端驗過是買過的才收
+  const month = S.today.slice(0, 7), k = 'craft:' + month, e = { t: 'look', look: id, at: S.today, id: craftId() };
+  const cur = S.save[k] || { log: [] }; S.save[k] = { log: (cur.log || []).concat([e]) };
+  queueSave(k + ':' + Date.now(), 'saveCraft', month, e);
+}
+async function buyLook(id) {
+  const x = lookOf(id); if (!x || x.from > S.today || D.coins < x.price || lookBusy || isFamily() || ownMode() || looksOwned()[id]) return;
+  if (!confirm('用 ' + x.price + ' 枚島幣買「' + x.n + '」？')) return;
+  lookBusy = true; render();
+  try { await flush(); S = await call('buy', { name: '屋台外觀・' + x.n, price: x.price, look: id }, D.coins); D = derive(S); lookSet(id); D = derive(S); toast('🏮 ' + x.n + '買好了，已經擺在屋台上。'); }
+  catch (e) { toast('沒買成：' + (e.message || e)); }
+  lookBusy = false; render();
+}
+function pickLook(id) {
+  const x = lookOf(id); if (!x || !looksOwned()[id] || isFamily() || ownMode()) return;
+  lookSet(id); D = derive(S); toast('🏮 ' + x.n + '擺上屋台了。'); render();
+}
 function dishIc(d) { const g = FOOD_SVG[d.svg || d.id]; return g ? `<span class="fsvg">${g}</span>` : d.ic; }
 knowDish = (function (base) { return d => Object.keys(d.use).every(m => MATS[m]) && base(d); })(knowDish);   // DISH1_v1：用料有還沒登記的素材（櫻餅的櫻花 12/12 才有）先不顯示，免得屋台畫面出錯
 function matText(m) { const x = MATS[m]; return x.ic + x.n; }
@@ -4943,8 +5032,8 @@ function yataiLine() {
 }
 function viewYatai() {
   const kp = keeperOf('yatai'), daily = S.save['daily:' + S.today], fam = isFamily(), M = D.mats;
-  const basket = ['國', '英', '數', '自', '社', '智'].map(s => { const ms = Object.keys(MATS).filter(m => MATS[m].s === s && ((M.got[m] || 0) > 0 || (M.have[m] || 0) > 0));
-    return ms.length ? `<div class="row" style="gap:6px;margin-top:6px;align-items:center"><span class="muted" style="width:56px">${s === '智' ? '智慧島' : streetName(SUBJECT_NAME[s])}</span>${ms.map(m => { const pill = `<span class="pill" ${MATS[m].rare ? 'style="border:1px solid var(--gold)"' : ''}>${matText(m)} ×${M.have[m]}</span>`; return dpHas(m) ? `<span class="dpg">${pill}<button class="dpq${dpOpen === m ? ' on' : ''}" aria-label="${esc(MATS[m].n)}是哪裡來的" aria-expanded="${dpOpen === m}" onclick="dpToggle('${m}')">？</button></span>` : pill; }).join('')}${ms.filter(m => dpHas(m) && dpOpen === m).map(m => `<div class="dptip">${esc(dpText(m))}</div>`).join('')}</div>` : ''; }).join('');   /* SEE_DROP_v1 */
+  const basket = ['國', '英', '數', '自', '社', '智', '季'].map(s => { const ms = Object.keys(MATS).filter(m => MATS[m].s === s && ((M.got[m] || 0) > 0 || (M.have[m] || 0) > 0));
+    return ms.length ? `<div class="row" style="gap:6px;margin-top:6px;align-items:center"><span class="muted" style="width:56px">${s === '智' ? '智慧島' : s === '季' ? '當季' : streetName(SUBJECT_NAME[s])}</span>${ms.map(m => { const pill = `<span class="pill" ${MATS[m].rare ? 'style="border:1px solid var(--gold)"' : ''}>${matText(m)} ×${M.have[m]}</span>`; return dpHas(m) ? `<span class="dpg">${pill}<button class="dpq${dpOpen === m ? ' on' : ''}" aria-label="${esc(MATS[m].n)}是哪裡來的" aria-expanded="${dpOpen === m}" onclick="dpToggle('${m}')">？</button></span>` : pill; }).join('')}${ms.filter(m => dpHas(m) && dpOpen === m).map(m => `<div class="dptip">${esc(dpText(m))}</div>`).join('')}</div>` : ''; }).join('');   /* SEE_DROP_v1 */
   const fans = d => { const who = SUBJECTS.filter(s => D.kizuna.her[s].lv >= 2 && favFood(s) && favFood(s).id === d.id).map(s => resident(s).name)
       .concat(KZ_TUTORS.filter(t => D.kizuna.tutor[t].lv >= 2 && FOOD_TUTOR[t] === d.id).map(t => WISDOM_T[t].name));
     return who.length ? `<div class="muted" style="font-size:12px">💕 ${who.map(esc).join('、')}最喜歡</div>` : ''; };
@@ -9127,6 +9216,7 @@ function viewShop() {
   return `<div class="shopv"><div class="card"><h2>🛍️ 島嶼商店</h2><div class="muted">${famNumOk('coins') ? `你有 <b>${famNum('coins', D.coins)}</b> 枚島幣。` : ''}島幣是讀書、賣料理慢慢存下來的，挑戰任務可以再多賺一些；不用急著一次用完。商品可以在「更多 → 修改島嶼設定」新增。</div></div>
     <div class="xplink">${card('xpEx', xpExCard())}</div>
     ${shopMatCard()}
+    ${lookCard()}
     <div class="card"><h3>🎁 兌換獎品</h3>${shop.length ? shop.map((x, i) => `<div class="item"><div class="name">${esc(x.name)}</div><span>🪙 ${x.price}</span>
       <button class="bline" ${D.coins < x.price ? 'disabled' : ''} onclick="buyItem(${i})">兌換</button></div>`).join('') : '<div class="muted">商店還是空的。</div>'}
       ${bought.length ? `<details class="fold" style="margin-top:8px"><summary><h3 style="font-size:15px">兌換紀錄</h3><span class="muted">${bought.length} 筆，最近一次 ${esc(shopDay(bought[0].date))}</span></summary>${bought.map(p => `<div class="item"><div class="name">${esc(p.name)}</div><span class="muted">${esc(shopDay(p.date))}・🪙${p.price}</span></div>`).join('')}</details>` : ''}</div>
@@ -9137,6 +9227,7 @@ function viewShop() {
 const MAT_PRICE = 2, MAT_BUY_DAILY = 5, SELL_DAILY = 10;
 const DISH_PRICE = { onigiri: 3, matcha: 3, qiu: 5, taiyaki: 5, zongzi: 5, miso: 5, boba: 8, onsentama: 8, pancake: 5, scone: 5, pasta: 5, soup: 5, sasazushi: 5, sasacha: 3 };
 Object.assign(DISH_PRICE, { pinacake: 5, imopie: 5, karume: 5 });   // TUTOR3_v1
+Object.assign(DISH_PRICE, { oden: 5, luobogao: 5, sesametang: 5, caozaiguo: 5 });   // SEASON_SHOP_v1
 Object.assign(DISH_PRICE, { tangyuan: 5, toshikoshi: 5, guabao: 5, niangao: 5, dango: 5, sakuramochi: 5, runbing: 5, milkfish: 5, shisomusubi: 5, yakizakana: 5, jianbao: 8, konpeito: 8, senbei: 8, bananamilk: 8, pudding: 8, cookie: 8 });   // DISH1_v1
 // ===== WEEKBUY_v1 阿嬤的本週收購（交易所設計串 11/14；爸爸 11/20 選 A：週日預告＋回覧板一行）：清單由後端算、getState 帶 weekBuy；帳本和後端 Coins.gs 用同一段（逐字相同，測試會比） =====
 // WEEKBUY_v1 阿嬤的本週收購：本週一（台北日期）當種子，從季節表挑 2～3 道；前後端同一段（逐字相同，測試會比）。
@@ -9181,10 +9272,10 @@ function studyMatsToday() { return D.mats.by.filter(x => x.date === S.today && x
 function sellCap() { return Math.min(SELL_DAILY, studyMatsToday()); }
 function matShelfCard() {
   if (isFamily()) return '';
-  const left = Math.max(0, MAT_BUY_DAILY - D.shop.buyToday), shelf = Object.keys(MATS).filter(m => !MATS[m].rare && MATS[m].s !== '智');
+  const left = Math.max(0, MAT_BUY_DAILY - D.shop.buyToday), shelf = Object.keys(MATS).filter(m => !MATS[m].rare && MATS[m].s !== '智' && (MATS[m].s !== '季' || (MATS[m].from && MATS[m].from <= S.today)));   // SEASON_SHOP_v1
   return `<div class="card"><details class="fold" ${matOpen ? 'open' : ''} ontoggle="matOpen=this.open"><summary><h3>🧺 素材櫃</h3><span class="muted">今天還能買 ${left} 個</span></summary>
     <div class="muted" style="margin-top:6px">常見的素材一個 🪙 ${MAT_PRICE}，一天最多買 ${MAT_BUY_DAILY} 個，今天還能買 <b>${left}</b> 個。稀有素材和智慧島的珍品不賣，要讀書才拿得到。按一下買一個，括號裡是你現在有幾個。</div>
-    <div class="row" style="gap:6px;margin-top:8px">${shelf.map(m => `<button class="ghost" style="padding:6px 10px" ${left < 1 || D.coins < MAT_PRICE || shopBusy ? 'disabled' : ''} onclick="buyMatNow('${m}')">${MATS[m].ic} ${MATS[m].n}（${D.mats.have[m] || 0}）</button>`).join('')}</div></details></div>`;
+    <div class="row" style="gap:6px;margin-top:8px">${shelf.map(m => `<button class="ghost" style="padding:6px 10px" ${left < 1 || D.coins < MAT_PRICE || shopBusy ? 'disabled' : ''} onclick="buyMatNow('${m}')">${matText(m)}（${D.mats.have[m] || 0}）</button>`).join('')}</div></details></div>`;
 }
 function buyBackCard() {
   if (isFamily()) return '';
