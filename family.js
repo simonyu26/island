@@ -2071,10 +2071,7 @@
         <div class="muted">去網站讀一篇，回來記下來。在網站上看了什麼，App 不會知道；記下來的那一篇，在 App 裡只有你自己看得到。</div>
         ${rdErr ? `<div class="muted" style="color:#9a3567;margin-top:6px">${esc(rdErr)}</div>` : ''}
         ${RD_SITES[l].map(x => site(x[0], x[1])).join('')}${sites.map(x => site(x.n, x.u)).join('')}</div>
-      ${nwCard(l)}<div class="card"><h3>⏱️ 計時</h3>
-        ${t0 ? `<div style="font-size:28px;margin:6px 0" aria-live="off">已讀 <span id="rdEl">${rdFmt(Date.now() - t0)}</span></div><button class="ghost" style="min-height:44px" onclick="rdTimer(false)">結束計時</button>`
-          : `<div class="muted">開始讀的時候按「開始計時」，只會顯示已經讀了多久。</div><button class="ghost" style="min-height:44px;margin-top:6px" onclick="rdTimer(true)">⏱️ 開始計時</button>`}
-        <h3 style="margin-top:14px">記一篇</h3>
+      ${nwCard(l)}<div class="card"><h3 style="margin-top:14px">記一篇</h3>
         <label class="muted" style="font-size:13px">讀了幾分鐘<input class="rdin" id="rdMin" type="number" min="1" max="600" inputmode="numeric" value="${draft.rd.min || ''}"></label>
         <label class="muted" style="font-size:13px;display:block;margin-top:6px">標題（可以不填）<input class="rdin" id="rdTitle" maxlength="60"></label>
         <label class="muted" style="font-size:13px;display:block;margin-top:6px">網址（可以不填，https 開頭）<input class="rdin" id="rdUrl" maxlength="300" inputmode="url"></label>
@@ -2239,6 +2236,86 @@
   };
   const viewWordsNw0 = window.viewWords;
   window.viewWords = function () { return langCanOn() && draft && draft.nw ? nwView() : viewWordsNw0.apply(this, arguments); };
+  /* LANG_TIMER_v1：外語街各巷計時（文案、美術定樣 12/4：語言街_計時_定樣） */
+  const LT_MAX = 90, LT_IDLE = 30 * 60000, LT_LANES = ['jw', 'ew', 'rd', 'gm'];
+  let ltMsg = {}, ltTickH = null;
+  const ltKey = lane => 'ltT:' + lane + (lane === 'rd' ? ':' + ((draft && draft.rd && draft.rd.lang) || 'ja') : '');
+  const ltLang = lane => lane === 'ew' ? 'en' : lane === 'rd' ? ((draft.rd && draft.rd.lang) || 'ja') : 'ja';
+  const ltLaneOf = () => !(langCanOn() && draft) ? '' : draft.jw ? 'jw' : draft.ew ? 'ew' : draft.rd ? 'rd' : draft.gm ? 'gm' : '';
+  function ltGet(lane) {
+    const k = ltKey(lane);
+    try { const v = JSON.parse(localStorage.getItem(k) || 'null'); if (v && v.s) return v; } catch (e) { /* 讀不到就當沒開始 */ }
+    if (lane === 'rd') { const t0 = rdT0(ltLang(lane)); if (t0) { const v = { s: t0, last: Date.now() }; ltPut(lane, v); rdSetT0(ltLang(lane), 0); return v; } }
+    return null;
+  }
+  function ltPut(lane, v) { try { if (v) localStorage.setItem(ltKey(lane), JSON.stringify(v)); else localStorage.removeItem(ltKey(lane)); } catch (e) { /* 存不到就只在這次開著時有效 */ } }
+  // 最後操作：超過 30 分鐘沒動就不再往後延（之後的操作不算）
+  function ltTouch() {
+    const lane = ltLaneOf(); if (!lane) return; const v = ltGet(lane); if (!v) return;
+    const now = Date.now(); if (now - v.last > LT_IDLE || now - v.last < 4000) return; v.last = now; ltPut(lane, v);
+  }
+  const ltFmt = ms => { const m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60; return m + ':' + String(sec).padStart(2, '0'); };
+  const ltYmd = ms => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  // 這個語言方向的第一個任務項目；沒有就 0
+  function ltRow(lang) {
+    try {
+      const d = liveDirs().find(x => famLangOfDir(x) === lang); if (!d) return { row: 0, dir: false };
+      const it = ((S && (S.allItems || S.items)) || []).find(x => x.subject === SLOT[d.slot] || x.subject === d.name);
+      return { row: it ? Number(it.row) || 0 : 0, dir: !!it };
+    } catch (e) { return { row: 0, dir: false }; }
+  }
+  // 讀當天既有 list、加一筆、整份送出（saveFocus 是整日覆寫，不能只送新的一筆）
+  window.langTimerSave = function (lang, startMs, endMs, min) {
+    const date = ltYmd(startMs), key = 'focus:' + date, r = ltRow(lang).row;
+    const all = (((S.save[key] || {}).list) || []).slice();
+    if (all.length >= 60) return false;
+    all.push({ row: r, s: startMs, start: startMs, end: endMs, min: min });
+    S.save[key] = { list: all }; queueSave(key, 'saveFocus', date, all);
+    try { D = derive(S); } catch (e) { /* 重算失敗不影響已存的紀錄 */ }
+    return true;
+  };
+  window.ltStart = function (lane) {
+    const now = Date.now(); ltPut(lane, { s: now, last: now }); delete ltMsg[lane]; render(); ltEnsureTick();
+  };
+  window.ltStop = function (lane) {
+    const v = ltGet(lane); if (!v) return;
+    const now = Date.now(), dayEnd = new Date(v.s).setHours(23, 59, 0, 0);
+    let end = Math.min(now, dayEnd), idle = false;
+    if (now - v.last > LT_IDLE) { end = Math.min(end, v.last); idle = true; }
+    let min = Math.floor((end - v.s) / 60000);
+    if (min > LT_MAX) { min = LT_MAX; end = v.s + LT_MAX * 60000; idle = true; }
+    ltPut(lane, null);
+    const lang = ltLang(lane);
+    if (min < 1) ltMsg[lane] = { k: 'warn', t: '這次不到 1 分鐘，沒有記。' };
+    else if (!langTimerSave(lang, v.s, end, min)) ltMsg[lane] = { k: 'warn', t: '今天記的次數太多了，這次沒有記。' };
+    else {
+      const who = ltRow(lang).dir ? '已經算進' + (lang === 'en' ? '英文' : '日文') + '的專心時間。' : '已經算進專心時間。';
+      ltMsg[lane] = idle ? { k: 'warn', t: '你離開太久了，這次只記到最後操作的 ' + min + ' 分鐘。' } : { k: 'ok', t: '✓ 這次記了 ' + min + ' 分鐘，' + who };
+      if (lane === 'rd' && draft.rd) draft.rd.min = min;
+    }
+    render();
+  };
+  function ltEnsureTick() {
+    if (ltTickH) return;
+    ltTickH = setInterval(() => {
+      const el = document.getElementById('ltEl'), lane = ltLaneOf(); const v = lane && ltGet(lane);
+      if (!el || !v) return; el.textContent = ltFmt(Math.min(LT_MAX * 60000, Math.max(0, Math.min(Date.now(), v.last + LT_IDLE) - v.s)));
+    }, 1000);
+  }
+  function ltCard(lane) {
+    const v = ltGet(lane), m = ltMsg[lane];
+    const css = '<style>.lt{background:var(--kinari,#f7f1e5);border-radius:14px;padding:14px;margin-bottom:14px}.lt .time{font-size:34px;font-weight:700;color:var(--plum,#741b47);font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0 10px}.lt .ltok{border:2px solid #2f5a3a;background:#e5efe0;border-radius:12px;padding:10px 12px;font-size:14px}.lt .ltwarn{border:1.5px dashed #5f5a55;background:#fffdf8;color:#5f5a55;border-radius:12px;padding:10px 12px;font-size:14px}.lt button{min-height:44px}</style>';
+    if (v) { ltEnsureTick(); return css + `<div class="lt"><h3>⏱️ 計時中</h3><div class="time" id="ltEl">${ltFmt(Math.min(LT_MAX * 60000, Math.max(0, Math.min(Date.now(), v.last + LT_IDLE) - v.s)))}</div><div class="muted" style="margin-bottom:8px">離開這個畫面超過 30 分鐘，會只計到你最後操作的時間。</div><div class="row"><button class="grow" onclick="ltStop('${lane}')">停止計時</button></div></div>`; }
+    if (m) return css + `<div class="lt"><h3>⏱️ 計時</h3><div class="${m.k === 'ok' ? 'ltok' : 'ltwarn'}">${esc(m.t)}</div><div class="row" style="margin-top:10px"><button class="ghost grow" onclick="ltStart('${lane}')">再開始一次</button></div></div>`;
+    return css + `<div class="lt"><h3>⏱️ 計時</h3><div class="muted" style="margin-bottom:8px">想記下這次練了多久，就按開始。</div><div class="row"><button class="grow" onclick="ltStart('${lane}')">開始計時</button></div></div>`;
+  }
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, ltTouch, true));
+  window.addEventListener('scroll', ltTouch, { passive: true, capture: true });
+  const viewWordsLt0 = window.viewWords;
+  window.viewWords = function () {
+    const h = viewWordsLt0.apply(this, arguments), lane = ltLaneOf();
+    return lane ? ltCard(lane) + h : h;
+  };
   // FAM_TALK_v1：想找人說說（文案審查 245）。她那頁 viewTalk 的家人版：沒有學校輔導室、沒有「讓爸爸知道」那張卡（那顆按鈕會叫後端寄信），所以只動前端、不記錄。
   OWN_TABS.push('talk'); OWN_CARDS.push('talk', 'talkEntry');
   window.viewTalk = () => window.card('talk', `<div class="card"><h2 style="margin:0">🫶 想找人說說</h2>
