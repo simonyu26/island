@@ -246,6 +246,20 @@
   .lkrow .lkon { display: inline-flex; align-items: center; color: var(--plum); font-weight: bold; }
   .lkrow button.off { background: #f7f1e5; color: #5f5a55; border: 1px dashed #d8d4ce; opacity: 1; }
   .lknew { display: inline-block; margin-left: 4px; padding: 0 6px; border-radius: 8px; background: var(--plum); color: #fff; font-size: 12px; line-height: 18px; vertical-align: 2px; }
+  .wrow { display: flex; align-items: center; gap: 10px; min-height: 72px; flex-wrap: nowrap; border-top: 1px solid #ece7de; padding: 8px 0; }   /* WEAR1_v1 */
+  .wrow:first-of-type { border-top: 0; }
+  .wrow .wname { flex: 1; min-width: 0; }
+  .wrow button { flex: none; min-height: 44px; padding: 6px 12px; white-space: nowrap; }
+  .wimg { width: 48px; height: 48px; flex: none; display: block; }
+  button.off { background: #f7f1e5; color: #5f5a55; border: 1px dashed #d8d4ce; opacity: 1; }
+  .wgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+  .wtile { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 96px; padding: 8px 4px; background: #fff; color: var(--ink); border: 1px solid #d8d4ce; border-radius: 12px; font-size: 13px; }
+  .wtile { position: relative; }
+  .wtile > span { white-space: nowrap; max-width: 100%; }
+  .wtile.on { background: #ead1dc; border: 2px solid var(--plum); }
+  .wtile.on::after { content: '✓'; position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; line-height: 18px; text-align: center; font-size: 12px; font-weight: 700; color: #fff; background: var(--plum); border-radius: 50%; }
+  @media (max-width: 340px) { .wtile { font-size: 12px; padding: 8px 2px; } }   /* 320 寬：六個字的名稱不換行 */
+  .wtile small { color: #5f5a55; font-size: 12px; }
   .pill { display: inline-block; background: var(--plum-light); color: var(--plum); border-radius: 8px; padding: 2px 8px; margin: 2px 4px 2px 0; font-size: 13px; }
   .rc-slot { margin-top: 4px; } .rc-slot:empty { display: none; }
   .rc-entry { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 44px; box-sizing: border-box; padding: 8px 10px; border-radius: 12px; background: var(--plum-light); color: var(--plum); font-size: 14px; cursor: pointer; }
@@ -625,12 +639,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.62';
+const APP_VERSION = '2.52.63';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.63', date: '2026-12-14', fam: [0, 1, 3], guide: ['我的家', '島の屋台（素材與料理）'], items: ['👕 商店多了「衣物店」，可以用島幣買衣物。', '🪡 屋台多了「手作工房」，用竹籃裡的素材做衣物。', '🪝 「我的家」的「房間」最下面多了衣櫃，收著你有的衣物；點一件，可以送給島民。', '🪝 家人自己的島：「我的家」的「房間」最下面多了衣櫃，收著你有的衣物。', '🔒 家人看你的帳本時，只看得到一筆「👕 買衣物」和花了幾枚島幣，看不到買了什麼、做了什麼、送給了誰。'] },   // WEAR1_v1
   { v: '2.52.62', date: '2026-12-13', fam: [1], guide: ['Boss 戰'], items: ['📝 「大考」頁多了「段考成績」：學校段考的分數，選考試那天的日期就能補記，不用當天填。只記分數；每次段考經驗值 +50，考試日期相隔 3 天內的算同一次，不會影響 Boss 戰和島民等級。你在「誰看得到什麼」打開「大考成績」的家人，也看得到段考分數，但看不到考試名稱。', '📊 家人自己的島：看島主的大考成績時，也看得到島主記的學校段考分數，看不到考試名稱。'] },   // SCHOOLEXAM_v1
   { v: '2.52.61', date: '2026-12-13', minor: true, guide: '無', items: ['🛠️ 商店和屋台的程式整理了一下，畫面和用法都沒有變。'] },   // SEASON_SHOP_v1
   { v: '2.52.60', date: '2026-12-12', fam: true, guide: '無', items: ['💤 家人自己的島：多了「睡眠」和「身體測量」兩個工具，睡眠記上床和起床的時間，身體測量記體重、血壓這些數字。在「修改我的島」裡可以打開或關掉。在 App 裡只有你自己看得到。'] },   // SLEEP_BODY_v1
@@ -1117,6 +1132,7 @@ function kizunaOf(save, itemsByRow, today) {
   // 導師（v2.28）：上一講 +2、寫心得 +0.5；第二本書（kongming2）算同一位老師
   const ls = (save.wisdom && save.wisdom.lessons) || {};
   Object.keys(ls).forEach(b => Object.keys(ls[b] || {}).forEach(n => { const L = ls[b][n]; if (!L || !L.at) return; const d = String(L.at).slice(0, 10), t = 't:' + b.replace(/2$/, ''); add(t, d, 'lesson', 2); if (L.note) add(t, d, 'note', 0.5); }));
+  wearGiftPairs(save).forEach(g => add(g.to, g.at, 'food', 2, 2));   // WEAR1_v1：送衣物，同一位同一件第一次 +2，和送料理共用單日上限 2
   const seen = {}; (save.purchases || []).forEach(p => { if (!p.furniture || !SUBJECTS.includes(p.for) || seen[p.for + p.furniture]) return; seen[p.for + p.furniture] = 1; add(p.for, p.date, 'gift', 2); });
   const ex0 = addD(EXAM_DATES[0], -30), ex1 = addD(mondayOf(EXAM_DATES[0]), 6);
   // 每週計畫排了哪幾科（含待定項目的候選科目）；沒有計畫的週，所有科目都不遞減
@@ -1675,7 +1691,7 @@ function coinBook() {
   Object.keys(save).filter(k => k.startsWith('xq:') && save[k] && save[k].done && save[k].tier).forEach(k => { const q = save[k]; add('xq', q.coins || 0, String(q.at || q.date || coinTpe(k.slice(3))).slice(0, 10)); });
   Object.keys(D.exWeeks || {}).forEach(w => { if (D.exWeeks[w] >= EX_GOAL) add('ex', 3, w); });   // 一週算在星期一那一天
   (D.paperSessions || []).forEach(ss => { if (ss.paid) add('paper', ss.coins || 0, ss.date); });
-  (save.purchases || []).filter(p => !RETIRED_FURN.includes(p.furniture)).forEach(p => add('spent', -(Number(p.price) || 0), p.date));
+  (save.purchases || []).filter(p => !RETIRED_FURN.includes(p.furniture)).forEach(p => add(p.wear ? 'wear' : 'spent', -(Number(p.price) || 0), p.date));   // WEAR1_v1：衣物獨立一列
   Object.keys(save).filter(k => k.startsWith('craft:') && save[k]).sort().forEach(k => (save[k].log || []).forEach(e => {
     if (e.t === 'buy') add('mat', -(Number(e.n) || 0) * MAT_PRICE, e.at);
     if (e.t === 'sell') add('sell', Number(e.price) || 0, e.at);
@@ -1689,7 +1705,7 @@ const COIN_ROWS = [
   { k: 'gift', ic: '🎁', name: '開島禮物', inn: 1 }, { k: 'fromXp', ic: '⭐', name: '經驗值換來的', inn: 1 }, { k: 'xq', ic: '⚔️', name: '挑戰任務答對', inn: 1 },
   { k: 'ex', ic: '🏃', name: '運動達標', inn: 1 }, { k: 'paper', ic: '⛵', name: '紙本檢討', inn: 1 }, { k: 'sell', ic: '💰', name: '收購賣得', inn: 1 },
   { k: 'bankOut', ic: '🏦', name: '從銀行領出', inn: 1 }, { k: 'etfSell', ic: '📈', name: '賣出股票入帳', inn: 1 },   // BANK_ETF_v1
-  { k: 'spent', ic: '🛍️', name: '在商店花掉' }, { k: 'mat', ic: '🧺', name: '素材櫃花掉' }, { k: 'bankIn', ic: '🏦', name: '存進銀行' }, { k: 'etfBuy', ic: '📈', name: '買進股票' }];
+  { k: 'spent', ic: '🛍️', name: '在商店花掉' }, { k: 'wear', ic: '👕', name: '買衣物' }, { k: 'mat', ic: '🧺', name: '素材櫃花掉' }, { k: 'bankIn', ic: '🏦', name: '存進銀行' }, { k: 'etfBuy', ic: '📈', name: '買進股票' }];
 let coinScope = 'month', goalEdit = null, goalMsg = '';
 function coinSums(month) {
   const c = D.coinParts, o = {};
@@ -3976,8 +3992,9 @@ function viewHouse() {
       <div class="speech" style="margin-top:10px"><b>${esc(vr.name)}</b>來作客：${esc(vline)}</div>
       ${isFamily() ? '' : draft.arrange ? arrangeHtml() : `<button class="ghost" style="width:100%;margin-top:10px" onclick="draft.arrange=true;draft.pick=null;render()">🧩 自己擺家具</button>`}
       <div class="muted" style="margin-top:6px">${curRoom() === 'me' ? `${roomsOpen().length > 1 ? '客廳' : '房間'}可以擺 ${tier.slots} 件家具，房子越大擺越多。` : `這間可以擺 ${ROOM_SLOTS} 件家具。`}買家具、把家具擺出來或收起來，在「🛒 家具店」和「🏅 收藏」。${roomsOpen().length > 1 ? '擺出來的家具會放進你最後打開的那一間，一件家具一次只會在一間。' : ''}</div></div>
-    ${visitRow('me')}`
-      : houseTab === 'shop' ? furnShop('me') + `<div class="row" style="margin-bottom:10px"><button class="ghost grow" onclick="houseTab='room';render();window.scrollTo(0,0)">🛋️ 回房間看看擺好的樣子</button></div>`
+    ${visitRow('me')}
+    ${card('wardrobe', wardrobeCard())}`
+      : houseTab === 'shop' ? furnShop('me') + card('wearShop', wearShopCard()) + `<div class="row" style="margin-bottom:10px"><button class="ghost grow" onclick="houseTab='room';render();window.scrollTo(0,0)">🛋️ 回房間看看擺好的樣子</button></div>`
       : furnRewards() + `<div class="card"><h3>🏅 徽章</h3><div class="badges">${D.badges.map(b =>
       `<div class="badge ${b.ok ? '' : 'locked'}"><span class="ic">${b.ic}</span>${esc(b.name)}</div>`).join('')}</div></div>`}
     <div class="row"><button class="ghost grow" onclick="go('home')">回到小島 🏝️</button></div>`;
@@ -4791,6 +4808,7 @@ function matsOf(save, itemsByRow, today) {
     if (e.t === 'swap') { if (swapOk(e.from, e.to)) { used[e.from] = (used[e.from] || 0) + SWAP_N; swapIn[e.to] = (swapIn[e.to] || 0) + 1; swaps.push(e); } return; }   // MAT_SWAP_v1
     if (e.t === 'sell' || e.t === 'sellx') { sold[e.dish] = (sold[e.dish] || 0) + 1; return; }   // WEEKBUY_v1：本週收購賣掉的也扣存量
     if (e.t === 'gift') { gifted[e.dish] = (gifted[e.dish] || 0) + 1; gifts.push(e); return; }
+    if (e.t === 'sew') { const w = wearOf(e.wear); if (w && w.use) Object.keys(w.use).forEach(m => used[m] = (used[m] || 0) + w.use[m]); return; }   // WEAR1_v1 手作工房
     const d = e.t === 'cook' && dishOf(e.dish); if (!d) return;
     cooked[d.id] = (cooked[d.id] || 0) + 1; cooks.push(e);
     Object.keys(d.use).forEach(m => used[m] = (used[m] || 0) + d.use[m]);
@@ -5033,6 +5051,104 @@ function yataiLine() {
     '料理大多要兩三個街區的素材，哪個街區最近比較少去，就去那裡逛逛吧。'];
   return lines[(daySeed() + n) % lines.length];
 }
+/* WEAR1_v1 衣物第一段：商店買（島幣）、手作工房做（素材）、送五位島民、收進 2D 衣櫃；第一段不能穿。
+   存檔：買＝purchases 的 wear 欄；做＝craft:月 { t:'sew', wear, at, id }；送＝{ t:'wgift', wear, to, at }（不用 t:'gift'：那一個 t 到處都當料理算）；衣櫃不存，買的＋做的－送出的。
+   後端 Coins.gs WEAR_／WEAR_USE_／wearOwn_／giftWear 照同一套（價錢和材料兩邊要一樣）。 */
+const WEAR_START = '2026-12-14';   // 送衣物從上線日起才算交情，之前的分數逐字不變
+const WEARS = [
+  { id: 'w-tee', n: '島嶼 T 恤', q: '件', d: '印著小島的棉 T', price: 4 }, { id: 'w-hoodie', n: '連帽外套', q: '件', d: '晚上在家時披著', price: 6 },
+  { id: 'w-hanten', n: '鋪棉半纏', q: '件', d: '日本冬天在家穿的鋪棉短外套', price: 8 }, { id: 'w-scarf', n: '毛線圍巾', q: '條', d: '冬天的海風很冷', price: 5 },
+  { id: 'w-beanie', n: '毛線帽', q: '頂', d: '耳朵不會被風吹得冰冰的', price: 4 }, { id: 'w-cap', n: '棒球帽', q: '頂', d: '出門曬太陽時戴', price: 4 },
+  { id: 'w-mitten', n: '毛線手套', q: '雙', d: '早上騎車手不會冷', price: 4 }, { id: 'w-slipper', n: '藍白拖', q: '雙', d: '台灣人的家居鞋', price: 3 },
+  { id: 'w-geta', n: '木屐', q: '雙', d: '走起來喀啦喀啦響', price: 5 }, { id: 'w-tote', n: '帆布袋', q: '個', d: '買菜、裝書都剛剛好', price: 4 },
+  { id: 'w-tenugui', n: '紫蘇染頭巾', q: '條', d: '日本的棉布手巾，可以綁在頭上', use: { cloth: 1, shiso: 1 } },
+  { id: 'w-teabag', n: '茶香小布包', q: '個', d: '裝了一點茶葉的小布包，放在包包裡', use: { cloth: 1, tea: 1 } },
+  { id: 'w-kasa', n: '竹編斗笠', q: '頂', d: '用竹葉編的帽子，太陽大的時候戴', use: { bamboo: 1, cloth: 1 } },
+  { id: 'w-hgeta', n: '檜木屐', q: '雙', d: '檜木做的木屐，走起來有木頭的香味', use: { hinoki: 1, cloth: 1 } },
+  { id: 'w-brooch', n: '螢石陶土胸針', q: '個', d: '陶土捏的小胸針，嵌了一小塊螢石', use: { clay: 1, fluorite: 1 } },
+  { id: 'w-hakka', n: '客家花布包', q: '個', d: '客家的大花布縫成的包包', use: { cloth: 2 } }];
+const WEAR_THANKS = [['敬人', '收下了。用得上的東西就是好東西。謝謝。'], ['嵐', '哎呀～人家收到了！謝謝你想到人家，很開心喔。'], ['茨', '報告！收到了！本人會好好使用，謝謝！'],
+  ['真希', '喔，不錯嘛。我收下了，謝了。'], ['柊', '欸，給我的嗎？謝啦！我會好好用的。']];
+function wearOf(id) { return WEARS.find(w => w.id === id) || null; }
+function wearImg(w) { return `<img class="wimg" loading="lazy" decoding="async" src="wear/${w.id}.svg" width="48" height="48" alt="">`; }
+// 衣櫃（和後端 wearOwn_ 同公式）：買的＋做的－送出的；同一個 id 只算一次
+function wearOwn() {
+  const save = S.save || {}, have = {}, giftToday = {}, seen = {}, add = (id, n) => { have[id] = (have[id] || 0) + n; };
+  (save.purchases || []).forEach(p => { if (p && p.wear && wearOf(p.wear)) add(p.wear, 1); });
+  Object.keys(save).filter(k => k.startsWith('craft:')).sort().forEach(k => ((save[k] && save[k].log) || []).forEach(e => {
+    if (!e) return;
+    if (e.id) { if (seen[e.id]) return; seen[e.id] = 1; }
+    if (e.t === 'sew' && wearOf(e.wear) && wearOf(e.wear).use) add(e.wear, 1);
+    if (e.t === 'wgift' && wearOf(e.wear)) { add(e.wear, -1); if (e.at === S.today) giftToday[e.to] = 1; }
+  }));
+  Object.keys(have).forEach(id => { have[id] = Math.max(0, have[id]); });
+  return { have, giftToday };
+}
+// 送衣物的交情：同一位島民同一件只算第一次（+2，和送料理共用「送禮單日上限 2」，所以 kizunaOf 用 food 這一類）
+function wearGiftPairs(save) {
+  const out = [], seen = {};
+  Object.keys(save).filter(k => k.startsWith('craft:')).sort().forEach(k => ((save[k] && save[k].log) || []).forEach(e => {
+    if (!e || e.t !== 'wgift' || !e.at || e.at < WEAR_START || !SUBJECTS.includes(e.to) || !wearOf(e.wear) || seen[e.to + ':' + e.wear]) return;
+    seen[e.to + ':' + e.wear] = 1; out.push({ to: e.to, at: e.at });
+  }));
+  return out;
+}
+function canSew(w) { return !!w.use && Object.keys(w.use).every(m => (D.mats.have[m] || 0) >= w.use[m]); }
+let wearBusy = false;
+function wearShopCard() {
+  const rows = WEARS.filter(w => w.price).map(w => { const short = D.coins < w.price;
+    return `<div class="wrow">${wearImg(w)}<div class="wname"><b>${esc(w.n)}</b><div class="muted" style="font-size:12px">${esc(w.d)}</div><span class="pill" style="margin-top:2px">🪙 ${w.price}</span></div>
+      ${isFamily() ? '' : short || wearBusy ? `<button class="ghost off" disabled>${short ? '還差 🪙 ' + (w.price - D.coins) : '買'}</button>` : `<button onclick="buyWear('${w.id}')">買</button>`}</div>`; }).join('');
+  return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">👕 衣物店</h3><span class="muted">你有 🪙 ${D.coins}</span></div>${rows}
+    <div class="muted" style="margin-top:8px;font-size:13px">有些衣物要在 <a href="#" onclick="go('yatai');return false">🪡 手作工房做 ›</a></div></div>`;
+}
+async function buyWear(id) {
+  const w = wearOf(id); if (!w || !w.price || D.coins < w.price || wearBusy || isFamily()) return;
+  if (!confirm('用 ' + w.price + ' 枚島幣買「' + w.n + '」？')) return;
+  wearBusy = true; render();
+  try { await flush(); S = await call('buy', { name: '衣物・' + w.n, price: w.price, wear: w.id }, D.coins); D = derive(S); toast('買了' + w.n + '，放進衣櫃了'); }
+  catch (e) { toast('沒買成：' + (e.message || e)); }
+  wearBusy = false; render();
+}
+function wearWorkCard() {
+  const M = D.mats, fam = isFamily();
+  const rows = WEARS.filter(w => w.use).map(w => { const ok = canSew(w), ms = Object.keys(w.use);
+    const pills = ms.map(m => { const has = (M.have[m] || 0) >= w.use[m]; return `<span class="pill" style="white-space:nowrap;${has ? '' : 'opacity:.6'}">${MATS[m].ic}${MATS[m].n} ×${w.use[m]}${has ? ' ✓' : '（沒有）'}</span>`; }).join(' ');
+    const miss = ms.filter(m => (M.have[m] || 0) < w.use[m]).map(m => MATS[m].n).join('、');
+    return `<div class="wrow">${wearImg(w)}<div class="wname"><b>${esc(w.n)}</b><div class="muted" style="font-size:12px">${esc(w.d)}</div><div style="margin-top:2px">${pills}</div></div>
+      ${fam ? '' : ok ? `<button onclick="sewWear('${w.id}')">做</button>` : `<button class="ghost off" disabled>還缺${esc(miss)}</button>`}</div>`; }).join('');
+  return `<div class="card"><h3 style="margin:0">🪡 手作工房</h3><div class="muted" style="font-size:13px">用竹籃裡的素材做衣物。做好的收進「我的家」的衣櫃。</div>${rows}</div>`;
+}
+function sewWear(id) {
+  const w = wearOf(id); if (!w || !canSew(w) || isFamily()) return;
+  const month = S.today.slice(0, 7), k = 'craft:' + month, e = { t: 'sew', wear: id, at: S.today, id: craftId() };
+  const cur = S.save[k] || { log: [] }; S.save[k] = { log: (cur.log || []).concat([e]) }; D = derive(S);
+  queueSave(k + ':' + Date.now(), 'saveCraft', month, e);
+  toast(w.n + '做好了！'); render();
+}
+function wardrobeCard() {
+  const o = wearOwn(), list = WEARS.filter(w => (o.have[w.id] || 0) > 0), can = !isFamily() && !ownMode();
+  const sel = can && draft.wear && o.have[draft.wear] > 0 ? wearOf(draft.wear) : null, th = draft.wthanks;
+  const tiles = list.map(w => can ? `<button class="wtile${sel && sel.id === w.id ? ' on' : ''}" aria-pressed="${sel && sel.id === w.id ? 'true' : 'false'}" onclick="draft.wear='${w.id}';draft.wthanks=null;render()">${wearImg(w)}<span>${esc(w.n)}</span><small>${o.have[w.id]} ${w.q}</small></button>`
+    : `<div class="wtile">${wearImg(w)}<span>${esc(w.n)}</span><small>${o.have[w.id]} ${w.q}</small></div>`).join('');
+  const btn = s => { const r = resident(s); return o.giftToday[s] ? `<button class="ghost off" disabled>${r.pic} ${esc(r.name)}<span style="font-size:12px">・今天收過了</span></button>`
+    : `<button class="ghost" ${wearBusy ? 'disabled' : ''} onclick="giftWearNow('${s}')">${r.pic} ${esc(r.name)}</button>`; };
+  const who = sel ? `<div style="margin-top:10px"><b>要把${esc(sel.n)}送給誰？</b></div><div class="row" style="gap:6px;margin-top:4px">${SUBJECTS.map(btn).join('')}</div>` : '';
+  const thanks = th ? `<div class="row" style="margin-top:10px;flex-wrap:nowrap;align-items:flex-start"><span style="font-size:28px">${th.pic}</span><div class="speech grow" style="font-size:14px"><b>${esc(th.name)}</b>：${esc(th.line)}</div></div>` : '';
+  return `<div class="card"><h3 style="margin:0">🪝 衣櫃</h3>
+    ${list.length ? `<div class="wgrid">${tiles}</div>${can && !sel ? '<div class="muted" style="margin-top:6px;font-size:13px">點一件衣物，可以送給島民（每位一天收一件）。</div>' : ''}${who}${thanks}`
+      : '<div class="muted" style="margin-top:6px">衣櫃還空著。衣物店和手作工房都找得到衣物。</div>'}</div>`;
+}
+async function giftWearNow(to) {
+  const w = wearOf(draft.wear); if (!w || !SUBJECTS.includes(to) || wearBusy || isFamily() || ownMode()) return;
+  wearBusy = true; render();
+  try {
+    await flush(); S = await call('giftWear', w.id, to); D = derive(S);
+    const r = resident(to), hit = WEAR_THANKS.find(x => r.name.indexOf(x[0]) >= 0);
+    draft.wthanks = { pic: r.pic, name: r.name, line: hit ? hit[1] : '謝謝你，我收下了。' }; draft.wear = null;
+  } catch (err) { toast('沒送成：' + (err.message || err)); }
+  wearBusy = false; render();
+}
 function viewYatai() {
   const kp = keeperOf('yatai'), daily = S.save['daily:' + S.today], fam = isFamily(), M = D.mats;
   const basket = ['國', '英', '數', '自', '社', '智', '季'].map(s => { const ms = Object.keys(MATS).filter(m => MATS[m].s === s && ((M.got[m] || 0) > 0 || (M.have[m] || 0) > 0));
@@ -5055,6 +5171,7 @@ function viewYatai() {
     ${fam || ownMode() ? '' : swapHtml()}
     <div class="card"><h3>📜 食譜</h3>${menu}${(u => u ? `<div class="item" style="opacity:.55"><span class="avatar" style="filter:grayscale(1)">❔</span><div class="name"><b>還有幾道料理沒學會</b><div class="muted">拿到其中一種素材，店主就會教你</div></div></div>` : '')(DISHES.filter(d => !knowDish(d) && inWin(d)).length)}</div>
     ${done.length || draft.thanks ? `<div class="card"><h3>🍱 做好的料理</h3>${giftHtml(done, !fam && !ownMode())}</div>` : ''}
+    ${card('wearWork', wearWorkCard())}
     <div class="row"><button class="ghost grow" onclick="go('home')">回到小島 🏝️</button>${kp && !fam ? `<button class="ghost" onclick="openKeeper('yatai')">${kpPic(kp)} 店主設定</button>` : ''}</div>`;
 }
 // 送料理給島民和已經開門的智慧島老師（v2.50.1）：每位一天一份，後端檢查；不給島幣、經驗值、素材，只加交情

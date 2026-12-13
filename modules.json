@@ -84,6 +84,7 @@
     "getIsles",
     "getState",
     "giftDish",
+    "giftWear",
     "gramCards",
     "gramGet",
     "gramMark",
@@ -178,6 +179,9 @@
     "talkEntry",
     "timeline",
     "version",
+    "wardrobe",
+    "wearShop",
+    "wearWork",
     "xpEx"
    ],
    "default": {
