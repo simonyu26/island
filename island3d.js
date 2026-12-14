@@ -1005,6 +1005,7 @@
       laneLineSpec = [];
     }
     // 島民頭像與名牌
+    walkList = null;   // WALK_v1：名牌重做後重新找會走的頭像
     SUBJECTS.forEach(s => {
       if (isOff(s)) return;
       const r = ctx.resident(s), gr = ctx.grade(s);
@@ -2309,6 +2310,58 @@
       if (BG() !== 'sea') { camera.position.copy(new THREE.Vector3(0, 9, 26).normalize().multiplyScalar(Math.min(60, d * 1.2))); controls.maxDistance = 64; }   // 浮島：鏡頭低一點、遠一點，看得到島底下
     }
   }
+  // ---------- WALK_v1 島民散步（爸爸 11/2 選擇卡）：頭像在自己那條街和鄰街之間慢慢走，名牌留街中央 ----------
+  // walkPos 是純函式（搬運 CARRY 共用）：科目、時間 t（秒）、ctx.bond 的鄰街 → { x, z, moving }
+  let walkList = null;
+  function walkHour() { return window.WALK_HOUR ? window.WALK_HOUR() : new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000).getHours(); }   // 台北時間
+  function walkHash(s, n, k) { let x = 2166136261; const str = s + ':' + n + ':' + k; for (let i = 0; i < str.length; i++) x = Math.imul(x ^ str.charCodeAt(i), 16777619); x ^= x >>> 13; x = Math.imul(x, 1274126177); return ((x ^ (x >>> 16)) >>> 0) / 4294967296; }
+  function walkNeighbours(s) {
+    const out = [], bond = window.WALK_BOND || (ctx && ctx.bond) || {};   // WALK_BOND：測試用，蓋掉 ctx.bond
+    Object.keys(bond).forEach(k => { if (k.length < 2 || !(bond[k] > 0)) return; const o = k[0] === s ? k[1] : k[1] === s ? k[0] : null; if (o && o !== s && anchors[o] && out.indexOf(o) < 0) out.push(o); });
+    return out.sort();
+  }
+  function walkSpot(s, n, nbrs) {
+    const c = anchors[s];
+    if (nbrs.length && walkHash(s, n, 4) < 0.3 && walkHash(s, n - 1, 4) >= 0.3) {   // 拜訪鄰街（前一個落點不是拜訪才會去，所以拜訪完一定回自己街）
+      const m = nbrs[Math.floor(walkHash(s, n, 5) * nbrs.length) % nbrs.length], cm = anchors[m];
+      const dx = c.x - cm.x, dz = c.z - cm.z, L = Math.hypot(dx, dz) || 1;
+      return { x: cm.x + dx / L, z: cm.z + dz / L };
+    }
+    const a = walkHash(s, n, 6) * Math.PI * 2, r = 0.6 + 0.5 * walkHash(s, n, 7);
+    return { x: c.x + Math.cos(a) * r, z: c.z + Math.sin(a) * r };
+  }
+  function walkPos(s, t) {
+    const c = anchors[s]; if (!c) return null;
+    const nbrs = walkNeighbours(s), dw = 20 + 20 * walkHash(s, 0, 1), ds = 20 + 20 * walkHash(s, 0, 2), P = dw + ds, tt = t + P * walkHash(s, 0, 3);
+    const n = Math.floor(tt / P), u = tt - n * P, B = walkSpot(s, n, nbrs);
+    if (u >= dw) return { x: B.x, z: B.z, moving: false };
+    const A = walkSpot(s, n - 1, nbrs), f = u / dw, r = 0.15, e = f < r ? f * f / (2 * r * (1 - r)) : f > 1 - r ? 1 - (1 - f) * (1 - f) / (2 * r * (1 - r)) : (f - r / 2) / (1 - r);   // 起步、停步各 15% 緩衝，中間等速（最快速度只比平均快 18%）
+    return { x: A.x + (B.x - A.x) * e, z: A.z + (B.z - A.z) * e, moving: true };
+  }
+  function walkTick(dt, now) {
+    if (!ctx || !buildLayer) return;
+    const K = window.WALK_TS || 1; dt *= K; now *= K;   // WALK_TS：給美術錄影用的快轉倍數（正式版沒人設，等於 1）
+    if (!walkList) walkList = buildLayer.children.filter(m => m.userData.subject && m.children.length === 2 && m.children[0].userData && m.children[0].userData.avatar);
+    if (CALM || ctx.walkOff || window.WALK_OFF) return;
+    if (window.FpsGuard && FpsGuard.level() >= 2) return;   // 降級時停在原地
+    const h = walkHour(), night = h >= 19 || h < 5;
+    for (const g of walkList) {
+      const s = g.userData.subject, av = g.children[0], c = anchors[s]; if (!c) continue;
+      let tx = c.x, tz = c.z, mv = false;
+      if (!night) { const p = walkPos(s, now); if (p) { tx = p.x; tz = p.z; mv = p.moving; } }
+      const w = av.userData.w || (av.userData.w = { x: tx, z: tz });   // 第一幀直接放到位置
+      const dx = tx - w.x, dz = tz - w.z, d = Math.hypot(dx, dz), step = 1.1 * dt;
+      if (d <= step) { w.x = tx; w.z = tz; } else { w.x += dx / d * step; w.z += dz / d * step; mv = true; }
+      const away = Math.hypot(w.x - c.x, w.z - c.z);
+      av.position.set(w.x, c.y - 0.9 * Math.min(1, away / 0.7) + (mv ? Math.abs(Math.sin(now * 7)) * 0.06 : 0), w.z); av.userData.ox = 0;
+    }
+    for (let i = 0; i < walkList.length; i++) for (let j = i + 1; j < walkList.length; j++) {   // 兩位以上同街：頭像左右錯開，不互相蓋住（只動顯示位置，不動 w）
+      const a = walkList[i].children[0], b = walkList[j].children[0], d = Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z);
+      if (d < 1.0) { const k = (1 - d / 1.0) * 0.4; a.userData.ox = (a.userData.ox || 0) - k; b.userData.ox = (b.userData.ox || 0) + k; }
+    }
+    for (const g of walkList) { const av = g.children[0]; if (av.userData.ox) av.position.x += av.userData.ox; }
+  }
+  function walkState() { return (walkList || []).map(g => ({ s: g.userData.subject, x: g.children[0].position.x, y: g.children[0].position.y, z: g.children[0].position.z, lx: g.children[1].position.x, ly: g.children[1].position.y, lz: g.children[1].position.z })); }
   function loop() {
     if (!renderer.domElement.isConnected) { running = false; return; }
     if (document.hidden) { setTimeout(() => requestAnimationFrame(loop), 1000); return; }
@@ -2317,6 +2370,7 @@
     animateSea(now);
     if (HQ && shadowOn && (shadowDirty || popping.length || now - lastShadow > 1)) { if (shadowDirty) shadowize(); renderer.shadowMap.needsUpdate = true; lastShadow = now; shadowDirty = false; }
     spinners.forEach(sp => { sp.m.rotation[sp.axis] += sp.v * dt; });
+    walkTick(dt, now);   // WALK_v1
     if (ferryBoat) { ferryBoat.position.y = 1.1 + Math.sin(now * 1.3) * 0.05; ferryBoat.rotation.z = Math.sin(now * 0.9) * 0.02; }   // AIRSHIP_v1：飛船輕輕上下晃
     if (ferryShadow) { ferryShadow.visible = !!(water && water.visible); if (ferryShadow.visible) { ferryShadow.position.y = waterY + 0.13; ferryShadow.material.color.copy(water.material.color).multiplyScalar(0.82); } }
     popping = popping.filter(p => {
@@ -2404,5 +2458,5 @@
   // 12/10 搬建物的介面（PLACE_PICK_v1）：placeAnchor(key, arg) 回傳那個地方的錨點 group；只改它的 position／rotation.y，改完呼叫 placesMoved()
   function placeAnchor(key, arg) { const t = tags.find(x => x.key === key && (arg == null || x.arg === arg)); return t ? t.anchor : null; }
   function placesMoved() { scene.updateMatrixWorld(true); tagDirty = true; placeDeclutter.mark(); }
-  window.Island3D = { HQ, mount, tagsAt, flying: () => !!flyAnim, placeAnchor, placesMoved, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
+  window.Island3D = { HQ, walkPos: (s, t) => walkPos(s, t), walkState, mount, tagsAt, flying: () => !!flyAnim, placeAnchor, placesMoved, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
 })();
