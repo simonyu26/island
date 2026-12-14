@@ -373,6 +373,8 @@
   .fsvg { display: inline-block; width: 1.3em; height: 1.3em; vertical-align: -.25em; }   /* DISH1_v1 料理 SVG：和 emoji 同一個位置同一個大小 */
   .fsvg svg { width: 100%; height: 100%; display: block; }
   .avatar .fsvg { width: 1.5em; height: 1.5em; vertical-align: middle; }
+  .dishhk { position: absolute; right: -8px; bottom: -6px; width: 24px; height: 24px; font-size: 12px; background: rgba(255,255,255,.75); }   /* SEASON12_v1 美術：24px 朱色，壓在菜圖示右下角 */
+  .board { background: #2f2a26; color: #f7f1e5; border-radius: 12px; padding: 10px 14px; margin: 8px 0; font-size: 15px; }   /* SEASON12_v1 美術：墨底、生成り字 */
   .hanko { display: inline-flex; width: 30px; height: 30px; border: 2px solid #c0392b; border-radius: 50%; color: #c0392b; font-weight: 700; align-items: center; justify-content: center; transform: rotate(-8deg); }
   .greet { position: fixed; inset: 0; background: rgba(60, 20, 45, .35); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; animation: fadeIn .3s; }
   .greet-card { background: #fff; border-radius: 24px; padding: 22px 18px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.2); animation: popIn .45s cubic-bezier(.2,1.4,.4,1); }
@@ -639,12 +641,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.65';
+const APP_VERSION = '2.52.66';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.66', date: '2026-12-15', fam: [1, 2, 3, 4, 5], guide: ['和島民的絆', '島の屋台（素材與料理）'], items: ['🍋 屋台多了一種季節素材，柚子。在當季完成計畫格，偶爾會有島民塞給你一個。', '🍋 家人自己的島：屋台多了一種季節素材，柚子。在當季完成一個項目，偶爾會有島民塞給你一個。', '🍵 屋台多了一道隨季節的料理：柚子茶。', '🔖 屋台的食譜上，做過的料理會在圖旁邊蓋一個「初」字章。', '📋 屋台的食譜上方多了一塊黑板，寫這個時節的料理。', '🏮 碼頭邊的屋台會跟著季節換暖簾，檯面上也會擺一點小東西。', '🎁 交情到「好夥伴」的島民，那天和你有來往的話，偶爾會送你一個稀有素材，同一位島民最多兩個星期送一次。送的那天，絆の手帖會記下一行。'] },   // KIZUNA_GIFT_v1
   { v: '2.52.65', date: '2026-12-15', fam: [1, 2], guide: '無', items: ['🚶 島民會在自己的街區裡慢慢散步了：走一會、停一會，有跨科連結的島民，還會到隔壁街區逛逛。19:00 到隔天 5:00，大家會回到街區中央。點島民，一樣可以聊天。', '🚶 家人自己的島：島民會在自己住的地方附近慢慢散步了：走一會、停一會。19:00 到隔天 5:00，大家會回到中央。點島民，一樣可以聊天。', '⏸️ 設定了減少動態效果，或手機跑起來比較吃力時，島民會停在原地。'] },
   { v: '2.52.64', date: '2026-12-14', fam: true, guide: ['外語街區計時'], items: ['⏱️ 家人自己的島：外語街區的單字巷、閱讀巷、文法巷多了「計時」，按「開始計時」練習，按「停止計時」就把這次的時間記進專心時間。'] },
   { v: '2.52.63', date: '2026-12-14', fam: [0, 1, 3], guide: ['我的家', '島の屋台（素材與料理）'], items: ['👕 商店多了「衣物店」，可以用島幣買衣物。', '🪡 屋台多了「手作工房」，用竹籃裡的素材做衣物。', '🪝 「我的家」的「房間」最下面多了衣櫃，收著你有的衣物；點一件，可以送給島民。', '🪝 家人自己的島：「我的家」的「房間」最下面多了衣櫃，收著你有的衣物。', '🔒 家人看你的帳本時，只看得到一筆「👕 買衣物」和花了幾枚島幣，看不到買了什麼、做了什麼、送給了誰。'] },   // WEAR1_v1
@@ -1102,6 +1105,7 @@ function isBoss(name) { return /歷屆|模卷|會考|學測/.test(name); }
 // 交情（v2.27）：她和每位島民、島民兩兩之間各記 0～100 分，前台只看六個等級（不顯示分數、不排行）。
 // 全部照日期從存檔重算：每天每位最多 +4，3 天沒互動起（第 4 天）每天 −1，會考那週暫停降低。作客、回信存 like:<科>:<日期>
 // v2.31（爸爸 2026-10-26）：那週計畫沒排的科目不遞減；等級只升不降（分數會變淡，只在語氣上「想你」）；會考前一個月到會考那週整段不遞減
+const KZ_GIFT_START = '2026-12-15';   // KIZUNA_GIFT_v1 上線日起才算，之前的日子不補送
 const GIFT_START = '2026-11-07';   // 送料理從上線日起才算交情，之前的分數逐字不變
 const KZ_LV = [0, 10, 25, 45, 65, 85], KZ_NAME = ['はじめまして', '顔見知り', '聊得來', '好朋友', '好夥伴', '一生的朋友'];
 function kzLevel(score) { let i = 0; while (i < 5 && score >= KZ_LV[i + 1]) i++; return i; }
@@ -1145,16 +1149,18 @@ function kizunaOf(save, itemsByRow, today) {
   const fades = (who, d) => who.startsWith('t:') || (who.length === 1 ? plannedIn(mondayOf(d), who) : plannedIn(mondayOf(d), who[0]) && plannedIn(mondayOf(d), who[1]));
   const run = (who, wait) => {
     const days = ev[who] || {}, ds = Object.keys(days).sort();
-    let score = 0, idle = 0, before = 0, peak = 0, d = ds[0];
+    let score = 0, idle = 0, before = 0, peak = 0, d = ds[0], kg = [], kgLast = null;   // KIZUNA_GIFT_v1
     while (d && d <= today) {
       const e = days[d];
       if (e) { before = idle; idle = 0; score += Math.min(4, Object.keys(e).reduce((a, c) => a + e[c], 0)); }
       else { idle++; if (idle > (wait || 3) && !(d >= ex0 && d <= ex1) && fades(who, d)) score -= 1; }
-      score = Math.max(0, Math.min(100, score)); peak = Math.max(peak, kzLevel(score)); d = addD(d, 1);
+      score = Math.max(0, Math.min(100, score)); peak = Math.max(peak, kzLevel(score));
+      if (e && who.length === 1 && peak >= 4 && d >= KZ_GIFT_START && (!kgLast || d >= addD(kgLast, 14))) { kg.push(d); kgLast = d; }   // KIZUNA_GIFT_v1
+      d = addD(d, 1);
     }
     score = Math.round(score * 10) / 10;
     const lv = peak;
-    return { score, lv, name: KZ_NAME[lv], idle, first: ds[0] || null, missing: idle >= (wait || 3), back: !!days[today] && before >= 3, near: lv < 5 && KZ_LV[lv + 1] - score <= 3 };
+    return { score, lv, name: KZ_NAME[lv], idle, first: ds[0] || null, missing: idle >= (wait || 3), back: !!days[today] && before >= 3, near: lv < 5 && KZ_LV[lv + 1] - score <= 3, gifts: kg };
   };
   const her = {}, pair = {}, tutor = {};
   SUBJECTS.forEach(s => her[s] = run(s));
@@ -1166,6 +1172,10 @@ function kizunaOf(save, itemsByRow, today) {
 // 絆の手帖（v2.28）：我的家牆邊的一本手帖，只寫關係與回憶，不寫分數、讀了幾格。家人碼只看島民那一頁的等級名稱
 const KZ_TUTORS = ['kongming', 'einstein', 'xiaomiao', 'alu', 'yirong', 'mi', 'guo'];
 KZ_TUTORS.push('zw');   // TUTOR3_v1：鳳梨刀進絆手帖（sx、lh 開講後再加）
+function kzGiftToday(s) {   // KIZUNA_GIFT_v1（文案 317）：記最近一次送的，寫日期；不另外跳提示
+  const L = (D.mats.by || []).filter(y => y.why === 'kizuna' && MATS[y.m] && MATS[y.m].s === s), x = L[L.length - 1];
+  return x ? `<div style="font-size:13px;margin-top:4px">🎁 ${short(x.date)}，${esc(resident(s).name)}塞給你一包${matText(x.m)}，是好夥伴的心意。</div>` : '';
+}
 function viewKizuna() {
   const fam = isFamily(), pg = fam ? 0 : draft.kzPage || 0;
   const tabs = fam ? '' : `<div class="row" style="gap:6px;margin-top:8px">${['島民', '導師與管理員', '島民之間'].map((t, i) => `<button class="${pg === i ? '' : 'ghost'}" style="padding:6px 12px" onclick="draft.kzPage=${i};render()">${t}</button>`).join('')}</div>`;
@@ -1178,6 +1188,7 @@ function viewKizuna() {
         <div style="margin-top:2px">絆・<b>${k.name}</b>${k.missing && !fam ? '<span class="pill" style="margin-left:6px;font-size:12px">有點想你</span>' : ''}</div>
         ${fam ? '' : `<div class="muted" style="font-size:13px;margin-top:4px">${k.first ? '第一次見面：' + short(k.first) : '還沒有一起做過什麼，去他家坐坐吧'}</div>
           ${r.intro ? `<div style="font-size:13px;margin-top:4px">${esc(r.intro)}</div>` : ''}
+          ${kzGiftToday(s)}
           <div class="muted" style="font-size:13px;margin-top:4px">最喜歡吃：${k.lv >= 2 && favFood(s) ? favFood(s).ic + ' ' + favFood(s).n : '？（再熟一點就會知道）'}</div>
           ${gifts.length ? `<div class="muted" style="font-size:13px;margin-top:4px">你送的：${gifts.map(f => f.ic + esc(f.name)).join('、')}</div>` : ''}`}</div></div></div>`; }).join('');
   else if (pg === 1) {
@@ -1514,7 +1525,7 @@ function derive(S) {
     { ic: '⛵', name: '紙船 ×10', ok: sessions.length >= 10 }
   ];
 
-  return { cfg, xp, coins, planBonus: Math.round(planBonus), coinParts: { gift: 20, coinXp, exXp, fromXp: Math.floor(exXp / 10), canEx: Math.floor(Math.max(0, coinXp - exXp - ((save.land && save.land.xp) || 0)) / 10), landXp: (save.land && save.land.xp) || 0, avail: Math.max(0, coinXp - exXp - ((save.land && save.land.xp) || 0)), xqCoins, exCoins, paperCoins, spent, matSpent: shop.matSpent, sellEarned: shop.sellEarned, fin }, fin, shop, level, lvBase, lvNext, pts, ptsBy, streak, best, cards, recordedWeeks, grades, bond, kizuna, mats: matsOf(save, itemsByRow, S.today),
+  return { cfg, xp, coins, planBonus: Math.round(planBonus), coinParts: { gift: 20, coinXp, exXp, fromXp: Math.floor(exXp / 10), canEx: Math.floor(Math.max(0, coinXp - exXp - ((save.land && save.land.xp) || 0)) / 10), landXp: (save.land && save.land.xp) || 0, avail: Math.max(0, coinXp - exXp - ((save.land && save.land.xp) || 0)), xqCoins, exCoins, paperCoins, spent, matSpent: shop.matSpent, sellEarned: shop.sellEarned, fin }, fin, shop, level, lvBase, lvNext, pts, ptsBy, streak, best, cards, recordedWeeks, grades, bond, kizuna, mats: matsOf(save, itemsByRow, S.today, kizuna),
            links, badges, bossDone, fullCombo, log, itemsByRow, questsDone, rates, weekPts,
            exDays, exWeeks, exStreak, exBest, artWeeks, artBest, paperSessions: sessions, autoLinks, focusDays, focusGlass, focusGreen: focusGlass * FOCUS_GREEN, moveDays, moveSteps, daySumAdd: (focusGlass - focusGlassOld) * FOCUS_GREEN + (moveSteps - moveStepsOld) * MOVE_GREEN, waterDays, waterGreen,
            // 綠點（v2.10）：植木屋的開張禮＋讀書計時的砂時計＋運動／練習＋喝水－種樹花掉的；不扣經驗值、不影響等級
@@ -4749,7 +4760,7 @@ function lhRareDays(today) {
   }
   return out;
 }
-function matsOf(save, itemsByRow, today) {
+function matsOf(save, itemsByRow, today, kz) {
   const got = {}, by = [], add = (m, date, why) => { got[m] = (got[m] || 0) + 1; by.push({ m, date, why }); }, nDay = {};   /* FAM_MATTIME_v1 */ // nDay：每天各條街已拿的計畫格素材數
   Object.keys(save).filter(k => k.startsWith('log:') && k.slice(4) >= MAT_START && k.slice(4) <= today).sort().forEach(k => {
     const date = k.slice(4), rows = (save[k] && save[k].rows) || {}, n = nDay[date] = {};
@@ -4799,6 +4810,17 @@ function matsOf(save, itemsByRow, today) {
       const rows = (save['log:' + d] && save['log:' + d].rows) || {}, gs = {};
       Object.keys(rows).forEach(r => { const it = itemsByRow[r]; if (!it || rows[r] !== 2) return; const g = GROUP[it.subject] || it.subject; if (MAT_RARE[g]) gs[g] = 1; });
       if (Object.keys(MAT_RARE).every(g => gs[g])) add(R5[matHash(d + ':all5') % R5.length], d, 'rare5'); }); }
+  /* KIZUNA_GIFT_v1 */ // 好夥伴送的稀有素材：家人島不送；沒傳 kz（舊呼叫）就和改前逐欄相同
+  if (kz && !ownMode() && !isFamily()) SUBJECTS.forEach(s => { const L = MAT_RARE[s]; if (!L) return; ((kz.her[s] && kz.her[s].gifts) || []).forEach(d => { if (d <= today) add(L[matHash(d + ':kz:' + s) % L.length], d, 'kizuna'); }); });
+  /* SEASON12_v1 */ // 季節素材：上線日起；窗口內完成的計畫格約每 5 格 1 個，全島一天最多 1 個；窗口開啟後第一個完成的格必掉（每素材每窗口 1 次，同一天已有就順延）
+  { const SW = {}; Object.keys(MATS).forEach(m => { if (MATS[m].s === '季' && MATS[m].win) SW[m] = MATS[m].win; }), guar = {};
+    Object.keys(save).filter(k => k.startsWith('log:') && k.slice(4) >= SEASON_START && k.slice(4) <= today).map(k => k.slice(4)).sort().forEach(d => {
+      const md = d.slice(5), inS = Object.keys(SW).filter(m => SW[m][0] <= SW[m][1] ? md >= SW[m][0] && md <= SW[m][1] : md >= SW[m][0] || md <= SW[m][1]); if (!inS.length) return;
+      const rows = (save['log:' + d] && save['log:' + d].rows) || {}, cells = Object.keys(rows).sort((a, b) => a - b).filter(r => rows[r] === 2 && itemsByRow[r] && MAT_RARE[GROUP[itemsByRow[r].subject] || itemsByRow[r].subject]); if (!cells.length) return;
+      const wy = m => m + ':' + (SW[m][0] <= SW[m][1] || md >= SW[m][0] ? d.slice(0, 4) : String(+d.slice(0, 4) - 1)), pend = inS.filter(m => !guar[wy(m)]);
+      let m = null, r = cells[0];
+      if (pend.length) { m = pend[0]; guar[wy(m)] = 1; } else { r = cells.find(x => matHash(d + ':' + x + ':s') % 5 === 0); if (r != null) m = inS[matHash(d + ':' + r + ':s2') % inS.length]; }
+      if (m) { add(m, d, 'season'); by[by.length - 1].g = GROUP[itemsByRow[r].subject] || itemsByRow[r].subject; } }); }
   lhRareDays(today).forEach(x => add(x.m, x.d, 'light'));   /* LH_RARE_v1 */ // 燈塔：當天到期的瓶子都撿過，給那科稀有 1 個
   const used = {}, cooked = {}, cooks = [], bought = {}, sold = {}, gifted = {}, gifts = [];   // GIFT_v1：送給島民的料理
   const seenId = {}, fixed = {}, fixes = [];   // MILK_FIX_v1：同一個 id 只算一次；fix 是一次性補發
@@ -4947,6 +4969,24 @@ function pickLook(id) {
   lookSet(id); D = derive(S); toast('🏮 ' + x.n + '擺上屋台了。'); render();
 }
 function dishIc(d) { const g = FOOD_SVG[d.svg || d.id]; return g ? `<span class="fsvg">${g}</span>` : d.ic; }
+/* SEASON12_v1 季節素材與季節菜（素材與料理設計 第十節）。素材圖示：美術 10/30 定 emoji；量詞放進素材資料 q（文案 72） */
+Object.assign(MATS, { yuzu: { n: '柚子', ic: '🍋', s: '季', q: '顆', win: ['12-15', '02-28'] }, ichigo: { n: '草莓', ic: '🍓', s: '季', q: '顆', win: ['01-01', '04-15'] },
+  sakura: { n: '櫻花', ic: '🌸', s: '季', q: '小枝', win: ['03-01', '04-30'] }, ume: { n: '青梅', ic: '🍃', s: '季', q: '顆', win: ['04-01', '05-31'] } });
+const SEASON_START = '2026-12-15';   // 上線日起才掉，之前的竹籃逐字不變
+Object.assign(FOOD_SVG, {
+ "ichigodaifuku": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"58\" rx=\"20\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><path d=\"M30 44C30 28 38 18 47 18C56 18 62 28 62 44Z\" fill=\"#fffaf2\" stroke=\"#e2d6c4\" stroke-width=\"1.2\"/><ellipse cx=\"43\" cy=\"24\" rx=\"5\" ry=\"2.2\" fill=\"#fff\"/><path d=\"M4 54C4 36 12 24 24 24C36 24 44 36 44 54Z\" fill=\"#fffaf2\" stroke=\"#e2d6c4\" stroke-width=\"1.2\"/><path d=\"M9 54C9 39 15 30 24 30C33 30 39 39 39 54Z\" fill=\"#5e2219\"/><path d=\"M14 54C14 42 18 34 24 34C30 34 34 42 34 54Z\" fill=\"#d6314a\"/><path d=\"M19 54C19 46 21 41 24 41C27 41 29 46 29 54Z\" fill=\"#f6c6cf\"/><g fill=\"#fffaf2\"><ellipse cx=\"18\" cy=\"44\" rx=\".8\" ry=\"1.2\"/><ellipse cx=\"30\" cy=\"44\" rx=\".8\" ry=\"1.2\"/><ellipse cx=\"24\" cy=\"37\" rx=\".8\" ry=\"1.2\"/></g></svg>",
+ "sakurayu": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"32\" cy=\"58\" rx=\"20\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><path d=\"M14 24H50L46 52C46 55 42 57 32 57C22 57 18 55 18 52Z\" fill=\"#fffdf8\" stroke=\"#d6cdbf\" stroke-width=\"1.2\"/><path d=\"M17 44H47\" stroke=\"#5b3a6b\" stroke-width=\"3\"/><ellipse cx=\"32\" cy=\"24\" rx=\"18\" ry=\"5\" fill=\"#f6e9ec\" stroke=\"#d6cdbf\" stroke-width=\"1.2\"/><g transform=\"translate(32 24) scale(1 .45)\" fill=\"#f2a7bd\"><circle cx=\"0\" cy=\"-5\" r=\"3.6\"/><circle cx=\"4.8\" cy=\"-1.5\" r=\"3.6\"/><circle cx=\"3\" cy=\"4\" r=\"3.6\"/><circle cx=\"-3\" cy=\"4\" r=\"3.6\"/><circle cx=\"-4.8\" cy=\"-1.5\" r=\"3.6\"/><circle cx=\"0\" cy=\"0\" r=\"2\" fill=\"#c8456a\"/></g><path d=\"M24 16C22 12 26 10 24 6M32 15C30 11 34 9 32 5M40 16C38 12 42 10 40 6\" stroke=\"#cfc6b4\" stroke-width=\"1.6\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M19 30L21 48\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".7\"/></svg>",
+ "yuzucha": "<svg viewBox=\"0 0 64 64\" xmlns=\"http://www.w3.org/2000/svg\"><ellipse cx=\"30\" cy=\"58\" rx=\"20\" ry=\"3\" fill=\"#2f2a26\" opacity=\".12\"/><path d=\"M22 14C19 10 25 8 22 4M30 15C27 11 33 9 30 5\" stroke=\"#c8bfb2\" stroke-width=\"2\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M45 26C55 25 57 40 45 42\" stroke=\"#e2d4bc\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M10 22H48L45 50C44 55 40 57 35 57H23C18 57 14 55 13 50Z\" fill=\"#fffaf0\" stroke=\"#e2d4bc\" stroke-width=\"1.2\"/><path d=\"M11 22H47L45.4 48C44.6 52 41 54 36 54H23C18 54 14.6 52 13.8 48Z\" fill=\"#f3c24a\"/><ellipse cx=\"29\" cy=\"22\" rx=\"19\" ry=\"4.5\" fill=\"#f7d66b\"/><g stroke=\"#e8a82e\" stroke-width=\"1.8\" stroke-linecap=\"round\" fill=\"none\"><path d=\"M20 21C23 19 25 23 28 21\"/><path d=\"M31 22C34 20 36 24 39 22\"/></g><g fill=\"#e8a82e\" opacity=\".75\"><ellipse cx=\"25\" cy=\"38\" rx=\"3\" ry=\"1.4\"/><ellipse cx=\"36\" cy=\"44\" rx=\"3.4\" ry=\"1.4\"/><ellipse cx=\"30\" cy=\"48\" rx=\"2.6\" ry=\"1.2\"/></g><path d=\"M17 28C17 36 18 44 21 50\" stroke=\"#fff\" stroke-width=\"2.2\" fill=\"none\" stroke-linecap=\"round\" opacity=\".85\"/></svg>"
+});
+DISHES.push(
+  { id: 'yuzucha', n: '柚子茶', ic: '🍵', use: { yuzu: 1, honey: 1 }, win: ['12-15', '02-28'], sm: 'yuzu', back: '這道菜只在柚子的季節做得出來。' },
+  { id: 'ichigodaifuku', n: '草莓大福', ic: '🧁', use: { ichigo: 1, mochi: 1, azuki: 1 }, win: ['01-01', '04-15'], sm: 'ichigo', back: '這道菜只在草莓的季節做得出來。' },
+  { id: 'ichigomilk', n: '草莓牛奶', ic: '🥤', use: { ichigo: 1, milk: 1 }, win: ['01-01', '04-15'], sm: 'ichigo', back: '這道菜只在草莓的季節做得出來。' },
+  { id: 'sakurayu', n: '櫻花茶', ic: '☕', use: { sakura: 1, salt: 1 }, win: ['03-01', '04-30'], sm: 'sakura', back: '這道菜只在櫻花的季節做得出來。' },
+  { id: 'umezuke', n: '紫蘇梅', ic: '🍒', use: { ume: 1, shiso: 1, salt: 1 }, win: ['04-01', '05-31'], sm: 'ume', back: '這道菜只在青梅的季節做得出來。' });   // 後端 DISH_USE_／DISH_PRICE_ 12/2 已登記，前端同表
+const DISH_AT = { tangyuan: '冬至', toshikoshi: '年越し', guabao: '尾牙', niangao: '春節', dango: '雛祭り', sakuramochi: '花見', runbing: '清明', sesametang: '元宵' };   // 屋台黑板用的節氣名（文案審）
+DISHES.forEach(d => { if (DISH_AT[d.id]) d.at = DISH_AT[d.id]; });
+knowDish = (function (base) { return d => d.sm ? (D.mats.got[d.sm] > 0 || D.mats.cooked[d.id] > 0) : base(d); })(knowDish);   // 季節菜：那個季節素材拿到過才教（沒掉過之前畫面上完全不出現）
 knowDish = (function (base) { return d => Object.keys(d.use).every(m => MATS[m]) && base(d); })(knowDish);   // DISH1_v1：用料有還沒登記的素材（櫻餅的櫻花 12/12 才有）先不顯示，免得屋台畫面出錯
 function matText(m) { const x = MATS[m]; return x.ic + x.n; }
 /* SEE_DROP_v1 */ // 竹籃裡稀有素材、智慧島珍品旁的「？」：一次只開一顆，再點同一顆收起
@@ -4956,18 +4996,23 @@ function dpToggle(m) { dpOpen = dpOpen === m ? null : m; render(); }
 function dpText(m) {
   const how = (subj, tail) => subj + '：這週的計畫全部做完、做完一個 Boss 項目（歷屆、模卷），或燈塔海灘當天的漂流瓶都撿過、' + subj + '的最多，' + tail;
   const T = { matcha: how('國文', '就會拿到。'), honey: how('英文', '就會拿到。'), azuki: how('數學', '會拿到紅豆或糯米其中一種。'), mochi: how('數學', '會拿到紅豆或糯米其中一種。'), fluorite: how('自然', '就會拿到。'), katsuo: how('社會', '就會拿到。') };
-  if (T[m]) return T[m];
+  if (T[m]) return T[m] + '和' + resident(MATS[m].s).name + '的交情到「好夥伴」的話，' + resident(MATS[m].s).name + '偶爾也會送你一個。';   // KIZUNA_GIFT_v1（文案 317）
   return DP_TUTOR[m] ? '在智慧島，每上完' + DP_TUTOR[m] + '的一講，就會送你一個。' : '';
 }
 function dpHas(m) { return !!(MATS[m] && (MATS[m].rare || DP_TUTOR[m]) && !isFamily() && !ownMode()); }
 function matStreet(m) { const s = MATS[m].s; return s === '智' ? '智慧島的老師' : streetName(SUBJECT_NAME[s]) + '的' + resident(s).name; }
 // 首頁勾「完成」之後：剛拿到的素材跳一個小提示
 function matSnap() { return { got: Object.assign({}, D.mats.got), have: Object.assign({}, D.mats.have) }; }   // MILK_FIX_v1
+function seasonSay(m) {   // SEASON12_v1（文案審）
+  const x = (D.mats.by || []).filter(y => y.why === 'season' && y.m === m && y.date === S.today).pop(), g = x && x.g;
+  return (isFamily() || ownMode() || !g ? '' : streetName(SUBJECT_NAME[g]) + '的') + '島民塞給你一' + (MATS[m].q || '個') + '當季的' + MATS[m].n + '。';
+}
 function matToast(before, wait) {
   const b = before && before.got ? before : { got: before || {}, have: null };
   const now = D.mats.got, m = Object.keys(now).find(k => (now[k] || 0) > (b.got[k] || 0));
   if (!m) return;
   const into = !b.have || (D.mats.have[m] || 0) > (b.have[m] || 0);   // 竹籃真的多了一個；沒有多就照實說
+  if (MATS[m].s === '季') return void setTimeout(() => toast(seasonSay(m) + (into ? '' : MILK_ATE)), wait || 400);   // SEASON12_v1
   setTimeout(() => toast(matStreet(m) + '塞給你一包' + matText(m) + (MATS[m].rare ? '（稀有！）' : '') + (into ? '' : MILK_ATE)), wait || 400);
 }
 function openYatai() {
@@ -5041,6 +5086,15 @@ function viewHall() {
       ${days.length ? `<div style="margin-top:8px">${days.map(x => `<div class="row" style="font-size:14px"><span class="grow">${short(x.d)}</span><span class="muted">${x.n} 次・${x.min} 分鐘${x.hand ? '・🕘 補記' : ''}</span></div>`).join('')}</div>` : ''}</div>
     ${(n => `<div class="card"><h3 style="margin:0 0 6px">🎙️ 藝文家具</h3><div class="muted" style="font-size:13px">${D.artBest ? '已經累積 ' + D.artBest + ' 週' : '一週藝文計時 ' + ART_WEEK_MIN + ' 分鐘就算一週'}${n ? '・累積 ' + n.weeks + ' 週可以拿到 ' + n.ic + ' ' + n.name : '・所有藝文家具都拿到了！'}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap" role="img" aria-label="已拿到 ${ART_REWARDS.filter(r => D.artBest >= r.weeks).length} 件，共 ${ART_REWARDS.length} 件">${ART_REWARDS.map(r => `<span title="${esc(r.name)}" style="font-size:22px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;${D.artBest >= r.weeks ? '' : 'background:var(--plum-light)'}"><span style="${D.artBest >= r.weeks ? '' : 'filter:grayscale(1) brightness(.7)'}">${r.ic}</span></span>`).join('')}</div></div>`)(ART_REWARDS.find(r => D.artBest < r.weeks))}
     <div class="row"><button class="ghost grow" onclick="go('home')">回到小島 🏝️</button>${kp && !fam ? `<button class="ghost" onclick="openKeeper('hall')">${kpPic(kp)} 管理員設定</button>` : ''}</div>`;
+}
+// YATAI_SEASON_v1 屋台的季節（美術 10/31）：全列島同一套，不跟島色走。立冬～跨年 winter；元旦～元宵 newyear（尾牙、春節）；雛祭り～立夏前 spring；其他 null（平常紅白）
+const YUANXIAO = { 2027: '02-20', 2028: '02-09', 2029: '02-27', 2030: '02-17' };
+function yataiSeason(day) {
+  const d = day || S.today, md = d.slice(5), y = +d.slice(0, 4);
+  if (md >= '11-07') return 'winter';
+  if (md <= (YUANXIAO[y] || '02-15')) return 'newyear';
+  if (md >= '02-25' && md < '05-05') return 'spring';
+  return null;
 }
 function yataiNote() {
   const top = DISHES.filter(d => D.mats.cooked[d.id]).map(d => d.n + '×' + D.mats.cooked[d.id]).slice(0, 6);
@@ -5151,6 +5205,10 @@ async function giftWearNow(to) {
   } catch (err) { toast('沒送成：' + (err.message || err)); }
   wearBusy = false; render();
 }
+function yataiBoard() {   // SEASON12_v1（文案 322：屋台食譜上方的黑板，寫這個時節的料理；當天沒有符合的菜就不顯示（一次一道）
+  const d = DISHES.find(x => x.at && x.win && inWin(x) && knowDish(x));
+  return d ? `<div class="board">${d.at}のころ　${esc(d.n)}</div>` : '';
+}
 function viewYatai() {
   const kp = keeperOf('yatai'), daily = S.save['daily:' + S.today], fam = isFamily(), M = D.mats;
   const basket = ['國', '英', '數', '自', '社', '智', '季'].map(s => { const ms = Object.keys(MATS).filter(m => MATS[m].s === s && ((M.got[m] || 0) > 0 || (M.have[m] || 0) > 0));
@@ -5160,7 +5218,7 @@ function viewYatai() {
     return who.length ? `<div class="muted" style="font-size:12px">💕 ${who.map(esc).join('、')}最喜歡</div>` : ''; };
   const menu = DISHES.map(d => { const know = knowDish(d), ok = canCook(d), n = M.cooked[d.id] || 0;
     if (!know) return '';   // UI_TRIM_v1：沒學會的收成下面一行
-    return `<div class="item"><span class="avatar">${dishIc(d)}</span><div class="name"><b>${d.n}</b>${d.rare ? ' <span class="pill" style="font-size:11px">稀有</span>' : ''}${n ? `<span class="muted">・做過 ${n} 次</span>` : ''}
+    return `<div class="item"><span class="avatar" style="position:relative">${dishIc(d)}${n ? '<span class="hanko dishhk">初</span>' : ''}</span><div class="name"><b>${d.n}</b>${d.rare ? ' <span class="pill" style="font-size:11px">稀有</span>' : ''}${n ? `<span class="muted">・做過 ${n} 次</span>` : ''}
         <div class="muted" style="font-size:13px">${Object.keys(d.use).map(m => `<span style="white-space:nowrap${(M.have[m] || 0) >= d.use[m] ? '' : ';opacity:.45'}">${matText(m)}</span>`).join('＋')}</div>${fans(d)}${d.back && !inWin(d) ? `<div class="muted" style="font-size:12px">${d.back}</div>` : ''}</div>
       ${fam ? '' : `<button class="${ok ? '' : 'ghost'}" style="padding:6px 12px" ${ok ? `onclick="cookDish('${d.id}')"` : 'disabled'}>做</button>`}</div>`; }).join('');
   const done = DISHES.filter(d => M.left[d.id]);
@@ -5171,7 +5229,7 @@ function viewYatai() {
       <div class="muted" style="margin-top:8px;font-size:13px">${fam || ownMode() ? '做完 Boss 項目，或某一個方向這週的項目全部做完，會拿到稀有素材。' : '這幾種時候會拿到稀有素材：做完 Boss 項目（歷屆、模卷）；某一科這週的計畫全部做完；燈塔海灘當天漂回來的漂流瓶都撿過；同一天國文、英文、數學、自然、社會都有做完的計畫格。智慧島每上完一講，老師會送一樣珍品。'}${'' /* RARE_TEXT_v1 */}${islets().some(x => x.style === 'tea') ? '茶園小島：那天讀完一格國文計畫，會多採 1 份茶葉。' : ''}${islets().some(x => x.style === 'cane') ? '甘蔗田小島：那天讀完一格英文計畫，五分車會載 1 份砂糖或牛奶。' : ''}</div>
       ${teaBack() ? `<div style="margin-top:6px;font-size:13px">🍵 茶園這幾天幫你留了 ${teaBack()} 份茶葉，已經放進竹籃了。</div>` : ''}${caneBack() ? `<div style="margin-top:6px;font-size:13px">🚃 五分車這幾天幫你留了 ${caneBack()} 份砂糖、牛奶，已經放進竹籃了。</div>` : ''}${ISLET3.map(([st]) => isle3Back(st) ? `<div style="margin-top:6px;font-size:13px">${ISLE3_LINE[st][0]} ${ISLE3_LINE[st][3]}幫你補了 ${isle3BackText(st)}，已經放進竹籃了。</div>` : '').join('')}${'' /* ISLET_MATS_v1 */}</div>
     ${fam || ownMode() ? '' : swapHtml()}
-    <div class="card"><h3>📜 食譜</h3>${menu}${(u => u ? `<div class="item" style="opacity:.55"><span class="avatar" style="filter:grayscale(1)">❔</span><div class="name"><b>還有幾道料理沒學會</b><div class="muted">拿到其中一種素材，店主就會教你</div></div></div>` : '')(DISHES.filter(d => !knowDish(d) && inWin(d)).length)}</div>
+    <div class="card"><h3>📜 食譜</h3>${yataiBoard()}${menu}${(u => u ? `<div class="item" style="opacity:.55"><span class="avatar" style="filter:grayscale(1)">❔</span><div class="name"><b>還有幾道料理沒學會</b><div class="muted">拿到其中一種素材，店主就會教你</div></div></div>` : '')(DISHES.filter(d => !knowDish(d) && inWin(d)).length)}</div>
     ${done.length || draft.thanks ? `<div class="card"><h3>🍱 做好的料理</h3>${giftHtml(done, !fam && !ownMode())}</div>` : ''}
     ${card('wearWork', wearWorkCard())}
     <div class="row"><button class="ghost grow" onclick="go('home')">回到小島 🏝️</button>${kp && !fam ? `<button class="ghost" onclick="openKeeper('yatai')">${kpPic(kp)} 店主設定</button>` : ''}</div>`;
@@ -7640,7 +7698,7 @@ async function mount3D() {
       light: (st => ({ name: lightTitle(), sea: st.sea, due: st.due, lanterns: st.lanterns, friends: st.friends }))(lightStats()), onLight: () => go('light'), onLamp: () => go('lamp'),
       garden: gardenCtx(), onGarden: openGarden, onPlant: id => openGarden(id),
       ferry: wisdomOn() || mainOpen() ? { open: wisdomOn() && !wisdomTodayDone(), label: '🎈 飛船碼頭', sub: herPortSub(), far: wisdomOn() } : null, onFerry: () => herPort(),
-      yatai: !isFamily() || keeperOf('yatai') ? { name: '島の屋台', sub: DISHES.some(canCook) ? '今天可以做料理' : null } : null, onYatai: () => openYatai(),
+      yatai: !isFamily() || keeperOf('yatai') ? { name: '島の屋台', sub: DISHES.some(canCook) ? '今天可以做料理' : null, season: yataiSeason() } : null, onYatai: () => openYatai(),
       hall: !isFamily() || keeperOf('hall') ? (w => ({ name: '音樂廳', lit: w.min > 0, sub: moveActive() && moveActive().k === 'art' ? '計時中 🎵' : null }))(hallWeek()) : null, onHall: () => openHall(),
       islets: islets().map(x => { const k = keeperOf(x.key); return { key: x.key, slot: x.slot, style: x.style, name: isletName(x), ic: ISLET_STYLES[x.style].ic, keeper: k ? (avText(k.emoji) ? k.emoji + ' ' : '') + k.name : (isFamily() ? '' : '還沒有管理員') }; }), onIslet: openIsle,
       book: { name: bookTitle(), sub: newCards().length ? '📮 ' + newCards().length + ' 張新明信片' : null }, onBook: () => go('bookstore'),
@@ -9391,6 +9449,7 @@ function viewShop() {
 const MAT_PRICE = 2, MAT_BUY_DAILY = 5, SELL_DAILY = 10;
 const DISH_PRICE = { onigiri: 3, matcha: 3, qiu: 5, taiyaki: 5, zongzi: 5, miso: 5, boba: 8, onsentama: 8, pancake: 5, scone: 5, pasta: 5, soup: 5, sasazushi: 5, sasacha: 3 };
 Object.assign(DISH_PRICE, { pinacake: 5, imopie: 5, karume: 5 });   // TUTOR3_v1
+Object.assign(DISH_PRICE, { yuzucha: 3, ichigodaifuku: 5, ichigomilk: 3, sakurayu: 3, umezuke: 5 });   // SEASON12_v1
 Object.assign(DISH_PRICE, { oden: 5, luobogao: 5, sesametang: 5, caozaiguo: 5 });   // SEASON_SHOP_v1
 Object.assign(DISH_PRICE, { tangyuan: 5, toshikoshi: 5, guabao: 5, niangao: 5, dango: 5, sakuramochi: 5, runbing: 5, milkfish: 5, shisomusubi: 5, yakizakana: 5, jianbao: 8, konpeito: 8, senbei: 8, bananamilk: 8, pudding: 8, cookie: 8 });   // DISH1_v1
 // ===== WEEKBUY_v1 阿嬤的本週收購（交易所設計串 11/14；爸爸 11/20 選 A：週日預告＋回覧板一行）：清單由後端算、getState 帶 weekBuy；帳本和後端 Coins.gs 用同一段（逐字相同，測試會比） =====
@@ -9432,7 +9491,7 @@ function wbPreview() {   // 只在週日的週末確認頁；寫日期，不寫�
   return '<div class="muted" style="margin-top:6px">' + Number(m.slice(5, 7)) + '/' + Number(m.slice(8, 10)) + '（一）起，阿嬤的收購單：' + esc(wbNames(S.weekBuy.next.items)) + '</div>';
 }
 let shopBusy = false, matOpen = false;
-function studyMatsToday() { return D.mats.by.filter(x => x.date === S.today && x.why !== 'week' && x.why !== 'islet' && x.why !== 'light' /* LH_RARE_v1 */ && x.why !== 'rare5' /* RARE_ALL5_v1 */).length; }   // 小島給的素材不算進收購上限
+function studyMatsToday() { return D.mats.by.filter(x => x.date === S.today && x.why !== 'week' && x.why !== 'islet' && x.why !== 'light' /* LH_RARE_v1 */ && x.why !== 'rare5' /* RARE_ALL5_v1 */ && x.why !== 'kizuna' /* KIZUNA_GIFT_v1 */ && x.why !== 'season' /* SEASON12_v1 */).length; }   // 小島給的素材不算進收購上限
 function sellCap() { return Math.min(SELL_DAILY, studyMatsToday()); }
 function matShelfCard() {
   if (isFamily()) return '';
@@ -9505,7 +9564,7 @@ function islandSnapshot(withStats) {
     guide: { name: g.name, emoji: g.emoji }, residents, roommates, pts: pointsUntil(null), bond: D.bond,
     mate: keeperOf('home') ? { name: keeperOf('home').name, emoji: keeperOf('home').emoji } : null,
     diary: diaryPages().filter(dt => S.save['diary:' + dt].shared).slice(-14).map(dt => ({ date: dt, text: S.save['diary:' + dt].text, emoji: S.save['diary:' + dt].emoji || '' })),
-    home: h ? Object.assign({ tier: houseTier().key, roof: h.roof, wall: h.wall, name: h.name, noren: h.noren || 'ai', flowers: shownFurniture().includes('flower') }, home3Ctx(false)) : null, rooms, garden: gardenCtx(), book: { name: bookTitle() }, yatai: keeperOf('yatai') ? { name: '島の屋台' } : null, marks: landmarkList().map(m => ({ id: m.id, model: m.model, s: m.s })),
+    home: h ? Object.assign({ tier: houseTier().key, roof: h.roof, wall: h.wall, name: h.name, noren: h.noren || 'ai', flowers: shownFurniture().includes('flower') }, home3Ctx(false)) : null, rooms, garden: gardenCtx(), book: { name: bookTitle() }, yatai: keeperOf('yatai') ? { name: '島の屋台', season: yataiSeason() } : null, marks: landmarkList().map(m => ({ id: m.id, model: m.model, s: m.s })),
     islets: islets().map(x => { const k = keeperOf(x.key); return { key: x.key, slot: x.slot, style: x.style, name: isletName(x), ic: ISLET_STYLES[x.style].ic, keeper: k ? (avText(k.emoji) ? k.emoji + ' ' : '') + k.name : '' }; }) /* VISITORS_v1：衛星小島（和她自己 mount 3D 的 ctx.islets 同一格式） */ };
   if (withStats) snap.stats = { streakWeeks: D.streak, weekDone: weekDoneCount() };
   return snap;

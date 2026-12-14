@@ -122,7 +122,7 @@
         onHome: () => openHouse('me'),
         laneInfo: k => LANE_INFO[k] || { name: k, mate: '' },
         layout: { lanes: shopOn() ? laneLayout() : false, light: b1On(), off: SLOT.filter(s => live.indexOf(s) < 0), bg: D.cfg && D.cfg.bg },   // 島的背景：海上／宇宙／天空
-        light: b1On() ? { name: lightTitle() } : null, ferry: { open: true, label: '🎈 飛船碼頭', sub: '去別的島', far: false }, onFerry: openPort, yatai: { name: '島の屋台', sub: DISHES.some(canCook) ? '今天可以做料理' : null }, onYatai: () => openYatai(), book: null, marks: b1On() ? landmarkList().map(m => ({ id: m.id, model: m.model, s: m.s, at: m.at })) : [],
+        light: b1On() ? { name: lightTitle() } : null, ferry: { open: true, label: '🎈 飛船碼頭', sub: '去別的島', far: false }, onFerry: openPort, yatai: { name: '島の屋台', sub: DISHES.some(canCook) ? '今天可以做料理' : null, season: yataiSeason() /* YATAI_SEASON_v1 */ }, onYatai: () => openYatai(), book: null, marks: b1On() ? landmarkList().map(m => ({ id: m.id, model: m.model, s: m.s, at: m.at })) : [],
         ...(b1On() ? { onLight: () => go('light'), onMark: id => window.famMark(id), hall: (w => ({ name: '音樂廳', lit: w.min > 0, sub: moveActive() && moveActive().k === 'art' ? '計時中 🎵' : null }))(hallWeek()), onHall: () => openHall() } : {}),   // B1   // 港口（10/27）；屋台（10/28，開島就有）
         ...(shopOn() ? { book: { name: '書店', sub: null }, onBook: () => openFamBooks() } : {}),   // FAM_SHOP_v1
         garden: gardenCtx(), onGarden: openGarden, onPlant: id => openGarden(id),   // 2b-1：種樹、衛星小島

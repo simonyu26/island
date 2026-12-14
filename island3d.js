@@ -1271,7 +1271,11 @@
     box(1.2, 0.06, 0.7, 0, 0.63, 0.06, 0xd9b98a);           // 檯面
     [-0.5, 0.5].forEach(x => box(0.06, 0.75, 0.06, x, 1.0, -0.2, dark));   // 柱子
     const roof = box(1.35, 0.06, 0.85, 0, 1.4, 0.02, 0x8a3b2e); roof.rotation.x = -0.15;
-    for (let i = 0; i < 6; i++) box(0.17, 0.2, 0.02, -0.43 + i * 0.172, 1.25, 0.38, i % 2 ? 0xfdfaf2 : 0xc0392b);   // 紅白暖簾
+    // YATAI_SEASON_v1 屋台季節外觀（美術 10/31）：Y.season＝winter／newyear／spring／null。暖簾只換顏色；季節擺設一次一組（每組 ≤300 三角形），
+    // 和攤車同一種材質，bake 後併進同一個網格，draw call 不變。燈籠照舊單獨一組。季節由 index.html 的 yataiSeason() 決定，全列島同一套
+    const NOREN = { winter: [0x3f6a9a, 0xfffdf8], newyear: [0xd9a03a, 0xfffdf8], spring: [0xf4a7b9, 0xfffdf8] }[Y.season] || [0xc0392b, 0xfdfaf2];
+    for (let i = 0; i < 6; i++) box(0.17, 0.2, 0.02, -0.43 + i * 0.172, 1.25, 0.38, NOREN[i % 2]);   // 暖簾（平常紅白）
+    yataiDeco(Y.season, cart);
     const glow = std(0xff8a65, { emissive: 0xff5a36, emissiveIntensity: 0.35 });
     [-0.62, 0.62].forEach(x => { const l = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), glow); l.scale.y = 1.3; l.position.set(x, 1.15, 0.36); cart.add(l); });
     [[-0.32, 0.78], [0.32, 0.78]].forEach(([x, z]) => { box(0.22, 0.04, 0.22, x, 0.3, z, 0xc9a77c); box(0.05, 0.28, 0.05, x, 0.14, z, dark); });   // 小板凳
@@ -1284,6 +1288,27 @@
     const lb = labelSprite('🏮 ' + (Y.name || '島の屋台'), Y.sub || null, { scale: 0.75, color: '#3a2a33' });
     lb.position.set(p.x, 2.35, p.z); lb.userData.yatai = true; yataiLayer.add(lb);
     setEnvironment(envNow);
+  }
+
+  // YATAI_SEASON_v1 季節擺設：winter 竹籃裡三顆柚子（檯面左邊）、newyear 一對小門松（攤車兩側地上；暖簾山吹與白）、spring 插一枝櫻花的小瓶（檯面中間，兩個碗之間）
+  function yataiDeco(season, cart) {
+    const put = (geo, c, x, y, z, rx, rz) => { const m = new THREE.Mesh(geo, std(c)); m.position.set(x, y, z); if (rx) m.rotation.x = rx; if (rz) m.rotation.z = rz; cart.add(m); return m; };
+    if (season === 'winter') {
+      put(new THREE.CylinderGeometry(0.17, 0.12, 0.09, 8), 0xb08a52, -0.42, 0.7, 0.14);   // 竹籃
+      [[-0.48, 0.1], [-0.36, 0.11], [-0.42, 0.21]].forEach(([x, z], i) => put(new THREE.SphereGeometry(0.075, 7, 5), 0xf7d23e, x, 0.79 + (i === 2 ? 0.03 : 0), z));   // 柚子
+      put(new THREE.ConeGeometry(0.035, 0.1, 4), 0x3f7a45, -0.38, 0.89, 0.22, 0, -1.1);   // 葉子
+    } else if (season === 'newyear') {
+      [-0.72, 0.72].forEach(x => {
+        put(new THREE.CylinderGeometry(0.11, 0.12, 0.14, 8), 0xc9a77c, x, 0.07, 0.42);   // 根元的草蓆
+        [[0, 0.5], [-0.045, 0.4], [0.045, 0.34]].forEach(([dx, h]) => put(new THREE.CylinderGeometry(0.03, 0.03, h, 6), 0x7fae5a, x + dx, 0.14 + h / 2, 0.42 + (dx ? 0.025 : -0.02)));   // 竹（三根，高低不同）
+        put(new THREE.ConeGeometry(0.12, 0.16, 6), 0x3f7a45, x, 0.2, 0.42);   // 松
+      });
+    } else if (season === 'spring') {
+      put(new THREE.CylinderGeometry(0.05, 0.07, 0.18, 8), 0xe9e2d0, 0.02, 0.75, 0.16);   // 小瓶
+      put(new THREE.CylinderGeometry(0.01, 0.012, 0.3, 4), 0x5a3a2a, 0.05, 0.95, 0.16, 0, -0.3);   // 枝
+      put(new THREE.CylinderGeometry(0.008, 0.01, 0.18, 4), 0x5a3a2a, -0.04, 0.94, 0.16, 0, 0.8);
+      [[0.1, 1.08], [0.15, 1.0], [0.07, 0.95], [0.02, 1.04], [-0.09, 0.98], [0.17, 1.09], [0.06, 1.12], [-0.13, 1.0], [0.13, 0.9]].forEach(([x, y], i) => put(new THREE.IcosahedronGeometry(0.048, 0), i % 3 ? 0xfcd9e2 : 0xffffff, x, y, 0.16 + (i % 3 - 1) * 0.04));   // 花
+    }
   }
 
   // ---------- 音樂廳----------
