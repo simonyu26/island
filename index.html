@@ -374,7 +374,7 @@
   .fsvg svg { width: 100%; height: 100%; display: block; }
   .avatar .fsvg { width: 1.5em; height: 1.5em; vertical-align: middle; }
   .dishhk { position: absolute; right: -8px; bottom: -6px; width: 24px; height: 24px; font-size: 12px; background: rgba(255,255,255,.75); }   /* SEASON12_v1 美術：24px 朱色，壓在菜圖示右下角 */
-  .board { background: #2f2a26; color: #f7f1e5; border-radius: 12px; padding: 10px 14px; margin: 8px 0; font-size: 15px; }   /* SEASON12_v1 美術：墨底、生成り字 */
+  .yboard { background: #2f2a26; color: #f7f1e5; border-radius: 12px; padding: 10px 14px; margin: 8px 0; font-size: 15px; }   /* SEASON12_v1 美術：墨底、生成り字 BOARD_FIX_v1 */
   .hanko { display: inline-flex; width: 30px; height: 30px; border: 2px solid #c0392b; border-radius: 50%; color: #c0392b; font-weight: 700; align-items: center; justify-content: center; transform: rotate(-8deg); }
   .greet { position: fixed; inset: 0; background: rgba(60, 20, 45, .35); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; animation: fadeIn .3s; }
   .greet-card { background: #fff; border-radius: 24px; padding: 22px 18px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.2); animation: popIn .45s cubic-bezier(.2,1.4,.4,1); }
@@ -5387,7 +5387,7 @@ async function giftWearNow(to) {
 }
 function yataiBoard() {   // SEASON12_v1（文案 322：屋台食譜上方的黑板，寫這個時節的料理；當天沒有符合的菜就不顯示（一次一道）
   const d = DISHES.find(x => x.at && x.win && inWin(x) && knowDish(x));
-  return d ? `<div class="board">${d.at}のころ　${esc(d.n)}</div>` : '';
+  return d ? `<div class="yboard">${d.at}のころ　${esc(d.n)}</div>` : '';
 }
 function viewYatai() {
   const kp = keeperOf('yatai'), daily = S.save['daily:' + S.today], fam = isFamily(), M = D.mats;
