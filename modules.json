@@ -50,6 +50,52 @@
    ],
    "ver": 1
   },
+  "camp": {
+   "ai": false,
+   "api": [
+    "getCampImgs",
+    "saveCampImg",
+    "saveNight",
+    "savePeriod"
+   ],
+   "board": [],
+   "cards": [
+    "camp"
+   ],
+   "default": {
+    "一般": false,
+    "會考準備": false,
+    "語言學習": false
+   },
+   "desc": "合宿期間的小本子：寫下每天的主題、今晚的一句話，結束後翻翻合宿的照片。在 App 裡只有你自己看得到。",
+   "ic": "🏕️",
+   "id": "camp",
+   "keeper": null,
+   "keys": {
+    "night:": "never",
+    "period:": "never"
+   },
+   "learn": false,
+   "link": {
+    "ic": "🏕️",
+    "name": "寒假合宿",
+    "tab": "shiori"
+   },
+   "name": "寒假合宿",
+   "needs": [
+    "core"
+   ],
+   "note": "PERIODFAM_v1 家人島寒假合宿：default 全部 false，不進 legacy；只有 isle.mods 勾了才有入口。camp 內再用 campOn()（姑姑預設沒有入口）判斷顯示。照片存 CampImg 表（隱藏、列名含稱呼），不在存檔 key 裡。desc 與 link 在 P2_開發中/模組欄位.json。",
+   "on3d": false,
+   "owner": "學習界面顧問",
+   "place": [],
+   "tabs": [
+    "campbook",
+    "night",
+    "shiori"
+   ],
+   "ver": 1
+  },
   "core": {
    "ai": true,
    "api": [
@@ -84,7 +130,6 @@
     "getIsles",
     "getState",
     "giftDish",
-    "giftWear",
     "gramCards",
     "gramGet",
     "gramMark",
