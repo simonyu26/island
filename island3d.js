@@ -1005,6 +1005,7 @@
       laneLineSpec = [];
     }
     // 島民頭像與名牌
+    walkList = null;   // WALK_v1：名牌重做後重新找會走的頭像
     SUBJECTS.forEach(s => {
       if (isOff(s)) return;
       const r = ctx.resident(s), gr = ctx.grade(s);
@@ -1270,7 +1271,11 @@
     box(1.2, 0.06, 0.7, 0, 0.63, 0.06, 0xd9b98a);           // 檯面
     [-0.5, 0.5].forEach(x => box(0.06, 0.75, 0.06, x, 1.0, -0.2, dark));   // 柱子
     const roof = box(1.35, 0.06, 0.85, 0, 1.4, 0.02, 0x8a3b2e); roof.rotation.x = -0.15;
-    for (let i = 0; i < 6; i++) box(0.17, 0.2, 0.02, -0.43 + i * 0.172, 1.25, 0.38, i % 2 ? 0xfdfaf2 : 0xc0392b);   // 紅白暖簾
+    // YATAI_SEASON_v1 屋台季節外觀（美術 10/31）：Y.season＝winter／newyear／spring／null。暖簾只換顏色；季節擺設一次一組（每組 ≤300 三角形），
+    // 和攤車同一種材質，bake 後併進同一個網格，draw call 不變。燈籠照舊單獨一組。季節由 index.html 的 yataiSeason() 決定，全列島同一套
+    const NOREN = { winter: [0x3f6a9a, 0xfffdf8], newyear: [0xd9a03a, 0xfffdf8], spring: [0xf4a7b9, 0xfffdf8] }[Y.season] || [0xc0392b, 0xfdfaf2];
+    for (let i = 0; i < 6; i++) box(0.17, 0.2, 0.02, -0.43 + i * 0.172, 1.25, 0.38, NOREN[i % 2]);   // 暖簾（平常紅白）
+    yataiDeco(Y.season, cart);
     const glow = std(0xff8a65, { emissive: 0xff5a36, emissiveIntensity: 0.35 });
     [-0.62, 0.62].forEach(x => { const l = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), glow); l.scale.y = 1.3; l.position.set(x, 1.15, 0.36); cart.add(l); });
     [[-0.32, 0.78], [0.32, 0.78]].forEach(([x, z]) => { box(0.22, 0.04, 0.22, x, 0.3, z, 0xc9a77c); box(0.05, 0.28, 0.05, x, 0.14, z, dark); });   // 小板凳
@@ -1283,6 +1288,27 @@
     const lb = labelSprite('🏮 ' + (Y.name || '島の屋台'), Y.sub || null, { scale: 0.75, color: '#3a2a33' });
     lb.position.set(p.x, 2.35, p.z); lb.userData.yatai = true; yataiLayer.add(lb);
     setEnvironment(envNow);
+  }
+
+  // YATAI_SEASON_v1 季節擺設：winter 竹籃裡三顆柚子（檯面左邊）、newyear 一對小門松（攤車兩側地上；暖簾山吹與白）、spring 插一枝櫻花的小瓶（檯面中間，兩個碗之間）
+  function yataiDeco(season, cart) {
+    const put = (geo, c, x, y, z, rx, rz) => { const m = new THREE.Mesh(geo, std(c)); m.position.set(x, y, z); if (rx) m.rotation.x = rx; if (rz) m.rotation.z = rz; cart.add(m); return m; };
+    if (season === 'winter') {
+      put(new THREE.CylinderGeometry(0.17, 0.12, 0.09, 8), 0xb08a52, -0.42, 0.7, 0.14);   // 竹籃
+      [[-0.48, 0.1], [-0.36, 0.11], [-0.42, 0.21]].forEach(([x, z], i) => put(new THREE.SphereGeometry(0.075, 7, 5), 0xf7d23e, x, 0.79 + (i === 2 ? 0.03 : 0), z));   // 柚子
+      put(new THREE.ConeGeometry(0.035, 0.1, 4), 0x3f7a45, -0.38, 0.89, 0.22, 0, -1.1);   // 葉子
+    } else if (season === 'newyear') {
+      [-0.72, 0.72].forEach(x => {
+        put(new THREE.CylinderGeometry(0.11, 0.12, 0.14, 8), 0xc9a77c, x, 0.07, 0.42);   // 根元的草蓆
+        [[0, 0.5], [-0.045, 0.4], [0.045, 0.34]].forEach(([dx, h]) => put(new THREE.CylinderGeometry(0.03, 0.03, h, 6), 0x7fae5a, x + dx, 0.14 + h / 2, 0.42 + (dx ? 0.025 : -0.02)));   // 竹（三根，高低不同）
+        put(new THREE.ConeGeometry(0.12, 0.16, 6), 0x3f7a45, x, 0.2, 0.42);   // 松
+      });
+    } else if (season === 'spring') {
+      put(new THREE.CylinderGeometry(0.05, 0.07, 0.18, 8), 0xe9e2d0, 0.02, 0.75, 0.16);   // 小瓶
+      put(new THREE.CylinderGeometry(0.01, 0.012, 0.3, 4), 0x5a3a2a, 0.05, 0.95, 0.16, 0, -0.3);   // 枝
+      put(new THREE.CylinderGeometry(0.008, 0.01, 0.18, 4), 0x5a3a2a, -0.04, 0.94, 0.16, 0, 0.8);
+      [[0.1, 1.08], [0.15, 1.0], [0.07, 0.95], [0.02, 1.04], [-0.09, 0.98], [0.17, 1.09], [0.06, 1.12], [-0.13, 1.0], [0.13, 0.9]].forEach(([x, y], i) => put(new THREE.IcosahedronGeometry(0.048, 0), i % 3 ? 0xfcd9e2 : 0xffffff, x, y, 0.16 + (i % 3 - 1) * 0.04));   // 花
+    }
   }
 
   // ---------- 音樂廳----------
@@ -2309,6 +2335,58 @@
       if (BG() !== 'sea') { camera.position.copy(new THREE.Vector3(0, 9, 26).normalize().multiplyScalar(Math.min(60, d * 1.2))); controls.maxDistance = 64; }   // 浮島：鏡頭低一點、遠一點，看得到島底下
     }
   }
+  // ---------- WALK_v1 島民散步（爸爸 11/2 選擇卡）：頭像在自己那條街和鄰街之間慢慢走，名牌留街中央 ----------
+  // walkPos 是純函式（搬運 CARRY 共用）：科目、時間 t（秒）、ctx.bond 的鄰街 → { x, z, moving }
+  let walkList = null;
+  function walkHour() { return window.WALK_HOUR ? window.WALK_HOUR() : new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000).getHours(); }   // 台北時間
+  function walkHash(s, n, k) { let x = 2166136261; const str = s + ':' + n + ':' + k; for (let i = 0; i < str.length; i++) x = Math.imul(x ^ str.charCodeAt(i), 16777619); x ^= x >>> 13; x = Math.imul(x, 1274126177); return ((x ^ (x >>> 16)) >>> 0) / 4294967296; }
+  function walkNeighbours(s) {
+    const out = [], bond = window.WALK_BOND || (ctx && ctx.bond) || {};   // WALK_BOND：測試用，蓋掉 ctx.bond
+    Object.keys(bond).forEach(k => { if (k.length < 2 || !(bond[k] > 0)) return; const o = k[0] === s ? k[1] : k[1] === s ? k[0] : null; if (o && o !== s && anchors[o] && out.indexOf(o) < 0) out.push(o); });
+    return out.sort();
+  }
+  function walkSpot(s, n, nbrs) {
+    const c = anchors[s];
+    if (nbrs.length && walkHash(s, n, 4) < 0.3 && walkHash(s, n - 1, 4) >= 0.3) {   // 拜訪鄰街（前一個落點不是拜訪才會去，所以拜訪完一定回自己街）
+      const m = nbrs[Math.floor(walkHash(s, n, 5) * nbrs.length) % nbrs.length], cm = anchors[m];
+      const dx = c.x - cm.x, dz = c.z - cm.z, L = Math.hypot(dx, dz) || 1;
+      return { x: cm.x + dx / L, z: cm.z + dz / L };
+    }
+    const a = walkHash(s, n, 6) * Math.PI * 2, r = 0.6 + 0.5 * walkHash(s, n, 7);
+    return { x: c.x + Math.cos(a) * r, z: c.z + Math.sin(a) * r };
+  }
+  function walkPos(s, t) {
+    const c = anchors[s]; if (!c) return null;
+    const nbrs = walkNeighbours(s), dw = 20 + 20 * walkHash(s, 0, 1), ds = 20 + 20 * walkHash(s, 0, 2), P = dw + ds, tt = t + P * walkHash(s, 0, 3);
+    const n = Math.floor(tt / P), u = tt - n * P, B = walkSpot(s, n, nbrs);
+    if (u >= dw) return { x: B.x, z: B.z, moving: false };
+    const A = walkSpot(s, n - 1, nbrs), f = u / dw, r = 0.15, e = f < r ? f * f / (2 * r * (1 - r)) : f > 1 - r ? 1 - (1 - f) * (1 - f) / (2 * r * (1 - r)) : (f - r / 2) / (1 - r);   // 起步、停步各 15% 緩衝，中間等速（最快速度只比平均快 18%）
+    return { x: A.x + (B.x - A.x) * e, z: A.z + (B.z - A.z) * e, moving: true };
+  }
+  function walkTick(dt, now) {
+    if (!ctx || !buildLayer) return;
+    const K = window.WALK_TS || 1; dt *= K; now *= K;   // WALK_TS：給美術錄影用的快轉倍數（正式版沒人設，等於 1）
+    if (!walkList) walkList = buildLayer.children.filter(m => m.userData.subject && m.children.length === 2 && m.children[0].userData && m.children[0].userData.avatar);
+    if (CALM || ctx.walkOff || window.WALK_OFF) return;
+    if (window.FpsGuard && FpsGuard.level() >= 2) return;   // 降級時停在原地
+    const h = walkHour(), night = h >= 19 || h < 5;
+    for (const g of walkList) {
+      const s = g.userData.subject, av = g.children[0], c = anchors[s]; if (!c) continue;
+      let tx = c.x, tz = c.z, mv = false;
+      if (!night) { const p = walkPos(s, now); if (p) { tx = p.x; tz = p.z; mv = p.moving; } }
+      const w = av.userData.w || (av.userData.w = { x: tx, z: tz });   // 第一幀直接放到位置
+      const dx = tx - w.x, dz = tz - w.z, d = Math.hypot(dx, dz), step = 1.1 * dt;
+      if (d <= step) { w.x = tx; w.z = tz; } else { w.x += dx / d * step; w.z += dz / d * step; mv = true; }
+      const away = Math.hypot(w.x - c.x, w.z - c.z);
+      av.position.set(w.x, c.y - 0.9 * Math.min(1, away / 0.7) + (mv ? Math.abs(Math.sin(now * 7)) * 0.06 : 0), w.z); av.userData.ox = 0;
+    }
+    for (let i = 0; i < walkList.length; i++) for (let j = i + 1; j < walkList.length; j++) {   // 兩位以上同街：頭像左右錯開，不互相蓋住（只動顯示位置，不動 w）
+      const a = walkList[i].children[0], b = walkList[j].children[0], d = Math.hypot(a.position.x - b.position.x, a.position.z - b.position.z);
+      if (d < 1.0) { const k = (1 - d / 1.0) * 0.4; a.userData.ox = (a.userData.ox || 0) - k; b.userData.ox = (b.userData.ox || 0) + k; }
+    }
+    for (const g of walkList) { const av = g.children[0]; if (av.userData.ox) av.position.x += av.userData.ox; }
+  }
+  function walkState() { return (walkList || []).map(g => ({ s: g.userData.subject, x: g.children[0].position.x, y: g.children[0].position.y, z: g.children[0].position.z, lx: g.children[1].position.x, ly: g.children[1].position.y, lz: g.children[1].position.z })); }
   function loop() {
     if (!renderer.domElement.isConnected) { running = false; return; }
     if (document.hidden) { setTimeout(() => requestAnimationFrame(loop), 1000); return; }
@@ -2317,6 +2395,7 @@
     animateSea(now);
     if (HQ && shadowOn && (shadowDirty || popping.length || now - lastShadow > 1)) { if (shadowDirty) shadowize(); renderer.shadowMap.needsUpdate = true; lastShadow = now; shadowDirty = false; }
     spinners.forEach(sp => { sp.m.rotation[sp.axis] += sp.v * dt; });
+    walkTick(dt, now);   // WALK_v1
     if (ferryBoat) { ferryBoat.position.y = 1.1 + Math.sin(now * 1.3) * 0.05; ferryBoat.rotation.z = Math.sin(now * 0.9) * 0.02; }   // AIRSHIP_v1：飛船輕輕上下晃
     if (ferryShadow) { ferryShadow.visible = !!(water && water.visible); if (ferryShadow.visible) { ferryShadow.position.y = waterY + 0.13; ferryShadow.material.color.copy(water.material.color).multiplyScalar(0.82); } }
     popping = popping.filter(p => {
@@ -2404,5 +2483,5 @@
   // 12/10 搬建物的介面（PLACE_PICK_v1）：placeAnchor(key, arg) 回傳那個地方的錨點 group；只改它的 position／rotation.y，改完呼叫 placesMoved()
   function placeAnchor(key, arg) { const t = tags.find(x => x.key === key && (arg == null || x.arg === arg)); return t ? t.anchor : null; }
   function placesMoved() { scene.updateMatrixWorld(true); tagDirty = true; placeDeclutter.mark(); }
-  window.Island3D = { HQ, mount, tagsAt, flying: () => !!flyAnim, placeAnchor, placesMoved, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
+  window.Island3D = { HQ, walkPos: (s, t) => walkPos(s, t), walkState, mount, tagsAt, flying: () => !!flyAnim, placeAnchor, placesMoved, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
 })();
