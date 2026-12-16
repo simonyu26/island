@@ -324,6 +324,39 @@
     g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
   }
   function streetName(n) { return /街區$/.test(n) ? n : /街$/.test(n) ? n + '區' : n + '街區'; }   // STREET_v1：家人自己打的方向名不動，顯示時補字；不會出現「日文街街區」
+  /* NOREN_v1：語言街暖簾（樣稿 11/1 美術通過：模組/lang_開發中/樣稿/noren3d.html、說明.md）*/
+  const NOREN_MARK = { en: { bg: '#3d6694', ch: 'A' }, ja: { bg: '#9a3567', ch: 'あ' } };
+  const NOREN_CLOTH = { en: '#4f7fb0', ja: '#b24a82' };
+  function norenMesh(list) {
+    const parts = [], lin = c => new THREE.Color(c).convertSRGBToLinear();
+    const WOOD = 0x8a5a3c, WASHI = 0xfffdf8, PH = 0.78, BW = 0.94, X0 = 1.15, Z0 = 1.25;
+    list.forEach(([s, lang]) => {
+      const c = anchors[s]; if (!c) return;
+      const cloth = parseInt(NOREN_CLOTH[lang].slice(1), 16);   // 夜間看得見：布色比名牌記號亮約 12%（美術 12/14）
+      const put = (geo, color, x, y, z) => {
+        geo = geo.toNonIndexed(); geo.translate(x, y, z); geo.rotateY(-0.35); geo.translate(c.x, 0.3, c.z);
+        const k = lin(color), n = geo.attributes.position.count, col = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) { col[i * 3] = k.r; col[i * 3 + 1] = k.g; col[i * 3 + 2] = k.b; }
+        geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.deleteAttribute('uv'); parts.push(geo);
+      };
+      put(new THREE.BoxGeometry(0.05, PH, 0.05), WOOD, X0 - BW / 2, PH / 2, Z0);
+      put(new THREE.BoxGeometry(0.05, PH, 0.05), WOOD, X0 + BW / 2, PH / 2, Z0);
+      put(new THREE.BoxGeometry(BW + 0.12, 0.04, 0.04), WOOD, X0, PH - 0.03, Z0);
+      const gap = 0.02, pw = (BW - 0.06 - gap * 2) / 3, L = PH * 0.42, JIT = [0.02, -0.03, 0.01];
+      for (let i = -1; i <= 1; i++) {
+        const ph = L + JIT[i + 1], band = L * 0.18, x = X0 + i * (pw + gap), top = PH - 0.05;
+        put(new THREE.PlaneGeometry(pw, ph - band, 2, 3), cloth, x, top - (ph - band) / 2, Z0 + 0.03);
+        put(new THREE.PlaneGeometry(pw, band, 2, 1), WASHI, x, top - ph + band / 2, Z0 + 0.03);
+      }
+    });
+    let n = 0; parts.forEach(g => n += g.attributes.position.count);
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3); let o = 0;
+    parts.forEach(g => { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); col.set(g.attributes.color.array, o * 3); o += g.attributes.position.count; g.dispose(); });
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
+    mat.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  totalEmissiveRadiance += vColor.rgb * 0.22;'); };   // 夜間也看得見：發出布色約 22% 的光（美術 12/14；不增 dc、不增三角形）
+    return new THREE.Mesh(geo, mat);
+  }
   function labelSprite(text, sub, opts) {
     opts = opts || {};
     const cv = document.createElement('canvas'), g = cv.getContext('2d');
@@ -334,13 +367,18 @@
       text = fit(text, `700 44px ${font}`); if (sub) sub = fit(sub, `500 ${subPx}px ${font}`); g.font = `700 44px ${font}`; }
     const w1 = g.measureText(text).width;
     g.font = `500 ${subPx}px ${font}`;
-    const w2 = sub ? g.measureText(sub).width : 0;
+    const w2 = sub ? g.measureText(sub).width + (opts.mark ? 52 : 0) : 0;   // NOREN_v1：記號 40 寬＋空 12
     const W = Math.ceil(Math.max(w1, w2) + 48), H = sub ? 120 : 76;
     cv.width = W; cv.height = H;
     g.fillStyle = opts.bg || 'rgba(255,255,255,0.92)'; roundRect(g, 2, 2, W - 4, H - 4, 22); g.fill();
     g.fillStyle = opts.color || '#741b47'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = `700 44px ${font}`; g.fillText(text, W / 2, sub ? 40 : H / 2);
-    if (sub) { g.font = `500 ${subPx}px ${font}`; g.fillStyle = '#8a6a7a'; g.fillText(sub, W / 2, 88); }
+    if (sub && opts.mark) {   // NOREN_v1：街名左邊的小記號，底色同暖簾、白字（同一張 canvas，不加貼圖）
+      g.font = `500 ${subPx}px ${font}`; const tw = g.measureText(sub).width, x0 = W / 2 - (tw + 52) / 2;
+      g.fillStyle = opts.mark.bg; roundRect(g, x0, 70, 40, 38, 8); g.fill();
+      g.fillStyle = '#ffffff'; g.font = `700 28px ${font}`; g.fillText(opts.mark.ch, x0 + 20, 90);
+      g.font = `500 ${subPx}px ${font}`; g.fillStyle = '#8a6a7a'; g.textAlign = 'left'; g.fillText(sub, x0 + 52, 89); g.textAlign = 'center';
+    } else if (sub) { g.font = `500 ${subPx}px ${font}`; g.fillStyle = '#8a6a7a'; g.fillText(sub, W / 2, 88); }
     const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4; if (CM) tex.encoding = THREE.sRGBEncoding;
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true, toneMapped: false })); sp.userData.lbl = { text, sub, color: opts.color };   // PLACE_PICK_v1
     const k = (opts.scale || 1) * 0.012;
@@ -1009,18 +1047,20 @@
     SUBJECTS.forEach(s => {
       if (isOff(s)) return;
       const r = ctx.resident(s), gr = ctx.grade(s);
-      const k = `who:${s}:${r.name}:${gr || ''}:${r.emoji}:${ctx.imgOf(s) ? ctx.imgOf(s).length : 0}`; keep.add(k);
+      const nl = ctx.laneLang ? ctx.laneLang(s) : '', k = `who:${s}:${r.name}:${gr || ''}:${r.emoji}:${ctx.imgOf(s) ? ctx.imgOf(s).length : 0}${nl ? ':' + nl : ''}`; keep.add(k);   // NOREN_v1
       if (old.has(k)) return;
       // AVATAR_LD_v1：插畫頭像當圖片畫進同一張 canvas（不加貼圖、不加 draw call）；認不得的代號畫名字首字
       const lds = ctx.ldSrc ? ctx.ldSrc(r.emoji) : (/^ld:(p(0[1-9]|[1-3]\d|40)|a(0[1-9]|1\d|2[0-3]))$/.test(r.emoji || '') ? 'avatars/' + r.emoji.slice(3) + '.webp' : '');
       const av = avatarSprite(/^ld:/.test(r.emoji || '') ? (Array.from(r.name || '')[0] || '🙂') : r.emoji, ctx.imgOf(s) || lds);
       av.position.copy(anchors[s]); av.userData.key = k; av.userData.subject = s; av.userData.avatar = true;
-      const lb = labelSprite(r.name, `${ctx.subjIc && ctx.subjIc[s] ? ctx.subjIc[s] + ' ' : ''}${streetName(ctx.subjectName[s])}${gr ? '・' + gr : ''}`, { scale: 1.15 });
+      const lb = labelSprite(r.name, `${ctx.subjIc && ctx.subjIc[s] ? ctx.subjIc[s] + ' ' : ''}${streetName(ctx.subjectName[s])}${gr ? '・' + gr : ''}`, { scale: 1.15, mark: NOREN_MARK[nl] || null });
       lb.position.set(anchors[s].x, anchors[s].y + 1.8, anchors[s].z); lb.userData.declutter = 1;
       const grp = new THREE.Group(); grp.add(av, lb); grp.userData.key = k; grp.userData.subject = s;
       buildLayer.add(grp);
     });
     carryBuild(keep, old);   // CARRY_v1
+    { const nk = ctx.laneLang ? SUBJECTS.filter(s => !isOff(s) && ctx.laneLang(s)).map(s => s + ':' + ctx.laneLang(s)) : [];   // NOREN_v1
+      if (nk.length) { const k = 'noren:' + nk.join(','); keep.add(k); if (!old.has(k)) { const m = norenMesh(nk.map(x => x.split(':'))); m.userData.key = k; buildLayer.add(m); } } }
     buildLayer.children.slice().forEach(m => { if (!keep.has(m.userData.key)) { buildLayer.remove(m); drop(m); } });
     laneTags = buildLayer.children.filter(m => m.userData.laneTag); laneFar = null; fitLaneTags(); laneDeclutter.mark();   // FAM_LANES_v1
     buildLinks();

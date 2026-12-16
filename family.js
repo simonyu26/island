@@ -125,10 +125,11 @@
       Island3D.mount(el, {
         S, bond: D.bond, resident, roommate, imgOf, subjectName: SUBJECT_NAME, subjIc: SUBJ_IC,
         pointsUntil: i => { const p = pointsUntil(i), o = {}; Object.keys(p).forEach(k => { const g = GROUP[k] || k; o[g] = (o[g] || 0) + p[k]; if (LANE_INFO[k]) o[k] = (o[k] || 0) + p[k]; }); return o; },   // FAM_SHOP_v1：小巷的點數另外留一份
-        sig: JSON.stringify(D.weekPts) + (b1On() ? JSON.stringify(S.save.imgv || {}) : '') + (shopOn() ? JSON.stringify(LANE_INFO) : ''), season: solarTerm(S.today), walk: D.exDays.length,
+        sig: JSON.stringify(D.weekPts) + (b1On() ? JSON.stringify(S.save.imgv || {}) : '') + (shopOn() ? JSON.stringify(LANE_INFO) : '') + (langCanOn() ? JSON.stringify((S.save || {}).lsl || {}) : ''), season: solarTerm(S.today), walk: D.exDays.length,
         home: homeOf() && Object.assign({ tier: houseTier().key, roof: homeOf().roof, wall: homeOf().wall, name: homeOf().name, flowers: shownFurniture().includes('flower') }, typeof home3Ctx === 'function' ? home3Ctx(true) : {}),
         onHome: () => openHouse('me'),
         laneInfo: k => LANE_INFO[k] || { name: k, mate: '' },
+        laneLang: sl => { try { const d = liveDirs().find(x => SLOT[x.slot] === sl); return d && langCanOn() && ownMode() ? famLangOfDir(d) : ''; } catch (e) { return ''; } },   // NOREN_v1：語言街暖簾與名牌記號
         layout: { lanes: shopOn() ? laneLayout() : false, light: b1On(), off: SLOT.filter(s => live.indexOf(s) < 0), bg: D.cfg && D.cfg.bg },   // 島的背景：海上／宇宙／天空
         light: b1On() ? { name: lightTitle() } : null, ferry: { open: true, label: '🎈 飛船碼頭', sub: '去別的島', far: false }, onFerry: openPort, yatai: { name: '島の屋台', sub: DISHES.some(canCook) ? '今天可以做料理' : null, season: yataiSeason() /* YATAI_SEASON_v1 */ }, onYatai: () => openYatai(), book: null, marks: b1On() ? landmarkList().map(m => ({ id: m.id, model: m.model, s: m.s, at: m.at })) : [],
         ...(b1On() ? { onLight: () => go('light'), onMark: id => window.famMark(id), hall: (w => ({ name: '音樂廳', lit: w.min > 0, sub: moveActive() && moveActive().k === 'art' ? '計時中 🎵' : null }))(hallWeek()), onHall: () => openHall() } : {}),   // B1   // 港口（10/27）；屋台（10/28，開島就有）
@@ -2277,7 +2278,7 @@
     const date = ltYmd(startMs), key = 'focus:' + date, r = ltRow(lang).row;
     const all = (((S.save[key] || {}).list) || []).slice();
     if (all.length >= 60) return false;
-    all.push({ row: r, s: startMs, start: startMs, end: endMs, min: min });
+    all.push({ row: r, s: startMs, start: startMs, end: endMs, min: min, k: lang });
     S.save[key] = { list: all }; queueSave(key, 'saveFocus', date, all);
     try { D = derive(S); } catch (e) { /* 重算失敗不影響已存的紀錄 */ }
     return true;
@@ -2434,14 +2435,14 @@
     Object.keys((S && S.save) || {}).forEach(k => {
       if (!/^focus:\d{4}-\d{2}-\d{2}$/.test(k)) return; const date = k.slice(6); if (date > today || date < d28) return;
       ((S.save[k] && S.save[k].list) || []).forEach(x => { const m = Math.max(0, Math.round(Number(x && x.min) || 0)); if (!m) return;
-        const it = items[x.row], d = it && (dirs.find(e => SLOT[e.slot] === it.subject) || dirs.find(e => e.name === it.subject)); add(d ? 's' + d.slot : 'none', date, m); });
+        const it = items[x.row], d = it && (dirs.find(e => SLOT[e.slot] === it.subject) || dirs.find(e => e.name === it.subject)); add(d ? 's' + d.slot : (x.k === 'ja' || x.k === 'en') ? 'lang' : 'none', date, m); /* STUDYTIME_LANG_v1 */ });
     });
     return { dirs, per };
   }
   function studyFmt(m) { return m <= 0 ? '—' : m < 60 ? m + ' 分' : Math.floor(m / 60) + ' 小時' + (m % 60 ? ' ' + (m % 60) + ' 分' : ''); }
   function studyCard() {
     const { dirs, per } = studyTimes(); if (!dirs.length) return '';
-    const rows = dirs.map(d => [esc(d.ic + ' ' + d.name), per['s' + d.slot] || { t: 0, w: 0, f: 0 }]).concat(per.none ? [['<span style="display:inline-block;width:1.7em"></span>沒指定項目', per.none]] : []);   // 沒指定項目沒有 emoji，留一個 emoji 寬的空位對齊（美術 11/23）
+    const rows = dirs.map(d => [esc(d.ic + ' ' + d.name), per['s' + d.slot] || { t: 0, w: 0, f: 0 }]).concat(per.lang ? [['🔤 外語街區', per.lang]] : []).concat(per.none ? [['<span style="display:inline-block;width:1.7em"></span>沒指定項目', per.none]] : []);   // 沒指定項目沒有 emoji，留一個 emoji 寬的空位對齊（美術 11/23）
     const all = rows.reduce((a, r) => a + r[1].f, 0);
     return `<div class="card"><h3>⏱️ 各方向的專心時間</h3>
       <div class="muted" style="margin-bottom:6px">專心計時和補記的時間，照方向加起來。本週從週一算起。</div>
