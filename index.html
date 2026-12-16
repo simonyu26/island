@@ -107,6 +107,18 @@
   .mset .srow > button { width: 100%; min-height: 44px; }
   .mset .srow > button + button { margin-top: 8px; }
   .mset .msub { margin-top: 4px; font-size: 12px; color: var(--muted); }
+  /* GRADE_PICK_v1 練習範圍（樣稿 v3） */
+  .rg-opt { display: flex; align-items: flex-start; gap: 10px; width: 100%; min-height: 56px; padding: 10px 12px; margin-top: 8px; border-radius: 12px; border: 1.5px solid var(--plum-light); background: #fff; color: var(--ink); text-align: left; }
+  .rg-opt[aria-checked=true] { border: 2px solid var(--plum); padding: 9px 11px; background: var(--plum-light); }
+  .rg-opt[aria-checked=true] small { color: var(--ink); }
+  .rg-opt .rg-ck { margin-left: auto; flex: none; font-size: 18px; color: var(--plum); font-weight: 700; align-self: center; visibility: hidden; }
+  .rg-opt[aria-checked=true] .rg-ck { visibility: visible; }
+  .rg-opt .rg-dot { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #8c4a6c; margin-top: 2px; }
+  .rg-opt[aria-checked=true] .rg-dot { border-color: var(--plum); background: radial-gradient(var(--plum) 0 45%, #fff 50%); }
+  .rg-opt b { display: block; font-size: 16px; }
+  .rg-opt small { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .rg-tag { display: inline-block; font-size: 12px; color: var(--plum); background: var(--plum-light); border-radius: 8px; padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
+  .rghint { background: var(--sand); border-radius: 10px; padding: 8px 10px; font-size: 14px; margin: 8px 0; }
   .mset .msee > div { border-top: 1px solid var(--sand); padding: 8px 0; }
   .resident { display: flex; gap: 10px; align-items: center; }
   .avatar { font-size: 34px; line-height: 1; }
@@ -660,12 +672,14 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.68';
+const APP_VERSION = '2.52.70';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.70', date: '2026-12-17', fam: [1], guide: ['跨科連結和好感度'], items: ['🧳 你這週記下的跨科連結，會有小人把它從一個街區搬到另一個街區，走一會、停一會。點小人，看看搬的是哪一個。一週最多搬 3 個，沒有獎勵。分享了「題目和燈室」的家人也看得到小人，看不到你寫的字；其他家人和訪客看不到。', '🧳 家人自己的島：去島主的島時，如果島主把「題目和燈室」分享給你，會看到小人在島上搬東西，點小人看得到搬的是什麼，看不到島主寫的字。'] },
+  { v: '2.52.69', fam: [1], date: '2026-12-17', guide: '無', items: ['🎚️ 「更多」→「設定」多了「練習範圍」：數學、社會、自然的練習題要從哪個範圍出，你自己選，預設是你學到的進度。選了「全部」時，可能還沒學到的題目會多一行提醒。這個選擇只存在你設定的那支手機裡，在 App 裡只有你自己看得到。', '💤 記「睡眠」時，填好上床和起床的時間，馬上就看得到睡了多久。上床時間選在下午 12:00 到 4:59，會算成凌晨，例如下午 12:30 會算成凌晨 12:30。'] },   // GRADE_PICK_v1（文案審查 307 建議句，最終行待確認）
   { v: '2.52.68', date: '2026-12-16', minor: true, fam: true, guide: '無', items: ['🛠️ 整理了一些程式，畫面和用法都沒有變。'] },   // PERIOD_v1（12/16 先放程式，畫面沒變）
   { v: '2.52.67', date: '2026-12-15', fam: true, guide: ['島民的訊息和每日新聞'], items: ['🌍 12/16 起，植木屋的「今天的植物」和智慧島碼頭渡船屋的「今天的港口」，各多了 30 則，接在原來的後面，一天換一張。'] },
   { v: '2.52.66', date: '2026-12-15', fam: [1, 2, 3, 4, 5], guide: ['和島民的絆', '島の屋台（素材與料理）'], items: ['🍋 屋台多了一種季節素材，柚子。在當季完成計畫格，偶爾會有島民塞給你一個。', '🍋 家人自己的島：屋台多了一種季節素材，柚子。在當季完成一個項目，偶爾會有島民塞給你一個。', '🍵 屋台多了一道隨季節的料理：柚子茶。', '🔖 屋台的食譜上，做過的料理會在圖旁邊蓋一個「初」字章。', '📋 屋台的食譜上方多了一塊黑板，寫這個時節的料理。', '🏮 碼頭邊的屋台會跟著季節換暖簾，檯面上也會擺一點小東西。', '🎁 交情到「好夥伴」的島民，那天和你有來往的話，偶爾會送你一個稀有素材，同一位島民最多兩個星期送一次。送的那天，絆の手帖會記下一行。'] },   // KIZUNA_GIFT_v1
@@ -1585,6 +1599,30 @@ function ldGrid(cur, onclickFor) {
 }
 function pic(key, emoji, name) { const src = imgOf(key); return src ? `<img class="pic" src="${src}" alt="">` : isLd(emoji) ? ldImg(emoji, 'pic', name) : emoji; }
 function ipic(key, emoji, name) { const src = imgOf(key); return src ? `<img class="ipic" src="${src}" alt="">` : isLd(emoji) ? `<span class="ipic ldi">${ldInitial(name)}</span>` : emoji; }   // 不到 34px，插畫看不清楚，改首字（美術 10/30）
+// CARRY_v1 跨科連結搬運：只搬本人自己記的連結（S.save.links）；本週內、同一對科目只算最新一則、最多 3 個。家人碼只在 See 放行 exam 類（S.see.exam===1）且 links 是陣列才畫、不帶她寫的字；讀不出來一律不畫。
+const CARRY_OPEN = true;
+function carryList() {
+  try {
+    if (!CARRY_OPEN || !S || !S.save) return [];
+    if (ownMode()) return [];   // 家人自己的島：畫面不能出現「街」「科」，小卡字還沒審過，先不畫（fail-closed；要開請先走文案審查）
+    const fam = isFamily(); if (fam && !(S.see && S.see.exam === 1)) return [];
+    const L = S.save.links; if (!Array.isArray(L)) return [];
+    const wk = mondayOf(S.today), end = addD(wk, 6), seen = {}, out = [];
+    L.filter(l => l && SUBJECTS.includes(l.a) && SUBJECTS.includes(l.b) && l.a !== l.b && typeof l.date === 'string' && l.date >= wk && l.date <= end)
+      .sort((x, y) => (y.date > x.date) - (y.date < x.date)).forEach(l => { const k = [l.a, l.b].sort().join(''); if (seen[k] || out.length >= 3) return; seen[k] = 1; out.push({ a: l.a, b: l.b, note: fam ? '' : String(l.note || '').slice(0, 80), fam }); });
+    return out;
+  } catch (e) { return []; }
+}
+function carryCard(it) {   // 點小人：一張小卡，不寫存檔、不呼叫後端；點卡外也收
+  if (!it) return; const old = document.getElementById('carrycard'); if (old) old.remove();
+  const pill = s => `<span style="background:var(--plum-light);color:var(--plum);border-radius:999px;padding:2px 10px;font-size:13px;white-space:nowrap">${esc(SUBJECT_NAME[s] + '街區')}</span>`;
+  const line = it.fam ? '送的是一則跨科連結' : it.note ? '送的是你寫的：「' + esc(it.note) + '」' : '送的是你記下的一個想法';
+  const priv = it.fam ? '' : '<div style="font-size:12px;color:var(--muted);margin-top:8px">你分享了「題目和燈室」的家人，也看得到這個小人；其他家人和訪客看不到。</div>';
+  const d = document.createElement('div'); d.id = 'carrycard'; d.setAttribute('style', 'position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.18)');
+  d.innerHTML = `<div style="background:#fff;border:1px solid #d8d4ce;border-radius:14px;padding:16px;width:min(320px,calc(100% - 32px));box-sizing:border-box"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">從 ${pill(it.a)} 送到 ${pill(it.b)}</div><div style="font-size:14px;margin-top:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere">${line}</div>${priv}<button type="button" class="ghost" style="margin-top:12px;min-height:44px;min-width:88px">收起來</button></div>`;
+  d.addEventListener('click', e => { if (e.target === d || e.target.tagName === 'BUTTON') d.remove(); });
+  document.body.appendChild(d);
+}
 function resident(s) {
   const r = (D.cfg && D.cfg.residents && D.cfg.residents[s]) || {};
   const emoji = r.emoji || '🙂';
@@ -6703,7 +6741,7 @@ function viewBottle() {
   let body;
   if (q.src === 'photo') body = photoBody(q, fam);
   else if (q.bank) body = `<div class="exq">${q.ctx ? `<img src="exam/${esc(q.ctx)}" alt="題組文章">` : ''}<img src="exam/${esc(q.img)}" alt="題目"></div>
-      <div class="muted" style="font-size:12px">📜 ${q.year} 年會考第 ${q.qn} 題・試題來源：心測中心 國中教育會考歷屆試題</div>
+      <div class="muted" style="font-size:12px">📜 ${q.year} 年會考第 ${q.qn} 題・試題來源：心測中心 國中教育會考歷屆試題</div>${rangeHint(q.bank, q.lane)}
       <div style="margin-top:8px">你選了 (${ABCD.charAt(q.choice)})，正確答案是 <b>(${ABCD.charAt(q.a)})</b>。全國有 ${q.pass}% 的考生答對這題。</div>${bankExplain(q)}`;
   else {
     const it = b.item || q, ans = b.item ? b.item.a : q.a;
@@ -7340,11 +7378,44 @@ const NOT_YET = {
 // 「統計與機率」七年級的統計圖表、平均數、中位數照常出；只擋九下才教的四分位數、盒狀圖、機率（題目文字有「機率」「盒狀圖」的 11 題）
 const NOT_YET_BANK = { '106-math-06': '2027-02-01', '107-math-06': '2027-02-01', '107-math-19': '2027-02-01', '108-math-14': '2027-02-01', '109-math-03': '2027-02-01',
   '110-math-11': '2027-02-01', '111-math-09': '2027-02-01', '112-math-12': '2027-02-01', '113-math-06': '2027-02-01', '114-math-11': '2027-02-01', '115-math-04': '2027-02-01' };
-function bankIdNotYet(id) { const d = !isFamily() && !ownMode() && NOT_YET_BANK[id]; return d && S.today < d ? d : ''; }
+/* ===== GRADE_PICK_v1 練習範圍自選（爸爸 11/25；文案審查 307）：她自己選練習題從哪個範圍出，只存這支手機（island 開頭的 key），不進後端、不進 SEE_KEYS、不回報 =====
+ * 沒選過＝照現況（2027-02-01 以前擋九下、之後全開）；讀不到或值不認得＝一樣當沒選過。只管數學、社會、自然（國文、英語不分年級，不在 NOT_YET 表裡）。 */
+const PICK_KEY = 'islandPickRange', PICK_OPEN = '2027-02-01', PICK_NAME = { '8d': '學到八下', '9u': '學到九上', all: '全部' };
+const GRADE_PACK = {"7上":{"106-math":[1,8,17],"106-sci":[12,18,24,27,36,47,48],"106-soc":[2,4,10,13,15,20,21,22,24,37,46,51,55,58,59,60],"107-math":[2,4,10,12],"107-sci":[18,19,24,26,37,46,48],"107-soc":[4,6,24,31,32,43,45,51,54,56],"108-math":[1,10,21,22],"108-sci":[4,5,19,25,37,41,45],"108-soc":[6,7,12,14,15,20,23,32,33,34,38,46,54,57,58],"109-math":[1,6,8,14,23,25],"109-sci":[3,5,6,18,41,43,50,51,53,54],"109-soc":[1,4,5,8,18,21,23,27,34,35,44],"110-math":[2,14,16,22],"110-sci":[4,11,25,28,34,42],"110-soc":[3,5,6,8,9,10,12,18,19,20,38,57],"111-math":[1,3,5,11,18],"111-sci":[5,17,18,26,32,35,46,50],"111-soc":[4,8,18,21,29,39,44,45],"112-math":[6,9,18,25],"112-sci":[8,16,22,24,31,43],"112-soc":[8,10,14,16,17,27,43,46,47,48,49,50],"113-math":[1,15,19],"113-sci":[5,9,33,41],"113-soc":[3,5,9,21,25,33],"114-math":[15,18],"114-sci":[8,12,20,22,27,36,45,46],"114-soc":[14,17,20,26,32,37,45],"115-math":[5,6,11,20],"115-sci":[6,10,11,20,24,37,39,44,45],"115-soc":[4,9,14,28,30,39,43,44,49]},"7下":{"106-math":[5,10,15,23],"106-sci":[2,3,9,10,37,38,44],"106-soc":[1,6,11,14,18,31,35,45,48],"107-math":[5,13,23,25],"107-sci":[4,6,12,28,41,47,49,50],"107-soc":[2,9,11,17,21,33,35,36,47,48,49,55,61,62,63],"108-math":[12,18,20],"108-sci":[6,17,22,32,40,51,52],"108-soc":[2,10,17,19,24,26,31,39,42,44,45,55],"109-math":[16,18],"109-sci":[1,4,16,17,28,33],"109-soc":[3,6,10,11,12,16,19,22,31,33,37,54,60],"110-math":[3,12,20,24],"110-sci":[6,10,19,31,36,48,49,52,54],"110-soc":[1,2,30,34,41,47,49,54,55,58,59,60,63],"111-math":[7,12,14,24,25],"111-sci":[4,11,23,39,45],"111-soc":[2,5,12,17,20,28,46,47,48,49,53],"112-math":[1,3,7,11,16,21,23,24],"112-sci":[1,4,14,20,35,38,44],"112-soc":[1,2,6,12,19,23,28,34,37,38,52],"113-math":[3,4,7,8,9,13,14,25],"113-sci":[12,14,20,21,22,30,39,42,43],"113-soc":[15,23,24,26,27,28,35,36,43,44,52,53],"114-math":[1,3,4,6,7,14,19,24,25],"114-sci":[3,24,30,34,35],"114-soc":[2,3,4,6,11,15,19,31,33,39,41,46],"115-math":[1,8,10,13,23,25],"115-sci":[13,21,25,29],"115-soc":[1,2,3,5,8,10,21,27,29,32,46,47,48,50,51]},"8上":{"106-math":[2,3,12,20,21,25,26],"106-sci":[4,6,15,21,30,33,35,45],"106-soc":[7,9,16,17,26,27,30,32,42,50,63],"107-math":[7,8,17,20],"107-sci":[1,5,8,22,23,32,34,43,54],"107-soc":[3,7,10,12,14,20,25,26,29,34,37,41,52],"108-math":[3,5,6,8],"108-sci":[10,24,34,42,47,48,53,54],"108-soc":[4,11,16,18,27,36,40,50,53],"109-math":[2,4,7,10],"109-sci":[2,10,15,19,27,30,39,42],"109-soc":[2,9,15,17,20,25,38,39,45,50,58],"110-math":[5,6,8],"110-sci":[1,5,7,8,9,18,35,40,51],"110-soc":[4,13,14,17,21,23,39,46,48,50],"111-math":[2,6,8,10],"111-sci":[3,9,14,28,34,38,43],"111-soc":[3,6,9,13,19,23,24,25,27,31,33,34,51],"112-math":[2,4,10],"112-sci":[6,9,13,30,41,47,48],"112-soc":[4,9,24,32,39,44,53],"113-math":[10,11],"113-sci":[18,27,32,36],"113-soc":[12,17,18,32,34,37,45,47,51,54],"114-math":[2,8,10,13],"114-sci":[1,2,4,11,14,26,29,38,40],"114-soc":[8,16,21,24,29,34,35],"115-math":[3,7,9,17],"115-sci":[1,2,5,9,16,18,23,30,36],"115-soc":[18,20,23,33,35,36,37,45]},"8下":{"106-math":[4,13,14,16,19],"106-sci":[7,13,14,20,22,29,34,40,41,42,49,50],"106-soc":[8,12,29,34,38,39,40,44,52,56,62],"107-math":[1,3,11,16,18],"107-sci":[10,13,14,20,29,31,39,42,52],"107-soc":[13,19,22,27,30,38,40,42],"108-math":[7,9,11,13,15,16,25],"108-sci":[1,2,8,9,14,15,27,28,36,38,39,44],"108-soc":[1,9,21,28,29,51,61],"109-math":[5,9,11,15,17,20,22],"109-sci":[11,13,14,25,31,32,38,44,46,47,52],"109-soc":[13,26,28,29,30,32,41,42,53,56,57,61,62],"110-math":[1,4,7,13,15,19,21,25],"110-sci":[13,15,21,22,23,26,30,37,41,45,46,47,50],"110-soc":[7,11,22,27,33,37,42,43,53],"111-math":[16,17,23],"111-sci":[7,10,21,22,29,31,41,42,44],"111-soc":[1,10,16,30,32,35,37],"112-math":[5,8,13,15,20],"112-sci":[3,11,12,17,25,26,27,32,33,40],"112-soc":[5,11,13,20,21,30,36,42,45,54],"113-math":[5,16,18,20,24],"113-sci":[2,4,7,11,16,17,19,23,29,34,37],"113-soc":[6,10,13,22,30,38,40,42,48],"114-math":[5,9],"114-sci":[17,18,19,21,28,32,43,44],"114-soc":[7,9,22,27,28,36,38,42,48,50,51],"115-math":[12,15,18,24],"115-sci":[3,12,19,32,33,40,48,49,50],"115-soc":[13,19,24,26,52,53]},"9上":{"106-math":[7,11,18],"106-sci":[5,11,19,28,39,51,52,53,54],"106-soc":[3,5,19,23,25,28,33,41,47,53,61],"107-math":[9,14,22,24,26],"107-sci":[3,7,15,21,27,38,40,45],"107-soc":[8,15,18,28,44,57,58,60],"108-math":[17,19,23,24],"108-sci":[7,11,16,18,23,26,30,46],"108-soc":[3,5,13,25,30,35,41,43,52,60],"109-math":[12,19,24,26],"109-sci":[7,8,9,12,24,29,35,36,45],"109-soc":[14,40,43,46,47,48,49,51,52,55],"110-math":[10,17,23,26],"110-sci":[3,16,27,39,43,44,53],"110-soc":[16,25,26,28,29,31,32,35,44,51,52],"111-math":[13,19,20,21],"111-sci":[2,12,13,15,25,27,33,36,40],"111-soc":[7,11,14,15,26,36,38,40,42,50],"112-math":[17,19,22],"112-sci":[2,7,10,18,19,23,45,46,49,50],"112-soc":[26,29,33,35,40,41,51],"113-math":[17,21,22,23],"113-sci":[1,10,25,35,38],"113-soc":[1,2,7,11,14,16,20,29,46,49,50],"114-math":[16,22,23],"114-sci":[6,9,15,16,33,39,41,47,48],"114-soc":[10,13,18,25,40,43,44,47,49,52,53,54],"115-math":[19,21],"115-sci":[4,8,22,26,41,46,47],"115-soc":[6,11,15,16,17,34,38,41]},"9下":{"106-math":[6,9,22,24],"106-sci":[1,8,16,17,23,25,26,31,32,43,46],"106-soc":[36,43,49,54,57],"107-math":[6,15,19,21],"107-sci":[2,9,11,16,17,25,30,33,35,36,44,51,53],"107-soc":[1,5,16,23,39,46,50,53,59],"108-math":[2,4,14,26],"108-sci":[3,12,13,20,21,29,31,33,35,43,49,50],"108-soc":[8,22,37,47,48,49,56,59,62,63],"109-math":[3,13,21],"109-sci":[20,21,22,23,26,34,37,40,48,49],"109-soc":[7,24,36,59,63],"110-math":[9,11,18],"110-sci":[2,12,14,17,20,24,29,32,33,38],"110-soc":[15,24,36,40,45,56,61,62],"111-math":[4,9,15,22],"111-sci":[1,6,8,16,19,20,24,30,37,47,48,49],"111-soc":[22,41,43,52,54],"112-math":[12,14],"112-sci":[5,15,21,28,29,34,36,37,39,42],"112-soc":[3,7,15,18,22,25,31],"113-math":[2,6,12],"113-sci":[3,6,8,13,15,24,26,28,31,40,44,45,46,47,48,49,50],"113-soc":[4,8,19,31,39,41],"114-math":[11,12,17,20,21],"114-sci":[5,7,10,13,23,25,31,37,42,49,50],"114-soc":[1,5,12,23,30],"115-math":[2,4,14,16,22],"115-sci":[7,14,15,17,27,28,31,34,35,38,42,43],"115-soc":[7,12,22,25,31,40,42,54]}};   // 年級標註（cap-exam v1.4 accee481，AI 標註、未經教師核對，所以提示用「可能」）：{ 年級: { '年-科': [題號…] } }，題號補成兩位數
+let gradeMap = null;
+function gradeOf(id) {
+  if (!gradeMap) { gradeMap = {}; Object.keys(GRADE_PACK).forEach(g => Object.keys(GRADE_PACK[g]).forEach(pre => GRADE_PACK[g][pre].forEach(n => { gradeMap[pre + '-' + String(n).padStart(2, '0')] = g; }))); }
+  return gradeMap[id] || '';
+}
+function pickRangeStored() { try { const v = localStorage.getItem(PICK_KEY); return v === '8d' || v === '9u' || v === 'all' ? v : ''; } catch (e) { return ''; } }
+function pickDefault() { return S.today >= PICK_OPEN ? 'all' : '9u'; }
+function pickRange() { return pickRangeStored() || pickDefault(); }
+function rangeBlocks(d) { const v = pickRangeStored(); if (v === 'all') return false; if (v) return true; return S.today < d; }   // 沒選過：照現在的日期判斷
+function gradeBlocked(id) { if (pickRangeStored() !== '8d') return false; const g = gradeOf(id); return g === '9上' || g === '9下'; }
+function rangeHint(id, lane) {   // 選「全部」時，只有照現況會被擋的題目多一行提示（不擋、照樣可以作答）
+  if (!id || isFamily() || ownMode() || pickRangeStored() !== 'all') return '';
+  const d = NOT_YET_BANK[id]; let late = !!(d && S.today < d);
+  if (!late && unitsData) { const l = (unitsData.lanes || {})[id] || lane, u = (unitsData.tags || {})[id], dd = u && l ? NOT_YET[l + '|' + newUnit(l, u)] : ''; late = !!(dd && S.today < dd); }
+  return late ? '<div class="rghint">ℹ️ 這題可能還沒學到，不會也沒關係，先試試看。</div>' : '';
+}
+function setRange(v) {
+  if (!PICK_NAME[v]) return;
+  try { if (v === pickDefault()) localStorage.removeItem(PICK_KEY); else localStorage.setItem(PICK_KEY, v); } catch (e) { return toast('這支手機存不了，練習範圍沒有改到'); }
+  toast(v === 'all' ? '練習範圍改成「全部」了。有些題可能還沒學到，出現時會提醒你。' : '練習範圍改成「' + PICK_NAME[v] + '」了。'); render();
+}
+function rangeRow() {
+  if (isFamily() || ownMode()) return '';
+  const cur = pickRange(), def = pickDefault(), o = moreOpen === 'range';
+  const opt = (v, small) => `<button class="rg-opt" role="radio" aria-checked="${v === cur}" onclick="setRange('${v}')"><span class="rg-dot"></span><span><b>${PICK_NAME[v]}${v === def ? '<span class="rg-tag">目前進度</span>' : ''}</b><small>${small}</small></span><span class="rg-ck" aria-hidden="true">✓</span></button>`;
+  return `<div class="srow"><button class="ghost" aria-expanded="${o}" onclick="moreTap('range')" style="text-align:left">🎚️ 練習範圍：${PICK_NAME[cur]} ${o ? '▴' : '▾'}</button><div class="msub">練習的題目要從哪個範圍出，由你決定。</div>
+    ${o ? `<div class="msee"><div><div class="muted">想練到哪裡，你自己選。預設是你學到的進度，隨時可以改。</div><div role="radiogroup" aria-label="練習範圍">${opt('8d', '只出到八下為止教過的單元')}${opt('9u', '只出到九上為止教過的單元')}${opt('all', '九下的單元也會出')}</div>
+      <div class="muted" style="margin-top:10px">這個選擇只管數學、社會、自然；國文、英語題目不分年級，都會出。</div><div class="muted" style="margin-top:6px">這個選擇只存在這支手機裡，在 App 裡只有你自己看得到。</div></div></div>` : ''}</div>`;
+}
+function bankIdNotYet(id) { if (isFamily() || ownMode()) return ''; const d = NOT_YET_BANK[id]; if (d && rangeBlocks(d)) return d; return gradeBlocked(id) ? PICK_OPEN : ''; }   // GRADE_PICK_v1：日期判斷改讀範圍設定；學到八下再擋年級標註 9 年級的題
 function notYetOpen(lane, unit) {   // 回傳開放日；已經開放、不認得的單元、家人都回傳空字串
   if (!unit || isFamily() || ownMode()) return '';
   const d = NOT_YET[lane + '|' + newUnit(lane, unit)] || '';
-  return d && S.today < d ? d : '';
+  return d && rangeBlocks(d) ? d : '';   // GRADE_PICK_v1
 }
 function bankNotYet(x) { return !!(bankIdNotYet(x.id) || (unitsData && notYetOpen((unitsData.lanes || {})[x.id] || x.lane, (unitsData.tags || {})[x.id]))); }
 function laneNotYet(lane) {   // 這條巷子的單元全部還沒教到（例如地科），故事任務先不抽它
@@ -7409,7 +7480,7 @@ function xqCard(inLight) {   // inLight：在燈塔頁只顯示漂流瓶的題�
     return `<div class="row" style="flex-wrap:nowrap"><span class="avatar">${who.pic}</span><div class="grow"><b>⚔️ 挑戰任務・${esc(laneLabel(q.lane))}・${tag(q)}</b>
         <div class="speech" style="margin-top:6px">${story || esc(who.name) + '想請你幫忙解一題。'}</div></div></div>
       ${q.img ? `<div class="exq">${q.ctx ? `<img src="exam/${esc(q.ctx)}" alt="題組文章">` : ''}<img src="exam/${esc(q.img)}" alt="題目"></div>
-        <div class="muted" style="font-size:12px;margin-bottom:6px">📜 ${q.year} 年會考第 ${q.qn} 題・試題來源：心測中心 國中教育會考歷屆試題</div>`
+        <div class="muted" style="font-size:12px;margin-bottom:6px">📜 ${q.year} 年會考第 ${q.qn} 題・試題來源：心測中心 國中教育會考歷屆試題</div>${rangeHint(q.bank, q.lane)}`
       : `<div style="margin:12px 0 8px;font-weight:700;white-space:pre-wrap">${esc(q.q)}</div>`}
       ${q.practice ? `<div class="muted" style="font-size:12px;margin-bottom:6px">🤖 AI 類型練習題・照你收集的「${esc(laneLabel(q.lane))}・${esc(q.practice)}」錯題出的${q.concept ? '・觀念：' + esc(q.concept) : ''}</div>` : ''}
       ${q.review ? `<div class="muted" style="font-size:12px;margin-bottom:6px">${q.verify ? '📜 考古題回合・同一個單元、你還沒做過的會考考古題・原題：' + esc(q.from) : q.variant === 'ai' ? (q.method ? '🧮 這次只要選怎麼列式，不用算出答案・' : '') + '🤖 AI 類題・改編自 ' + esc(q.from) + (q.concept ? '・同一個觀念：' + esc(q.concept) : '') : '📜 考古題類題（AI 這次沒辦法改寫）・原題：' + esc(q.from)}</div>` : ''}`;
@@ -7769,7 +7840,7 @@ function questCard() {
       ${recap}<div class="speech" style="margin-top:6px">${story}</div>
       ${arc.ch.length ? `<button class="ghost" style="padding:4px 10px;margin-top:6px;font-size:13px" onclick="openStory('${q.lane}')">📚 回看這條故事（${arc.ch.length} 章）</button>` : ''}</div></div>
     ${it.bank ? `<div class="exq">${it.ctx ? `<img src="exam/${esc(it.ctx)}" alt="題組文章">` : ''}<img src="exam/${esc(it.img)}" alt="題目"></div>
-      <div class="muted" style="font-size:12px;margin-bottom:6px">📜 ${it.year} 年會考第 ${it.qn} 題・全國 ${it.pass}% 答對・試題來源：心測中心 國中教育會考歷屆試題</div>`
+      <div class="muted" style="font-size:12px;margin-bottom:6px">📜 ${it.year} 年會考第 ${it.qn} 題・全國 ${it.pass}% 答對・試題來源：心測中心 國中教育會考歷屆試題</div>${rangeHint(it.bank, q.lane)}`
       : `<div style="margin:12px 0 8px;font-weight:700">${esc(it.q)}</div>`}`;
   const cls = it.bank ? 'opts abcd' : 'opts';
   if (q.saved && q.saved.done) {
@@ -7871,7 +7942,7 @@ async function mount3D() {
     if (!document.getElementById('i3d')) return;
     el.innerHTML = '';
     Island3D.mount(el, {
-      S, bond: D.bond, resident, roommate, imgOf, ldSrc, subjectName: SUBJECT_NAME, subjIc: SUBJ_IC, pointsUntil: pointsUntil,
+      S, bond: D.bond, carry: carryList(), onCarry: carryCard, resident, roommate, imgOf, ldSrc, subjectName: SUBJECT_NAME, subjIc: SUBJ_IC, pointsUntil: pointsUntil,
       sig: JSON.stringify(D.weekPts), season: solarTerm(S.today), walk: D.exDays.length,
       home: homeOf() && Object.assign({ tier: houseTier().key, roof: homeOf().roof, wall: homeOf().wall, name: homeOf().name, flowers: shownFurniture().includes('flower') }, home3Ctx(true)),
       onHome: () => openHouse('me'),
@@ -10803,6 +10874,7 @@ function viewMore() {   // MORE_FOLD_v1：頁首常用 → 📔 島民關係一�
   <div class="card mset"><h3>⚙️ 設定</h3>
     ${isFamily() ? '' : `<div class="srow"><button class="ghost" onclick="go('abbr')">✍️ 我的寫法</button><button class="ghost" onclick="tab='setup'; draft={}; render()">修改島嶼設定（島民、嚮導、商店）</button></div>`}
     ${pollRow()}
+    ${rangeRow()}
     ${sleepRow()}
     ${see}
     ${BETA3D ? `<div class="srow"><button class="ghost" onclick="toggleHQ()" aria-pressed="${hqOn()}">🖥️ 3D 高畫質：${hqOn() ? '開著' : '關著'}</button><div class="msub">開著會有影子、比較細的海浪；手機變慢或發燙就關掉。畫面不順時會自動調低畫質，順了再調回來。</div></div>` : ''}
@@ -11057,7 +11129,9 @@ function viewGuide() {
   ${sec('🔥', '連續週數和休息卡', p('每週有確認或有紀錄，連續週數就 +1。每累積 6 週紀錄會得到 1 張 🛌 休息卡。') +
     p('哪一週真的沒空，休息卡會自動幫你守住連續週數，不用擔心一斷就歸零。'))}
   ${sec('💞', '跨科連結和好感度', p('發現兩科之間的關係時（例如數學的比例和理化的密度），在「確認這週」頁記下來。兩位島民的好感度會上升，可以在「更多」看到他們的關係。') +
-    p('你做過的挑戰任務和故事任務，島也會請 AI 看看是不是跨科題（例如理化題要列方程式，就是理化 × 數學）。是的話會跳出提示，兩個街區的島民好感度也會上升，在「更多」的「任務裡發現的跨科題」看得到。自動發現的不加經驗值和島幣，自己寫下的連結才有。'))}
+    p('你做過的挑戰任務和故事任務，島也會請 AI 看看是不是跨科題（例如理化題要列方程式，就是理化 × 數學）。是的話會跳出提示，兩個街區的島民好感度也會上升，在「更多」的「任務裡發現的跨科題」看得到。自動發現的不加經驗值和島幣，自己寫下的連結才有。') +
+    p('你這週記下的跨科連結，會有小人把它從一個街區搬到另一個街區，走一會、停一會。點小人，看看搬的是哪一個。一週最多搬 3 個，沒有獎勵。分享了「題目和燈室」的家人也看得到小人，看不到你寫的字；其他家人和訪客看不到。')
+  )}
   ${sec('🤝', '和島民的絆', p('你和每位島民之間都有一段交情，從「はじめまして」開始，慢慢變成「顔見知り」「聊得來」「好朋友」「好夥伴」，最後是「一生的朋友」。讀他那一科的計畫、做他那個街區的故事任務、挑戰任務答對、請他講解、把他那一科的瓶子變成燈籠、送他家具、送他料理、去他家作客、回他的信（每天一個表情），交情都會慢慢變深，每位一天最多前進一點點。') +
     p('好幾天沒去找他，他會說有點想你；回來找他就好。交情的等級只升不降。這週計畫沒排到的科目，島民會乖乖等你；會考前一個月開始，大家都只會替你加油。交情只寫等級，不算分數、也不排名次。交情越深，島民寫信和故事的語氣就越親近。') +
     p('島民之間也有交情：你同一天讀了兩科、寫了跨科連結、AI 發現跨科題，或故事裡兩位一起出場，他們就會越來越熟，3D 小島上的連線也會變粗。') +
