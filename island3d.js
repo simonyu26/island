@@ -1020,6 +1020,7 @@
       const grp = new THREE.Group(); grp.add(av, lb); grp.userData.key = k; grp.userData.subject = s;
       buildLayer.add(grp);
     });
+    carryBuild(keep, old);   // CARRY_v1
     buildLayer.children.slice().forEach(m => { if (!keep.has(m.userData.key)) { buildLayer.remove(m); drop(m); } });
     laneTags = buildLayer.children.filter(m => m.userData.laneTag); laneFar = null; fitLaneTags(); laneDeclutter.mark();   // FAM_LANES_v1
     buildLinks();
@@ -2250,6 +2251,8 @@
     if (tg) { tg.sp.getWorldPosition(_p); firePlace(tg.key, tg.arg, _p.clone().setY(tg.top)); return; }
     for (let i = hits.length - 1; i >= 0; i--) if (tags.some(t => t.sp === hits[i].object)) hits.splice(i, 1);   // 名牌只用上面的方框判斷（淡掉的名牌不擋下面的東西）
     if (hits.length && canPlace('mainIsle')) { let o = hits[0].object; while (o && !o.userData.mainIsle) o = o.parent; if (o) { firePlace('mainIsle'); return; } }
+    const ch = hits.slice(0, 2).find(h => h.object.userData && h.object.userData.carry !== undefined && h.object.visible && h.object.parent && h.object.parent.visible);   // CARRY_v1：點搬運小人
+    if (ch && ctx.onCarry && Array.isArray(ctx.carry) && ctx.carry[ch.object.userData.carry]) { ctx.onCarry(ctx.carry[ch.object.userData.carry]); return; }
     const hit = hits.find(h => { let o = h.object; while (o && !o.userData.subject) o = o.parent; return !!o; });
     for (const P of PICKS) {
       const h = hits.find(x => P.direct ? P.direct(x.object.userData) : upTo(x.object, P.test, true));
@@ -2387,6 +2390,77 @@
     for (const g of walkList) { const av = g.children[0]; if (av.userData.ox) av.position.x += av.userData.ox; }
   }
   function walkState() { return (walkList || []).map(g => ({ s: g.userData.subject, x: g.children[0].position.x, y: g.children[0].position.y, z: g.children[0].position.z, lx: g.children[1].position.x, ly: g.children[1].position.y, lz: g.children[1].position.z })); }
+  // ---------- CARRY_v1 跨科連結搬運：a 科島民頭像（0.8 倍）頭頂箱子，在 a 街和 b 街之間來回 ----------
+  let carryList = [], carryBoxes = null;
+  function carryRoute(it) {
+    const A = anchors[it.a], B = anchors[it.b]; if (!A || !B) return null;
+    const dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz) || 1, ux = dx / L, uz = dz / L, k = it.a + it.b;
+    return { P0: { x: A.x + ux, z: A.z + uz }, P1: { x: B.x - ux, z: B.z - uz }, dw: 20 + 20 * walkHash(k, 0, 11), ds: 20 + 20 * walkHash(k, 0, 12), off: walkHash(k, 0, 13) };
+  }
+  function carryAt(R, t) {   // 走 dw 到 b 旁、停 ds、走 dw 回 a 旁、停 ds；起步停步各 15% 緩衝
+    const P = 2 * (R.dw + R.ds), tt = t + P * R.off, u = tt - Math.floor(tt / P) * P;
+    let F, T, f;
+    if (u < R.dw) { F = R.P0; T = R.P1; f = u / R.dw; }
+    else if (u < R.dw + R.ds) return { x: R.P1.x, z: R.P1.z, moving: false };
+    else if (u < 2 * R.dw + R.ds) { F = R.P1; T = R.P0; f = (u - R.dw - R.ds) / R.dw; }
+    else return { x: R.P0.x, z: R.P0.z, moving: false };
+    const r = 0.15, e = f < r ? f * f / (2 * r * (1 - r)) : f > 1 - r ? 1 - (1 - f) * (1 - f) / (2 * r * (1 - r)) : (f - r / 2) / (1 - r);
+    return { x: F.x + (T.x - F.x) * e, z: F.z + (T.z - F.z) * e, moving: true };
+  }
+  function carryBuild(keep, old) {
+    carryList = []; carryBoxes = null;
+    const items = Array.isArray(ctx.carry) && !window.CARRY_OFF ? ctx.carry.slice(0, 3).filter(it => it && anchors[it.a] && anchors[it.b]) : [];
+    if (!items.length) return;   // 沒有連結：不建任何東西（dc 0）
+    const E = 1.36 * 0.25, keys = [];
+    items.forEach((it, i) => {
+      const wg = buildLayer.children.find(m => m.userData.subject === it.a && m.children.length === 2 && m.children[0].userData && m.children[0].userData.avatar), key = `carry:${i}:${it.a}${it.b}:${wg ? wg.userData.key : ''}`;
+      keys.push(key); keep.add(key);
+      let g = old.get(key);
+      if (!g) {
+        const r = ctx.resident(it.a), lds = ctx.ldSrc ? ctx.ldSrc(r.emoji) : '';
+        const sp = avatarSprite(/^ld:/.test(r.emoji || '') ? (Array.from(r.name || '')[0] || '🙂') : r.emoji, ctx.imgOf(it.a) || lds);
+        sp.scale.set(1.36, 1.36, 1); sp.userData.carry = i;
+        g = new THREE.Group(); g.add(sp); g.userData.key = key; buildLayer.add(g);
+      }
+      g.children[0].userData.carry = i;
+      carryList.push({ g, it, R: carryRoute(it) });
+    });
+    const bk = 'carry:boxes:' + keys.join('|'); keep.add(bk);
+    let bm = old.get(bk);
+    if (!bm) {
+      const body = lin(new THREE.Color(0xd9c08a)), rope = lin(new THREE.Color(0x8a6d4b)), pos = [], nor = [], col = [];
+      const quad = (p0, p1, p2, p3, n, c) => { [p0, p1, p2, p0, p2, p3].forEach(p => { pos.push(p[0], p[1], p[2]); nor.push(n[0], n[1], n[2]); col.push(c.r, c.g, c.b); }); };   // 兩個三角形
+      const h = 0.5;   // 單位方塊：四個側面（8 三角形）＋頂面切三條窄帶、中間一條繩色（6 三角形）＝14；沒有底面（看不到）
+      quad([-h, -h, h], [h, -h, h], [h, h, h], [-h, h, h], [0, 0, 1], body); quad([h, -h, -h], [-h, -h, -h], [-h, h, -h], [h, h, -h], [0, 0, -1], body);
+      quad([h, -h, h], [h, -h, -h], [h, h, -h], [h, h, h], [1, 0, 0], body); quad([-h, -h, -h], [-h, -h, h], [-h, h, h], [-h, h, -h], [-1, 0, 0], body);
+      [[-h, -0.1, body], [-0.1, 0.1, rope], [0.1, h, body]].forEach(([x0, x1, c]) => quad([x0, h, h], [x1, h, h], [x1, h, -h], [x0, h, -h], [0, 1, 0], c));
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      bm = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9, metalness: 0, emissive: lin(new THREE.Color(0x8a7a52)), emissiveIntensity: 0.45 }), items.length);
+      bm.instanceMatrix.setUsage(THREE.DynamicDrawUsage); bm.frustumCulled = false; bm.userData.key = bk; buildLayer.add(bm);
+    }
+    carryBoxes = bm;
+  }
+  const _cm = new THREE.Matrix4(), _cq = new THREE.Quaternion(), _ce = new THREE.Euler(), _cp = new THREE.Vector3(), _cs = new THREE.Vector3();
+  function carryTick(dt, now) {
+    if (!carryList.length || !carryBoxes) return;
+    const K = window.WALK_TS || 1; dt *= K; now *= K;
+    const off = !!(window.FpsGuard && FpsGuard.level() >= 2), calm = CALM || ctx.walkOff || window.WALK_OFF || window.CARRY_OFF, h = walkHour(), night = h >= 19 || h < 5, E = 1.36 * 0.25;
+    carryBoxes.visible = !off;
+    carryList.forEach((c, i) => {
+      c.g.visible = !off; if (off) return;
+      const A = anchors[c.it.a]; let tx = A.x, tz = A.z, mv = false;
+      if (!calm && !night && c.R) { const p = carryAt(c.R, now); tx = p.x; tz = p.z; mv = p.moving; }
+      const w = c.g.userData.w || (c.g.userData.w = { x: tx, z: tz }), dx = tx - w.x, dz = tz - w.z, d = Math.hypot(dx, dz), step = 1.1 * dt;
+      if (d <= step) { w.x = tx; w.z = tz; } else { w.x += dx / d * step; w.z += dz / d * step; mv = true; }
+      const sy = A.y - 1.07 + (mv ? Math.abs(Math.sin(now * 7)) * 0.05 : 0);
+      c.g.children[0].position.set(w.x, sy, w.z);
+      const sway = mv && !CALM ? Math.sin(now * Math.PI * 2 / 0.8) * 0.035 : 0;
+      _ce.set(0, 0, sway); _cq.setFromEuler(_ce); _cp.set(w.x, sy + 0.68 + E / 2 + 0.02, w.z); _cs.set(E, E, E);
+      _cm.compose(_cp, _cq, _cs); carryBoxes.setMatrixAt(i, _cm);
+    });
+    carryBoxes.instanceMatrix.needsUpdate = true;
+  }
+  function carryState() { return carryList.map(c => { const p = c.g.children[0].position; return { a: c.it.a, b: c.it.b, x: p.x, y: p.y, z: p.z, visible: c.g.visible && !!carryBoxes && carryBoxes.visible }; }); }
   function loop() {
     if (!renderer.domElement.isConnected) { running = false; return; }
     if (document.hidden) { setTimeout(() => requestAnimationFrame(loop), 1000); return; }
@@ -2396,6 +2470,7 @@
     if (HQ && shadowOn && (shadowDirty || popping.length || now - lastShadow > 1)) { if (shadowDirty) shadowize(); renderer.shadowMap.needsUpdate = true; lastShadow = now; shadowDirty = false; }
     spinners.forEach(sp => { sp.m.rotation[sp.axis] += sp.v * dt; });
     walkTick(dt, now);   // WALK_v1
+    carryTick(dt, now);   // CARRY_v1
     if (ferryBoat) { ferryBoat.position.y = 1.1 + Math.sin(now * 1.3) * 0.05; ferryBoat.rotation.z = Math.sin(now * 0.9) * 0.02; }   // AIRSHIP_v1：飛船輕輕上下晃
     if (ferryShadow) { ferryShadow.visible = !!(water && water.visible); if (ferryShadow.visible) { ferryShadow.position.y = waterY + 0.13; ferryShadow.material.color.copy(water.material.color).multiplyScalar(0.82); } }
     popping = popping.filter(p => {
@@ -2445,7 +2520,7 @@
     applyBg(); setEnvironment(envNow);
     el.appendChild(renderer.domElement);
     resize();
-    const sig = JSON.stringify([ctx.walk || 0, ctx.sig || ctx.S.grid, ctx.S.assessments.length, ctx.bond, ctx.S.save && ctx.S.save.config, ctx.S.save && ctx.S.save.imgv /* IMGSIG_v1 換圖片也重畫 */, ctx.home, ctx.light, ctx.garden, ctx.marks, ctx.islets, ctx.hall]) + weekIdx;
+    const sig = JSON.stringify([ctx.walk || 0, ctx.sig || ctx.S.grid, ctx.S.assessments.length, ctx.bond, ctx.carry, ctx.S.save && ctx.S.save.config, ctx.S.save && ctx.S.save.imgv /* IMGSIG_v1 換圖片也重畫 */, ctx.home, ctx.light, ctx.garden, ctx.marks, ctx.islets, ctx.hall]) + weekIdx;
     if (sig !== signature) { signature = sig; buildDynamic(false); }
     floatFix();
     shadowDirty = true;
@@ -2483,5 +2558,5 @@
   // 12/10 搬建物的介面（PLACE_PICK_v1）：placeAnchor(key, arg) 回傳那個地方的錨點 group；只改它的 position／rotation.y，改完呼叫 placesMoved()
   function placeAnchor(key, arg) { const t = tags.find(x => x.key === key && (arg == null || x.arg === arg)); return t ? t.anchor : null; }
   function placesMoved() { scene.updateMatrixWorld(true); tagDirty = true; placeDeclutter.mark(); }
-  window.Island3D = { HQ, walkPos: (s, t) => walkPos(s, t), walkState, mount, tagsAt, flying: () => !!flyAnim, placeAnchor, placesMoved, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
+  window.Island3D = { HQ, walkPos: (s, t) => walkPos(s, t), walkState, carryState, mount, tagsAt, flying: () => !!flyAnim, placeAnchor, placesMoved, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
 })();
