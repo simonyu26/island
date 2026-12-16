@@ -33,6 +33,12 @@
   const OWN_CARDS = ['diaryShare', 'kairan', 'timeline', 'homeMate', 'moveArt', 'habit', 'move', 'islet', 'xpEx', 'water', 'medit', 'diary', 'news', 'version', 'famlog', 'wearShop', 'wearWork', 'wardrobe'];   // WEAR1_v1 衣物店、手作工房、衣櫃（買、做、衣櫃；家人島沒有送衣物）   // FAMVER_BTN_v1：   // water、diary：2b-1   // medit：冥想計時（MEDIT_v1）   // news、version：版本說明的兩張卡（FAM_NEWSCARDS_v1）
   window.MOD_VIEWS = window.MOD_VIEWS || {}; let MOD_LINKS = [];   // FAM_TERMS_E8_v1   // FAM_MODS_2B_v1：模組檔只做 MOD_VIEWS.<tab> = 畫面函式；MOD_LINKS 每次 apply 由開著的模組的 link 算
   let OWN_FNS_ALL = null;   // FAM_MODS_v1：index.html 和各 patch push 進 OWN_FNS 的全部，第一次 apply 時留一份，之後每次照模組重算
+  // PERIODFAM_v1 寒假合宿：爸爸、媽媽、姐姐各自在しおり頁開，沒有「全家一起開」；姑姑預設不出現入口（要開就從這裡拿掉）
+  // 白名單走 camp 模組（靜態 push 讓 build_mods_v5 掃得到；apply() 照模組取交集），campOn() 只會再減
+  const CAMP_OFF = ['姑姑'], CAMP_TABS = ['shiori', 'night', 'campbook'], CAMP_HIDE_FAM = ['keeper', 'kzNote'];
+  OWN_TABS.push('shiori', 'night', 'campbook'); OWN_CARDS.push('camp');
+  function campOn() { return !!(S && S.who && CAMP_OFF.indexOf(S.who.name) < 0); }
+  function campBookOn() { return campOn() && (window.modAllows || (() => false))((window.modsOf || (() => []))(S && S.save && S.save.isle), 'tabs', 'campbook'); }
   function apply() {
     b1Open();   // B1
     shopOpen();   // FAM_SHOP_v1
@@ -52,6 +58,8 @@
         (m.api || []).forEach(f => { if (!OWN_FNS.includes(f)) OWN_FNS.push(f); });
         if (m.link && (m.tabs || []).includes(m.link.tab)) MOD_LINKS.push({ id: id, ic: m.link.ic, name: m.link.name, tab: m.link.tab }); }); }
     if (!OWN_TABS.includes(tab) || !modOn('tabs', tab)) { tab = 'home'; draft = {}; }
+    if (!campOn()) { if (window.FamIsle) FamIsle.cards = FamIsle.cards.filter(c => c !== 'camp'); if (CAMP_TABS.includes(tab)) { tab = 'home'; draft = {}; } }   // PERIODFAM_v1
+    for (let i = CAMP_HIDE.length - 1; i >= 0; i--) if (CAMP_HIDE_FAM.indexOf(CAMP_HIDE[i][0]) < 0) CAMP_HIDE.splice(i, 1);   // PERIODFAM_v1 家人島沒有島民的信、新聞、郵便受け、故事任務
     const all = (isle() && isle().dirs) || [], live = liveDirs();
     // 項目的科目換成方向的名字（計畫、確認頁的小標題用），GROUP 也加上方向名字 → 位置，經驗值和房子照位置算
     all.forEach(d => { GROUP[d.name] = SLOT[d.slot]; });
@@ -194,7 +202,7 @@
         : '<div class="muted">排好一週的計畫、週末按「確認這週」後，這裡會開始記錄每週達成率。</div>'}</div>
     <div class="card"><h3>📊 紀錄</h3><div>有紀錄的週數：${D.recordedWeeks}</div></div>
     <div class="card"><div class="row"><button class="ghost" onclick="go('guide')">❓ 玩法說明</button>
-      <button class="ghost" onclick="famOwnSwitch(false)">🎈 ${esc(herGo())}</button></div>
+      <button class="ghost" onclick="famOwnSwitch(false)">🎈 ${esc(herGo())}</button>${campBookOn() && campLatest() ? `<button class="ghost" onclick="go('campbook')">📷 合宿紀念冊</button>` : ''}</div>
       <div class="muted" style="margin-top:8px">版本 v${APP_VERSION}・家人島第一版</div></div>
     ${card('daylog', `<div class="card"><button class="ghost" style="width:100%" onclick="go('day')">🧾 這一天做了什麼</button><div class="muted" style="margin-top:6px">選一天，看那天做了哪些事。</div></div>`)}
     ${modLinksCard()}
