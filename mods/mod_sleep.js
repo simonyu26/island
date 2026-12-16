@@ -116,6 +116,10 @@
   const LV = { r: '沒到', y: '要留意', g: '達到' };   // 文案 308：格子寫結果，不只寫顏色
   let draft = null, range = 30, metric = 'hrs';
 
+  /** SLEEP_TIMEFIX_v1：上床時間在 12:00～16:59（下午）一律當成凌晨：沒有人下午上床睡一整晚，常見的是 12:30 選成下午。12 點之後都算上午。 */
+  function bedFix(v) { const mm = /^(\d{2}):(\d{2})$/.exec(String(v || '')); if (!mm) return v; const hh = Number(mm[1]); return hh >= 12 && hh < 17 ? pad(hh - 12) + ':' + mm[2] : v; }
+  /** 輸入時就看到睡了多久；太短（不到 3 小時）或太長（超過 12 小時）多一句中性提醒，不評價 */
+  function durHtml(d) { const hrs = hours(d.bed, d.wake); return `<div class="slp-dur" style="margin-top:8px"><div class="slp-kv"><span>${typeof ownMode === 'function' && ownMode() ? '這次睡了' : '睡了'}</span><b>${hmOf(hrs)}</b></div>${hrs < 3 || hrs > 12 ? '<div class="muted" style="font-size:13px">時間有點特別，上午、下午有沒有選對？</div>' : ''}</div>`; }
   function today() { return S.today; }
   function lastBedWake() { for (let i = 1; i <= 14; i++) { const r = rec(S.save, dateAdd(today(), -i)); if (r) return r; } return { bed: '23:30', wake: '07:00' }; }
   function getDraft() { if (!draft || draft.ds !== today()) { const r = rec(S.save, today()); const base = r ? JSON.parse(JSON.stringify(r)) : (l => ({ bed: l.bed, wake: l.wake }))(lastBedWake());   // 沒記過今天：只帶上次的時間，品質、標籤、備註不帶
@@ -130,7 +134,7 @@
     let h = `<div class="card"><h3 class="tf">💤 昨晚的睡眠</h3>
 <div class="muted">記下上床和起床的時間。在 App 裡只有你自己看得到。</div>
 <div class="slp-row"><div><label>上床</label><input class="slp-time" type="time" value="${esc(d.bed)}" onchange="SleepMod.set('bed',this.value)"></div>
-<div><label>起床</label><input class="slp-time" type="time" value="${esc(d.wake)}" onchange="SleepMod.set('wake',this.value)"></div></div>
+<div><label>起床</label><input class="slp-time" type="time" value="${esc(d.wake)}" onchange="SleepMod.set('wake',this.value)"></div></div>${durHtml(d)}
 <label id="slp-ql">睡得怎麼樣（選填）</label><div class="slp-chips" role="radiogroup" aria-labelledby="slp-ql">${QL.map(([q, t]) => `<button role="radio" aria-checked="${d.q === q}" class="slp-ch${d.q === q ? ' on' : ''}" onclick="SleepMod.set('q',${d.q === q ? 'null' : q})">${t}</button>`).join('')}</div>`;
     if (!d.more) h += `<div style="margin-top:10px"><button class="ghost slp-ch" style="width:100%" onclick="SleepMod.set('more',true)">＋ 影響睡眠的事（選填）</button></div>`;
     else h += `<label>影響睡眠的事（選填）</label><div class="slp-chips">${TAGS.map(t => `<button class="slp-ch${(d.tags || []).includes(t) ? ' on' : ''}" onclick="SleepMod.tag('${t}')">${t}</button>`).join('')}</div>
@@ -160,7 +164,7 @@
     let h = `<div class="card slp-full"><h3 class="tf">💤 昨晚的睡眠</h3>
 <div class="muted">起床後記一次就好。在 App 裡只有你自己看得到。</div>
 <div class="slp-row"><div><label>上床</label><input class="slp-time" type="time" value="${esc(d.bed)}" onchange="SleepMod.set('bed',this.value)"></div>
-<div><label>起床</label><input class="slp-time" type="time" value="${esc(d.wake)}" onchange="SleepMod.set('wake',this.value)"></div></div>`;
+<div><label>起床</label><input class="slp-time" type="time" value="${esc(d.wake)}" onchange="SleepMod.set('wake',this.value)"></div></div>${durHtml(d)}`;
       h += `<label>睡得怎麼樣（1～5）</label><div class="slp-q">${[1, 2, 3, 3.5, 4, 5].map(q => `<button class="slp-ch${d.q === q ? ' on' : ''}" onclick="SleepMod.set('q',${q})">${q}</button>`).join('')}</div>
 <label>影響睡眠的事（選填）</label><div class="slp-chips">${TAGS.map(t => `<button class="slp-ch${(d.tags || []).includes(t) ? ' on' : ''}" onclick="SleepMod.tag('${t}')">${t}</button>`).join('')}</div>
 <input maxlength="40" placeholder="想多寫一句也可以" value="${esc(d.note || '')}" style="width:100%;margin-top:8px" onchange="SleepMod.set('note',this.value)">`;
@@ -240,7 +244,7 @@ ${ck('q', '睡眠品質')}<div>${pill('r')}${num('q', 'red', it.q.red)} 分以�
   let cfgDraft = null;
   const api = {
     card, trend, cfgPage,
-    set(k, v) { const d = getDraft(); if (k === 'q' && v == null) delete d.q; else d[k] = k === 'q' ? Number(v) : v; render(); },
+    set(k, v) { if (k === 'bed') v = bedFix(v); const d = getDraft(); if (k === 'q' && v == null) delete d.q; else d[k] = k === 'q' ? Number(v) : v; render(); },
     more(on) { const c = Object.assign({}, cfg(), { more: !!on }); S.save.sleepCfg = c; queueSave('sleepCfg', 'saveSleepCfg', c); render(); },
     tag(t) { const d = getDraft(); d.tags = (d.tags || []).includes(t) ? d.tags.filter(x => x !== t) : (d.tags || []).concat(t); render(); },
     save() {
