@@ -6,7 +6,8 @@
  ],
  "legacy": [
   "core",
-  "health"
+  "health",
+  "body"
  ],
  "modules": {
   "body": {
@@ -18,7 +19,7 @@
    "board": [],
    "cards": [],
    "default": {
-    "一般": false,
+    "一般": true,
     "會考準備": false,
     "語言學習": false
    },
@@ -175,6 +176,7 @@
     "savePlan",
     "savePorts",
     "saveVisit",
+    "saveVisitTo",
     "saveWelcome",
     "saveWords",
     "scanPlan",
