@@ -438,7 +438,7 @@
   // ---------- 畫面畫好以後：上方橫幅、收掉會考專用的按鈕、島主夥伴第一次打招呼 ----------
   function after(t) {
     const app = document.getElementById('app');
-    app.insertAdjacentHTML('afterbegin', (t === 'day' ? '<div data-card="daylog" style="display:contents">' : '') + `<div class="card" style="background:#2f6b4f;color:#fff"><div class="row"><b class="grow">🏝️ ${esc(S.who.name)}的島</b>
+    app.insertAdjacentHTML('afterbegin', (t === 'day' ? '<div data-card="daylog" style="display:contents">' : '') + `<div class="card" style="background:var(--c-fukamidori-41);color:#fff"><div class="row"><b class="grow">🏝️ ${esc(S.who.name)}的島</b>
       <button style="background:transparent;color:#fff;border:1px solid #fff;padding:6px 12px" onclick="famOwnSwitch(false)">🎈 ${esc(herGo())}</button></div></div>` + (t === 'day' ? '</div>' : ''));
     const rm = el => el && el.remove();
     // 家人島沒有的卡片（日めくり的分享按鈕、跨科連結、燈塔的話、學習顧問、管理員上傳圖片）由 Index.html 的 card() 照 OWN_CARDS 不畫；這裡只剩管理員介紹裡講到它們的那幾行
@@ -456,7 +456,7 @@
     // 2c-1：還沒同意交給 AI，寫一句的地方上面先放說明和同意按鈕；不同意也可以交，老師用內建句子回
     if (t === 'wlesson' && !S.save.aiOk && !(draft.wl && (draft.wl.book === 'zw' || draft.wl.book === 'sx' || draft.wl.book === 'lh'))) {   // LH_v1   // SX_v1   // ESSAY_A_v1：作文助教不叫 AI
       const go = document.getElementById('wGo');
-      if (go) go.insertAdjacentHTML('beforebegin', `<div class="card" id="famAiOk" style="margin:8px 0;background:#f6f1e6"><div class="muted" style="line-height:1.7">${AI_OK}</div>
+      if (go) go.insertAdjacentHTML('beforebegin', `<div class="card" id="famAiOk" style="margin:8px 0;background:var(--c-kinari-95_12)"><div class="muted" style="line-height:1.7">${AI_OK}</div>
         <button class="ghost" style="width:100%;margin-top:8px" onclick="famAgreeAi()">我看過了，同意</button>
         <div class="muted" style="font-size:12px;margin-top:6px">先不同意也可以寫，老師會用事先寫好的一句話回你。</div></div>`);
     }
@@ -559,7 +559,7 @@
     const on = visitOn();
     return `<div class="card" id="famVisitCard"><h3>🏝️ 讓家人來我的島看看</h3>
       <div class="muted" style="line-height:1.7">${on ? '開著：家人可以從港口或主島來看你的島，看到的是 ' + esc(short(S.save.visit.at)) + ' 的樣子（每天第一次打開島時會更新）。' : '打開以後，家人可以從港口或主島來看你的島，只能看，不會改到任何東西。'}</div>
-      <div class="row" style="align-items:flex-start;margin-top:8px"><div class="grow" style="min-width:150px"><b style="color:#2e7d32">✅ 看得到</b>
+      <div class="row" style="align-items:flex-start;margin-top:8px"><div class="grow" style="min-width:150px"><b style="color:var(--c-matcha-46_2)">✅ 看得到</b>
         <ul style="margin:4px 0;padding-left:18px">${VISIT_YES.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
         <div class="grow" style="min-width:150px"><b style="color:var(--plum)">🙈 看不到</b><ul style="margin:4px 0;padding-left:18px">${VISIT_NO.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
       ${on ? visitPick() : ''}
@@ -617,7 +617,7 @@
     if (!b1On() || f.first || !key) return '';
     if (d && !((S.save.isle && S.save.isle.dirs) || []).some(x => x.slot === d.slot)) return '';
     const src = imgOf(key);
-    return `<div class="row upl famUpl" data-img="${esc(key)}" style="margin-top:6px">${src ? `<img src="${src}" alt="" style="width:56px;height:56px;border-radius:50%;border:3px solid #741b47;object-fit:cover"><span class="pill">使用中</span>` : ''}
+    return `<div class="row upl famUpl" data-img="${esc(key)}" style="margin-top:6px">${src ? `<img src="${src}" alt="" style="width:56px;height:56px;border-radius:50%;border:3px solid var(--plum);object-fit:cover"><span class="pill">使用中</span>` : ''}
       <label class="btn">${src ? '換一張圖片' : '或上傳自己的圖片'}<input type="file" accept="image/*" hidden></label>
       ${src ? '<button type="button" class="ghost" data-del>改回 emoji</button>' : ''}</div>${key === 'guide' ? FAM_IMG_NOTE : ''}`;
   };
@@ -1196,7 +1196,7 @@
     Object.keys(S.save).filter(k => /^vw:\d+$/.test(k)).sort().forEach(k => ((S.save[k] && S.save[k].words) || []).forEach(w => { if ((w.n || 0) - (w.ok || 0) >= 2 && out.indexOf(w.w) < 0) out.push(w.w); }));
     return out.slice(0, 20);
   }
-  const langMark = l => l === 'ja' ? '<span class="lmk" style="background:#9a3567">あ</span>' : '<span class="lmk" style="background:#3d6694">A</span>';
+  const langMark = l => l === 'ja' ? '<span class="lmk" style="background:var(--c-plum-39)">あ</span>' : '<span class="lmk" style="background:#3d6694">A</span>';
   window.famBottleCards = function () {
     const t = langToday(), st = langStuck(), lan = t.all.filter(x => x.lantern).length;
     const step = x => x.lantern ? '老朋友回來打招呼' : '第 ' + ((x.rv.tries || []).filter(y => !y.friend).length + 1) + ' 次漂回' + (reviewStreak(x.rv) === LANTERN_AT - 1 ? '・答對就變燈籠' : '');
@@ -1561,7 +1561,7 @@
   function viewFamQuestTop() {
     const today = fqToday(), open = fqOpenRow(), done = today.length >= FQ_DAILY && !open;
     const aiLine = fqAiOn() ? `今天還能請 AI 出 ${Math.max(0, Number(S.b2Ai) || 0)} 題` : S.save.aiOk ? '挑戰先不用 AI：用事先準備好的題目和故事' : '用事先準備好的題目和故事';
-    const consent = !S.save.aiOk ? `<div class="card" style="background:#f6f1e6"><div class="muted" style="line-height:1.7">${AI_OK}<br>${FQ_NOTICE}</div>
+    const consent = !S.save.aiOk ? `<div class="card" style="background:var(--c-kinari-95_12)"><div class="muted" style="line-height:1.7">${AI_OK}<br>${FQ_NOTICE}</div>
         <button class="ghost" style="width:100%;margin-top:8px" onclick="famQuestAgree()">我看過了，同意</button>
         <div class="muted" style="font-size:12px;margin-top:6px">先不同意也可以，會用事先準備好的題目和故事。</div></div>` : '';
     return `${FQ_CSS}<div class="card">${fqHead()}
@@ -1701,14 +1701,14 @@
     const seg = Object.keys(PORT_KIND).map(k => { const on = (f.kind || 'exam') === k;
       return `<button type="button" style="flex:1;min-height:44px;padding:6px 2px;white-space:nowrap;line-height:1.2;border-radius:10px;border:1.5px solid ${on ? P_PLUM : P_HINOKI};background:${on ? P_PLUM : '#fffdf8'};color:${on ? '#fff' : '#2f2a26'};font-size:15px" onclick="famPortKind('${k}')"><span style="display:block;font-size:18px">${PORT_KIND[k][0]}</span>${PORT_KIND[k][1]}</button>`; }).join('');
     const inp = `font-size:15px;padding:8px;border-radius:10px;border:1px solid ${P_HINOKI};background:#fffdf8;width:100%;box-sizing:border-box`;
-    const form = ui === 'add' ? `<div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:#f6efe0;display:flex;flex-direction:column;gap:8px">
+    const form = ui === 'add' ? `<div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--c-kinari-95_3);display:flex;flex-direction:column;gap:8px">
       <div style="display:flex;gap:6px">${seg}</div>
       <input id="famPortName" maxlength="${PORT_NAME_MAX}" placeholder="名稱（${PORT_NAME_MAX} 字內）" value="${esc(f.name || '')}" style="${inp}" oninput="famPortField('name',this.value)">
       <input id="famPortDate" type="date" value="${esc(f.date || S.today)}" min="${portShift(S.today, -366)}" max="${portShift(S.today, 366)}" style="${inp}" onchange="famPortField('date',this.value)">
-      <label style="font-size:13px;color:${P_NEZ};display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" ${f.share ? 'checked' : ''} style="width:20px;height:20px;margin:0;flex:none;accent-color:#741b47" onchange="famPortField('share',this.checked)"><span>給家族看<span style="white-space:nowrap;display:inline-block">（準備中）</span></span></label>
-      <div class="row" style="gap:8px;margin-top:2px"><button id="famPortGo" style="font-size:15px;padding:8px 14px;border-radius:12px;border:0;background:${P_PLUM};color:#fff" onclick="famPortSave()">加進航程</button><button class="ghost" style="font-size:15px;padding:8px 14px;border-radius:12px;border:0;background:#f1e4ea;color:${P_PLUM}" onclick="famPortOpen(false)">取消</button></div></div>`
+      <label style="font-size:13px;color:${P_NEZ};display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer"><input type="checkbox" ${f.share ? 'checked' : ''} style="width:20px;height:20px;margin:0;flex:none;accent-color:var(--plum)" onchange="famPortField('share',this.checked)"><span>給家族看<span style="white-space:nowrap;display:inline-block">（準備中）</span></span></label>
+      <div class="row" style="gap:8px;margin-top:2px"><button id="famPortGo" style="font-size:15px;padding:8px 14px;border-radius:12px;border:0;background:${P_PLUM};color:#fff" onclick="famPortSave()">加進航程</button><button class="ghost" style="font-size:15px;padding:8px 14px;border-radius:12px;border:0;background:var(--c-plum-light-92_4);color:${P_PLUM}" onclick="famPortOpen(false)">取消</button></div></div>`
       : all.length >= PORT_MAX ? `<div class="muted" style="font-size:12px;margin-top:10px">已經有 ${PORT_MAX} 筆了，要先刪掉一筆才能再加。</div>`
-      : `<div class="row" style="margin-top:10px"><button class="ghost" style="font-size:15px;padding:8px 14px;border-radius:12px;border:0;background:#f1e4ea;color:${P_PLUM}" onclick="famPortOpen(true)">＋ 新增航程</button></div>`;
+      : `<div class="row" style="margin-top:10px"><button class="ghost" style="font-size:15px;padding:8px 14px;border-radius:12px;border:0;background:var(--c-plum-light-92_4);color:${P_PLUM}" onclick="famPortOpen(true)">＋ 新增航程</button></div>`;
     return `<div class="card" id="famPortsCard"><h3>⚓ 我的航程</h3>${all.length ? portMapHtml(all) + `<div style="margin-top:8px;border-top:1px solid ${P_LINE}">${rows}</div>` : empty}${note}${form}</div>`;
   }
   window.famPortField = function (k, v) { if (portForm) portForm[k] = v; };
@@ -1772,7 +1772,7 @@
   }
   function ticketHtml(t) {
     const url = visitUrl(t.code);
-    return `<div class="famTicket" style="border:2px solid #b98a5e;border-radius:12px;padding:12px;margin-top:10px;background:#fffaf0">
+    return `<div class="famTicket" style="border:2px solid var(--c-hinoki-61_4);border-radius:12px;padding:12px;margin-top:10px;background:#fffaf0">
       <div class="row"><b class="grow">${esc(t.note || '乘船券')}</b><span class="muted">到 ${short(t.expires)}・${t.views || 0} 人次</span></div>
       <div class="muted">快照 ${short((t.snapshot && t.snapshot.at) || t.created)}</div>
       <div class="row" style="margin-top:8px;flex-wrap:nowrap"><div class="qr" data-url="${esc(url)}" style="flex:0 0 auto"></div>
@@ -1793,7 +1793,7 @@
     <div class="card"><h3>🎟️ 發一張乘船券</h3>
       <label>要給誰（只有你看得到，選填）</label><input id="vNote" maxlength="30" placeholder="例如：老同學、同事" value="${esc(draft.vNote || '')}" oninput="draft.vNote=this.value">
       <label>有效天數</label><div class="row">${VISIT_DAYS.map(d => `<button class="${(draft.vDays || 7) === d ? '' : 'ghost'}" style="padding:6px 12px" onclick="draft.vDays=${d};render()">${d} 天</button>`).join('')}</div>
-      <div class="row" style="align-items:flex-start;margin-top:8px"><div class="grow" style="min-width:150px"><b style="color:#2e7d32">✅ 朋友看得到</b>
+      <div class="row" style="align-items:flex-start;margin-top:8px"><div class="grow" style="min-width:150px"><b style="color:var(--c-matcha-46_2)">✅ 朋友看得到</b>
         <ul style="margin:4px 0;padding-left:18px">${TICKET_YES.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>
         <div class="grow" style="min-width:150px"><b style="color:var(--plum)">🙈 看不到</b><ul style="margin:4px 0;padding-left:18px">${TICKET_NO.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div>
       <button style="width:100%;margin-top:10px" onclick="famNewTicket()" ${w ? '' : 'disabled'}>🎟️ 發一張乘船券</button>
@@ -1943,7 +1943,7 @@
         <div class="muted" style="margin-top:4px" id="jwCnt">記得了 ${known} 張・再看一次 ${again} 張</div>
         <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${rb('all', '全部')}${rb('seg', '挑一段編號')}${rb('again', '再看一次的字')}${rb('unseen', '新的字')}</div>
         ${r.k === 'seg' ? `<div class="row" style="gap:6px;margin-top:6px;align-items:center">No.<input id="jwA" type="number" min="1" max="${JW_MAX}" value="${r.a || 1}" style="width:80px"> ～ <input id="jwB" type="number" min="1" max="${JW_MAX}" value="${r.b || 50}" style="width:80px"><button class="ghost" onclick="jwRangeSet('seg')">套用</button></div>` : ''}
-        ${jwErr ? `<div class="muted" style="color:#9a3567;margin-top:6px">${esc(jwErr)}</div>` : ''}</div>
+        ${jwErr ? `<div class="muted" style="color:var(--c-plum-39);margin-top:6px">${esc(jwErr)}</div>` : ''}</div>
       ${body}
       <div class="row" style="gap:8px">${p <= 0 ? '<button class="jwoff" disabled aria-disabled="true">上一頁</button>' : '<button class="ghost" onclick="jwPage(-1)">上一頁</button>'}<span class="muted grow" style="text-align:center;align-self:center">${deck.length ? (p + 1) + '／' + total : '0'}</span>${p >= total - 1 ? '<button class="jwoff" disabled aria-disabled="true">下一頁</button>' : '<button class="ghost" onclick="jwPage(1)">下一頁</button>'}</div>
       <div class="row" style="margin-top:8px"><button class="ghost grow" onclick="jwToWords()">🔤 我的單字卡（拍照出題）</button></div>
@@ -2042,7 +2042,7 @@
         <div class="muted" style="margin-top:4px;font-size:13px">你按了「記得了」或「再看一次」的字，在 App 裡只有你自己看得到。</div>
         <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${rb('all', '全部')}${rb('seg', '挑一段編號')}${rb('again', '再看一次的字')}${rb('unseen', '新的字')}</div>
         ${r.k === 'seg' ? `<div class="row" style="gap:6px;margin-top:6px;align-items:center">No.<input id="ewA" type="number" min="1" max="${EW_MAX}" value="${r.a || 1}" style="width:80px"> ～ <input id="ewB" type="number" min="1" max="${EW_MAX}" value="${r.b || 50}" style="width:80px"><button class="ghost" onclick="ewRangeSet('seg')">套用</button></div>` : ''}
-        ${ewErr ? `<div class="muted" style="color:#9a3567;margin-top:6px">${esc(ewErr)}</div>` : ''}</div>
+        ${ewErr ? `<div class="muted" style="color:var(--c-plum-39);margin-top:6px">${esc(ewErr)}</div>` : ''}</div>
       ${body}
       <div class="row" style="gap:8px">${p <= 0 ? '<button class="jwoff" disabled aria-disabled="true">上一頁</button>' : '<button class="ghost" onclick="ewPage(-1)">上一頁</button>'}<span class="muted grow" style="text-align:center;align-self:center">${deck.length ? (p + 1) + '／' + total : '0'}</span>${p >= total - 1 ? '<button class="jwoff" disabled aria-disabled="true">下一頁</button>' : '<button class="ghost" onclick="ewPage(1)">下一頁</button>'}</div>
       <div class="row" style="margin-top:8px"><button class="ghost grow" onclick="ewToWords()">🔤 我的單字卡（拍照出題）</button></div>
@@ -2107,7 +2107,7 @@
     if (!draft.rd.ready) return P3A2_CSS + '<div class="card"><h2>📃 ' + rdLangName(l) + '閱讀巷</h2><div class="loading">載入中…</div></div>';
     return P3A2_CSS + `<div class="card"><h2>📃 ${rdLangName(l)}閱讀巷</h2>
         <div class="muted">去網站讀一篇，回來記下來。在網站上看了什麼，App 不會知道；記下來的那一篇，在 App 裡只有你自己看得到。</div>
-        ${rdErr ? `<div class="muted" style="color:#9a3567;margin-top:6px">${esc(rdErr)}</div>` : ''}
+        ${rdErr ? `<div class="muted" style="color:var(--c-plum-39);margin-top:6px">${esc(rdErr)}</div>` : ''}
         ${RD_SITES[l].map(x => site(x[0], x[1])).join('')}${sites.map(x => site(x.n, x.u)).join('')}</div>
       ${nwCard(l)}<div class="card"><h3 style="margin-top:14px">記一篇</h3>
         <label class="muted" style="font-size:13px">讀了幾分鐘<input class="rdin" id="rdMin" type="number" min="1" max="600" inputmode="numeric" value="${draft.rd.min || ''}"></label>
@@ -2221,7 +2221,7 @@
         <div class="muted" style="margin-top:4px;font-size:13px">你按了「記得了」或「再看一次」的卡，在 App 裡只有你自己看得到。</div>
         ${(gmInfo.lvs || []).length > 1 ? `<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${gmInfo.lvs.map(lb).join('')}</div>` : ''}
         <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${rb('all', '全部')}${rb('again', '再看一次的卡')}${rb('unseen', '新的卡')}</div>
-        ${gmErr ? `<div class="muted" style="color:#9a3567;margin-top:6px">${esc(gmErr)}</div>` : ''}</div>
+        ${gmErr ? `<div class="muted" style="color:var(--c-plum-39);margin-top:6px">${esc(gmErr)}</div>` : ''}</div>
       <div class="row" style="margin-top:8px"><button class="ghost grow" style="min-height:44px" onclick="gmToWords()">🔤 我的單字卡（拍照出題）</button></div>
       <div class="row"><button class="ghost grow" style="min-height:44px" onclick="gmBack()">回到小島 🏝️</button></div>`;
   };
@@ -2415,7 +2415,7 @@
     const h = hud0.apply(this, arguments), nw = giftNew();
     if (!nw.length) return h;
     const top = nw[0], line = top.kind === 'letter' ? esc(giftWho(top)) + '寄給你一張書籤信' : esc(giftFrom()) + '送你一本書';
-    return h + window.card('gift', `<div class="card" role="button" style="background:#f7f1e5;border:1px solid #c9a273;min-height:44px;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer" onclick="go('mail')">
+    return h + window.card('gift', `<div class="card" role="button" style="background:var(--c-kinari-95_13);border:1px solid var(--c-hinoki-69_3);min-height:44px;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer" onclick="go('mail')">
       <span style="font-size:20px">${top.kind === 'letter' ? '📑' : '🎁'}</span><div class="grow"><div>${line}</div><div class="muted" style="font-size:13px">放在郵便受け，有空再看</div></div><span class="muted">›</span></div>`);
   };
   // 打開書（家人島沒有書店，'book' 分頁只用來看收到的書）

@@ -9,6 +9,13 @@
 <link rel="icon" href="icon-192.png">
 <style>
   :root {
+  /* PALETTE1：色票變數（只換名不改色） */
+  --c-hinoki-77: #d9b88f;
+  --c-kinari-95_6: #f6efe6;
+  --c-shu-45: #c0392b;
+  --c-washi-97_3: #fff5f3;
+  --c-washi-98_4: #fffaf0;
+
     --plum: #741b47; --plum-mid: #c27ba0; --plum-light: #ead1dc;
     --sea: #cfe8f3; --sand: #fdf6ec; --ink: #3a2a33; --muted: #8a7480; --card: #ffffff; --gold: #e3a21a;
     --wood: #b98a5e; --indigo: #2f4a7a;
@@ -33,7 +40,7 @@
   .guide .who { font-size: 40px; line-height: 1; }
 
   /* 乘船券：渡船的票根樣式 */
-  .ticket { position: relative; background: #fffaf0; border-radius: 14px; padding: 18px 18px 16px; margin-bottom: 14px;
+  .ticket { position: relative; background: var(--c-washi-98_4); border-radius: 14px; padding: 18px 18px 16px; margin-bottom: 14px;
             border: 2px solid var(--wood); box-shadow: 0 3px 0 rgba(120,80,40,.18); overflow: hidden; }
   .ticket::before, .ticket::after { content: ''; position: absolute; top: 50%; width: 22px; height: 22px; margin-top: -11px;
             background: var(--sea); border: 2px solid var(--wood); border-radius: 50%; }
@@ -47,7 +54,7 @@
   @keyframes bob { 0%,100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-6px) rotate(3deg); } }
 
   /* 3D 小島 */
-  #i3d { height: min(62vh, 520px); border-radius: 24px; overflow: hidden; background: #cfe8f3; position: relative; margin-bottom: 14px; }
+  #i3d { height: min(62vh, 520px); border-radius: 24px; overflow: hidden; background: var(--sea); position: relative; margin-bottom: 14px; }
   .chip { position: absolute; left: 10px; top: 10px; background: rgba(255,255,255,.88); border-radius: 999px; padding: 4px 12px; font-size: 13px; z-index: 2; }
   .resident { display: flex; gap: 10px; align-items: center; }
   .avatar { font-size: 34px; line-height: 1; }
@@ -60,7 +67,7 @@
   .stamp { border: 2px dashed var(--plum-light); border-radius: 50%; aspect-ratio: 1; display: flex; flex-direction: column;
            align-items: center; justify-content: center; font-size: 12px; color: var(--muted); background: #fff; cursor: pointer; padding: 4px; text-align: center; }
   .stamp span { font-size: 26px; filter: grayscale(1); opacity: .35; }
-  .stamp.on { border: 2px solid #c0392b; color: #c0392b; transform: rotate(-6deg); background: #fff5f3; }
+  .stamp.on { border: 2px solid var(--c-shu-45); color: var(--c-shu-45); transform: rotate(-6deg); background: var(--c-washi-97_3); }
   .stamp.on span { filter: none; opacity: 1; }
   .board { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; text-align: center; }
   .board b { display: block; font-size: 24px; color: var(--plum); }
@@ -68,7 +75,7 @@
   /* 房間 */
   .sheet { position: fixed; inset: 0; background: rgba(40,20,30,.45); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
   .sheet .card { width: 100%; max-width: 720px; margin: 0; border-radius: 20px 20px 0 0; max-height: 92vh; overflow: auto; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
-  #r3d { height: min(56vh, 400px); border-radius: 14px; overflow: hidden; background: #f6efe6; }
+  #r3d { height: min(56vh, 400px); border-radius: 14px; overflow: hidden; background: var(--c-kinari-95_6); }
   .room { border-radius: 14px; padding: 12px; min-height: 180px; display: flex; flex-direction: column; gap: 10px; }
   .zone { display: flex; flex-wrap: wrap; gap: 8px; font-size: 30px; min-height: 40px; }
   .toast { /* TOAST_v1 */ position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); pointer-events: none; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 16px;

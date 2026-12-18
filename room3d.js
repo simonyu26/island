@@ -7,6 +7,23 @@
  *   style（v2.50 ROOMS_v1）：沒有＝客廳；'wa' 和室、'bed' 二樓臥室。和室、臥室沒有門口，門口的東西放窗台
  */
 (function () {
+  /* PALETTE1：3D 色常數（只換名不改色；第 2 期只改這裡的值） */
+  const P1C = {
+    black_0: 0x000000,
+    cream_96_2: 0xfff3c4,
+    gray_light_80_2: 0xcfc6b4,
+    hinoki_60_3: 0xb08a5a,
+    hinoki_71_4: 0xc9a98a,
+    hinoki_77: 0xd9b88f,
+    hinoki_77_2: 0xd9b98a,
+    kinari_95_11: 0xf6f1e4,
+    kinari_95_6: 0xf6efe6,
+    kinari_96_3: 0xfff2dd,
+    kon_16: 0x2a2440,
+    kon_21: 0x223060,
+    umi_88: 0xaee3ff,
+    white_100: 0xffffff
+  };
   // 紫色的烏龜：🐢 先畫在另一張畫布，把綠色轉成紫色再貼上（和 CSS 的 hue-rotate(185deg) saturate(1.4) 一樣）
   function drawEmoji(g, e, x, y) {
     if (!e || e.indexOf('🐢') < 0) return g.fillText(e, x, y);
@@ -46,7 +63,7 @@
     const g = new THREE.Group();
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture(emoji, flip), transparent: true }));
     sp.scale.set(size, size, 1); sp.position.y = size * 0.46;
-    const sh = new THREE.Mesh(new THREE.CircleGeometry(size * 0.36, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.14 }));
+    const sh = new THREE.Mesh(new THREE.CircleGeometry(size * 0.36, 24), new THREE.MeshBasicMaterial({ color: P1C.black_0, transparent: true, opacity: 0.14 }));
     sh.rotation.x = -Math.PI / 2; sh.position.y = 0.02;
     g.add(sp, sh); g.position.set(x, 0, z);
     return g;
@@ -105,14 +122,14 @@
     const wallC = new THREE.Color(o.wall || '#fdf6ec'), accent = new THREE.Color(o.accent || '#741b47');
     // 地板（木頭條紋）、兩面牆、踢腳板
     const floor = new THREE.Group();
-    const FL = o.style === 'bed' ? [0xeedfc4, 0xe3d0ae] : [0xcfa979, 0xd9b88f];   // 臥室：淺色木頭
+    const FL = o.style === 'bed' ? [0xeedfc4, 0xe3d0ae] : [0xcfa979, P1C.hinoki_77];   // 臥室：淺色木頭
     if (o.style === 'wa') {   // 和室：8 畳祝儀敷き（四個角不交在同一點），一張 4×2；底下深綠的一片當邊條；長押沿兩面牆。全部合成一個網格（美術 10/29）
       const B = [[8, 0.1, 8, 0, -0.07, 0, 0x4f5a3a]];
       [[0, 0, 1], [2, 0, 1], [0, 1, 0], [1, 1, 1], [3, 1, 0], [1, 2, 1], [0, 3, 1], [2, 3, 1]].forEach(([x, z, h], i) => {
         const c = i % 2 ? 0xb8b77a : 0xc4c286;
         B.push(h ? [3.98, 0.12, 1.9, -4 + 2 * x + 2, -0.04, -4 + 2 * z + 1, c] : [1.9, 0.12, 3.98, -4 + 2 * x + 1, -0.04, -4 + 2 * z + 2, c]); });
-      B.push([8, 0.1, 0.03, 0, 3.4, -3.945, 0xb08a5a], [0.03, 0.1, 8, -3.945, 3.4, 0, 0xb08a5a]);   // 長押：窗戶上緣再上面一點，貼在牆面、掛的東西在它前面
-      floor.add(new THREE.Mesh(mergeBoxes(B), std(0xffffff, { vertexColors: true })));
+      B.push([8, 0.1, 0.03, 0, 3.4, -3.945, P1C.hinoki_60_3], [0.03, 0.1, 8, -3.945, 3.4, 0, P1C.hinoki_60_3]);   // 長押：窗戶上緣再上面一點，貼在牆面、掛的東西在它前面
+      floor.add(new THREE.Mesh(mergeBoxes(B), std(P1C.white_100, { vertexColors: true })));
     } else
     for (let i = 0; i < 8; i++) {
       const b = new THREE.Mesh(new THREE.BoxGeometry(1, 0.12, 8), std(FL[i % 2]));
@@ -122,19 +139,19 @@
     const wm = std(wallC, { side: THREE.DoubleSide });
     const back = new THREE.Mesh(new THREE.BoxGeometry(8.2, 4.6, 0.12), wm); back.position.set(0, 2.3, -4.02);
     const left = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.6, 8.2), wm); left.position.set(-4.02, 2.3, 0);
-    const trim = std(0xffffff);
+    const trim = std(P1C.white_100);
     const tb = new THREE.Mesh(new THREE.BoxGeometry(8, 0.3, 0.08), trim); tb.position.set(0, 0.15, -3.93);
     const tl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.3, 8), trim); tl.position.set(-3.93, 0.15, 0);
     content.add(back, left, tb, tl);
     // 窗戶：白天看得到天空，晚上是夜空
     const win = new THREE.Group();
     if (o.style === 'bed') {   // 臥室：圓窗
-      win.add(new THREE.Mesh(new THREE.CircleGeometry(0.85, 28), new THREE.MeshBasicMaterial({ color: o.night ? 0x223060 : 0xaee3ff })));
-      const fr = std(0xffffff), ring = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.07, 6, 28), fr); ring.position.z = 0.04; win.add(ring);
+      win.add(new THREE.Mesh(new THREE.CircleGeometry(0.85, 28), new THREE.MeshBasicMaterial({ color: o.night ? P1C.kon_21 : P1C.umi_88 })));
+      const fr = std(P1C.white_100), ring = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.07, 6, 28), fr); ring.position.z = 0.04; win.add(ring);
       const bar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.7, 0.1), fr); bar.position.z = 0.04; win.add(bar);
     } else {
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.5), new THREE.MeshBasicMaterial({ color: o.style === 'wa' ? (o.night ? 0xead09a : 0xf6f1e4) : o.night ? 0x223060 : 0xaee3ff }));   // 和室：紙門（和紙白、淺木格子），晚上透出暖光
-    const fr = std(o.style === 'wa' ? 0xb08a5a : 0xffffff);
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.5), new THREE.MeshBasicMaterial({ color: o.style === 'wa' ? (o.night ? 0xead09a : P1C.kinari_95_11) : o.night ? P1C.kon_21 : P1C.umi_88 }));   // 和室：紙門（和紙白、淺木格子），晚上透出暖光
+    const fr = std(o.style === 'wa' ? P1C.hinoki_60_3 : P1C.white_100);
     (o.style === 'wa' ? [[0, 0.8, 2.2, 0.12], [0, -0.8, 2.2, 0.12], [-1.05, 0, 0.12, 1.7], [1.05, 0, 0.12, 1.7], [-0.5, 0, 0.05, 1.6], [0, 0, 0.05, 1.6], [0.5, 0, 0.05, 1.6], [0, -0.4, 2, 0.05], [0, 0.05, 2, 0.05], [0, 0.45, 2, 0.05]]
       : [[0, 0.8, 2.2, 0.12], [0, -0.8, 2.2, 0.12], [-1.05, 0, 0.12, 1.7], [1.05, 0, 0.12, 1.7], [0, 0, 0.06, 1.6], [0, 0, 2, 0.06]]).forEach(f => {
       const b = new THREE.Mesh(new THREE.BoxGeometry(f[2], f[3], 0.1), fr); b.position.set(f[0], f[1], 0.04); win.add(b);
@@ -142,16 +159,16 @@
     win.add(glass);
     }
     win.rotation.y = Math.PI / 2; win.position.set(-3.95, 2.4, -0.4);
-    if (o.night && o.style !== 'wa') { const moon = new THREE.Mesh(new THREE.CircleGeometry(0.22, 20), new THREE.MeshBasicMaterial({ color: 0xfff3c4 })); moon.position.set(0.5, 0.35, 0.02); win.add(moon); }
+    if (o.night && o.style !== 'wa') { const moon = new THREE.Mesh(new THREE.CircleGeometry(0.22, 20), new THREE.MeshBasicMaterial({ color: P1C.cream_96_2 })); moon.position.set(0.5, 0.35, 0.02); win.add(moon); }
     content.add(win);
     // 小地毯
-    const rug = new THREE.Mesh(new THREE.CircleGeometry(1.9, 40), std(accent.clone().lerp(new THREE.Color(0xffffff), 0.65)));
+    const rug = new THREE.Mesh(new THREE.CircleGeometry(1.9, 40), std(accent.clone().lerp(new THREE.Color(P1C.white_100), 0.65)));
     rug.rotation.x = -Math.PI / 2; rug.position.set(0.4, 0.015, 0.6); if (o.style !== 'wa') content.add(rug); else rug.geometry.dispose();   // 和室不鋪地毯
     if (o.style === 'bed') {   // 二樓：左邊一面淺杉木色的斜屋頂＋3 根椽木，合成一個網格（美術 10/29：縮小、改淺色）；在牆的上面，不擋掛點
       const A = 0.9, L = 1.5, at = (u, v) => [-4 + Math.sin(A) * u + Math.cos(A) * v, 4.6 + Math.cos(A) * u - Math.sin(A) * v];   // u 沿斜面往上、v 往房間裡
-      const [px, py] = at(L / 2, 0.08), R = [[0.1, L, 8.1, px, py, 0, 0xd9b98a, -A]];   // 往房間裡收一點，不伸出牆外（美術複審）
+      const [px, py] = at(L / 2, 0.08), R = [[0.1, L, 8.1, px, py, 0, P1C.hinoki_77_2, -A]];   // 往房間裡收一點，不伸出牆外（美術複審）
       [-2.7, 0, 2.7].forEach(z => { const [x, y] = at(L / 2, 0.18); R.push([0.12, L, 0.14, x, y, z, 0xb8955f, -A]); });
-      content.add(new THREE.Mesh(mergeBoxes(R), std(0xffffff, { vertexColors: true }))); }
+      content.add(new THREE.Mesh(mergeBoxes(R), std(P1C.white_100, { vertexColors: true }))); }
 
     const items = o.items || [];
     let fi = 0, wi = 0, door = false;
@@ -166,16 +183,16 @@
       else if (it.cell != null) { const p = cellPos(it.cell); content.add(floorItem(it.ic, p[0], p[1], 1.35, it.flip)); }
       else if (fi < FLOOR_SPOTS.length) { const p = FLOOR_SPOTS[fi++]; content.add(floorItem(it.ic, p[0], p[1], 1.45)); }
     });
-    if (door) { const st = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.5), std(0xcfc6b4)); st.rotation.x = -Math.PI / 2; st.position.set(0, 0.005, 4.75); content.add(st); }   // 門口的石板，有東西才畫
+    if (door) { const st = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.5), std(P1C.gray_light_80_2)); st.rotation.x = -Math.PI / 2; st.position.set(0, 0.005, 4.75); content.add(st); }   // 門口的石板，有東西才畫
     visitorSp = null;
     if (o.visitor) {
       const vp = o.visitorCell != null ? cellPos(o.visitorCell) : [1.4, 1.9];
       visitorSp = avatarSprite(o.visitor.emoji, o.visitor.img);
       visitorSp.position.set(vp[0], 0.95, vp[1]); content.add(visitorSp);
-      const sh = new THREE.Mesh(new THREE.CircleGeometry(0.45, 24), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.14 }));
+      const sh = new THREE.Mesh(new THREE.CircleGeometry(0.45, 24), new THREE.MeshBasicMaterial({ color: P1C.black_0, transparent: true, opacity: 0.14 }));
       sh.rotation.x = -Math.PI / 2; sh.position.set(vp[0], 0.02, vp[1]); content.add(sh);
     }
-    scene.background = new THREE.Color(o.night ? 0x2a2440 : 0xf6efe6);
+    scene.background = new THREE.Color(o.night ? P1C.kon_16 : P1C.kinari_95_6);
     lamp.intensity = o.night ? 0.9 : 0.35;
     hemi.intensity = o.night ? 0.55 : 0.72;
   }
@@ -219,8 +236,8 @@
       controls.minDistance = 6; controls.maxDistance = 18;
       controls.minPolarAngle = 0.45; controls.maxPolarAngle = 1.4;
       controls.minAzimuthAngle = 0.05; controls.maxAzimuthAngle = 1.5;   // 只能從開放的那兩邊看進房間
-      hemi = new THREE.HemisphereLight(0xffffff, 0xc9a98a, 0.9); scene.add(hemi);
-      const sun = new THREE.DirectionalLight(0xfff2dd, 0.4); sun.position.set(6, 9, 5); scene.add(sun);
+      hemi = new THREE.HemisphereLight(P1C.white_100, P1C.hinoki_71_4, 0.9); scene.add(hemi);
+      const sun = new THREE.DirectionalLight(P1C.kinari_96_3, 0.4); sun.position.set(6, 9, 5); scene.add(sun);
       lamp = new THREE.PointLight(0xffd59a, 0.35, 14); lamp.position.set(0, 4, 0); scene.add(lamp);
       window.addEventListener('resize', resize);
       clock = new THREE.Clock();
