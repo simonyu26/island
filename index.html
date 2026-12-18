@@ -672,12 +672,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.72';
+const APP_VERSION = '2.52.73';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.73', date: '2026-12-19', fam: true, guide: ['經驗值怎麼算'], items: ['⏱️ 家人自己的島：一天裡專心計時的時間，每累積 30 分鐘有 15 點經驗值，一天最多 45 點；已經因為計時超過 30 分鐘多拿經驗值的項目，那幾格的時間不重複算。12/14 起的計時也一起算進來。'] },
   { v: '2.52.72', date: '2026-12-18', fam: true, guide: '無', items: ['🏝️ 家人自己的島：「讓家人來我的島看看」多了「誰可以來」，可以一位一位選，只有你選的家人看得到你的島。原本就開放的，選好之前，家人照舊都看得到。', '🏝️ 家人自己的島：沒設定過模組的島，「睡眠」和「身體測量」會一起打開，到「更多」就找得到。已經設定過模組的，照你的設定；不想用的話，隨時可以在「修改我的島」關掉。你記的內容，在 App 裡只有你自己看得到。', '🧵 家人自己的島：屋台頁的最下面多了「手作工房」，可以用竹籃裡的素材做衣物。'] },
   { v: '2.52.71', date: '2026-12-18', fam: true, guide: '無', items: ['🏮 家人自己的島：島上練英文或日文的地方，門口掛上了暖簾，名牌上也多了一個小記號。'] },
   { v: '2.52.70', date: '2026-12-17', fam: [1], guide: ['跨科連結和好感度'], items: ['🧳 你這週記下的跨科連結，會有小人把它從一個街區搬到另一個街區，走一會、停一會。點小人，看看搬的是哪一個。一週最多搬 3 個，沒有獎勵。分享了「題目和燈室」的家人也看得到小人，看不到你寫的字；其他家人和訪客看不到。', '🧳 家人自己的島：去島主的島時，如果島主把「題目和燈室」分享給你，會看到小人在島上搬東西，點小人看得到搬的是什麼，看不到島主寫的字。'] },
@@ -1314,6 +1315,34 @@ function planMinBonus_(save, byRow, today, bossOf) {
   });
   return bonus;
 }
+// TIMER_XP_v1（爸爸 11/29 選 C）：家人島當天 focus 每滿 30 分鐘一段 +15 經驗值（可換島幣），一天最多 3 段；單筆最多算 120 分；上課登記不算；
+// PLAN_MIN 已經給了加給的計時分鐘不再算一次。TIMER_XP_FROM 是各巷計時上線日，12/19 上線時追補 12/14 起（細則 3.6），只增不減。on＝只有家人島為 true。
+// 前端 derive 和 Coins.gs 用同一段（逐字相同，測試會比）。
+const TIMER_XP_FROM = '2026-12-14';
+function timerXpBonus_(save, today, byRow, on) {
+  if (!on) return 0;
+  let bonus = 0;
+  Object.keys(save).filter(k => /^focus:\d{4}-\d{2}-\d{2}$/.test(k)).forEach(k => {
+    const d = k.slice(6); if (d < TIMER_XP_FROM || d > today) return;
+    const list = (save[k] && save[k].list) || []; let all = 0, usedPlan = 0, used = 0;
+    list.forEach(x => { if (x && x.src !== 'class') all += Math.min(120, Math.max(0, Math.round(Number(x.min) || 0))); });
+    const rows = ((save['log:' + d] || {}).rows) || {};
+    Object.keys(rows).map(Number).filter(r => r > 0).sort((a, b) => a - b).forEach(r => {
+      const it = byRow[r]; if (!it || !(Number(rows[r]) > 0)) return;
+      let t = 0, c = 0;
+      list.forEach(x => { if (x && x.src !== 'class' && Number(x.row) === r) t += Number(x.min) || 0; });
+      if (PLAN_MIN_WEI.test(it.name || '')) {
+        const cs = /理化|自/.test(it.subject || '') ? '理化' : /數/.test(it.subject || '') ? '數' : '';
+        if (cs) list.forEach(x => { if (x && x.src === 'class' && x.cs === cs) c += Number(x.min) || 0; });
+      }
+      let m = Math.floor(Math.min(90, Math.max(t, c)) / 5) * 5;
+      m = Math.min(m, Math.max(0, 240 - used)); used += m;
+      if (m > 30) usedPlan += Math.min(m, Math.floor(Math.min(90, t) / 5) * 5);
+    });
+    bonus += 15 * Math.min(3, Math.floor(Math.max(0, all - usedPlan) / 30));
+  });
+  return bonus;
+}
 // BOTTLE_EX_v1（爸爸 11/18）：燈塔撿瓶子（xq 有 review）的經驗值，一半可以換島幣，每天最多算 BOTTLE_EX_DAY（50 點＝5 枚）。
 // 只算當題沒給島幣的（q.coins 為 0；變燈籠那題已經給過，不重複），挑戰任務（沒有 review）不動。每天先合計、再取一半（無條件捨去）、再封頂。
 // BOTTLE_EX_FROM（上線前兩天）以後的日子才算，所以只增不減。前端 derive 和 Coins.gs 用同一段。
@@ -1442,6 +1471,7 @@ function derive(S) {
     if (wd.settled || wd.daily) coinXp += wxp;
   });
   xp = Math.round(xp); coinXp = Math.round(coinXp);
+  { const tx = timerXpBonus_(save, S.today, itemsByRow, ownMode()); xp += tx; coinXp += tx; }   // TIMER_XP_v1：家人島計時，每滿 30 分鐘一段 +15
   { const pm = planMinBonus_(save, itemsByRow, S.today, isBoss); xp += pm; coinXp += pm; }   // PLAN_MIN_v1：計時加給，可換島幣
   coinXp += bottleExXp_(save, S.today);   // BOTTLE_EX_v1：撿瓶子的經驗值一半可換（每天最多 50 點）；經驗值本身已經算進 xp，這裡只加可換
   xp += lanternMsXp_(save, S.today);   // LANTERN_MS_v1：只加升級用經驗值，不加 coinXp
@@ -11120,6 +11150,7 @@ function viewGuide() {
   ${sec('⭐', '經驗值怎麼算', `<table>${row('完成一次', '+25')}${row('部分完成一次', '+12')}${row('Boss 項目（歷屆、模卷、學測題）', '雙倍')}${row('有計時（⏳ 或上課紀錄）的格，超過 30 分鐘的部分（一格最多算 90 分鐘，一天合計最多 240 分鐘）', '每 2 分鐘 +1')}
       ${row('週末確認這週', '+20')}${row('計畫達成一半／80%／全部', '+10／+25／+40')}${row('故事任務答對／答錯', '+15／+5')}${row('挑戰任務答對（基礎／中級／進階）', '+10／+15／+20')}${row('記錄一場 Boss 戰', '+50')}${row('發現一條跨科連結', '+15')}${row('燈塔撿瓶子答對', '基礎 +10、中級 +15、進階 +20')}${row('燈塔撿瓶子沒答對', '+3')}${row('拍照收錯題（一天最多算 20 題，不換島幣）', '每題 +5')}${row('放走的紙燈籠每累積 20 盞（標了「有點猜」的瓶子不算；不算進經驗值換島幣）', '+20')}${row('快問快答練完一輪（有該複習或新的卡才算，不換島幣）', '+5')}${row('運動蓋一章', '+5')}</table>` +
     p('同一項做幾次就算幾次，例如英文單字做了 5 天就是 5 × 25 = 125。') +
+    (ownMode() ? p('⏱️ 專心計時：一天裡專心計時的時間，每累積 30 分鐘有 15 點經驗值，一天最多 45 點。已經因為計時超過 30 分鐘多拿經驗值的項目，那幾格的時間不重複算。一次計時最多算 120 分鐘，離開畫面超過 30 分鐘的那段不算。') : '') + /* TIMER_XP_v1 玩法說明 */
     p('經驗值會讓島嶼升級。全部達成就是 <b>FULL COMBO</b>！'))}
   ${sec('⚔️', 'Boss 戰', p('寫完模擬考或一整份考古題後，到「⚔️ 大考」記錄各科等級。島民頭上的等級，只看最近一次 Boss 戰的結果。') +
     p('就像音遊重打同一首歌，你只跟上一次的自己比。') + p('五科都可以填錯幾題（選填），各科等級和錯幾題排在同一列。歷次試煉會算「總分」，照會考積分算，滿分 36。你在「誰看得到什麼」打開「大考成績」的家人，也看得到總分和錯幾題。') +
