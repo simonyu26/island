@@ -751,12 +751,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.74';
+const APP_VERSION = '2.52.75';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.75', date: '2026-12-19', guide: '無', items: ['🗳️ 12/20 起，「更多」→「我的問卷」多了「你選的理化單元」：可以看你選的單元，也可以改答案；沒有分享的話，只有你自己看得到。'] },   // POLL5C_v1（文案審查 333）
   { v: '2.52.74', date: '2026-12-19', minor: true, guide: '無', items: ['🎨 內部整理：顏色統一改成共用的名稱，畫面看起來完全一樣。'] },
   { v: '2.52.73', date: '2026-12-19', fam: true, guide: ['經驗值怎麼算'], items: ['⏱️ 家人自己的島：一天裡專心計時的時間，每累積 30 分鐘有 15 點經驗值，一天最多 45 點；已經因為計時超過 30 分鐘多拿經驗值的項目，那幾格的時間不重複算。12/14 起的計時也一起算進來。'] },
   { v: '2.52.72', date: '2026-12-18', fam: true, guide: '無', items: ['🏝️ 家人自己的島：「讓家人來我的島看看」多了「誰可以來」，可以一位一位選，只有你選的家人看得到你的島。原本就開放的，選好之前，家人照舊都看得到。', '🏝️ 家人自己的島：沒設定過模組的島，「睡眠」和「身體測量」會一起打開，到「更多」就找得到。已經設定過模組的，照你的設定；不想用的話，隨時可以在「修改我的島」關掉。你記的內容，在 App 裡只有你自己看得到。', '🧵 家人自己的島：屋台頁的最下面多了「手作工房」，可以用竹籃裡的素材做衣物。'] },
@@ -3885,6 +3886,7 @@ function pollDue() {
 function pollSoon() { pollDefs(); if (pollT || !pollDue()) return; pollT = setTimeout(() => { pollT = 0; if (pollDue()) document.getElementById('greet') ? pollSoon() : (pollI = 0, pollDraw()); }, 1000); }
 function pollOk(q) { return q.multi ? true : !!pollA[q.id]; }   // 複選題 none:true 可以都不勾
 function pollDraw() {
+  if (poll5cEdit) { poll5cDraw(); return; }   // POLL5C_v1：改答案共用複選列，點選後重畫自己這個對話框
   const card = ($p() || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'poll', className: 'greet', innerHTML: '<div class="greet-card" style="text-align:left"></div>' }))).firstChild;
   const top = card.scrollTop;
   const q = POLL_Q[pollI], last = pollI === POLL_Q.length - 1, ok = pollOk(q);
@@ -8829,6 +8831,45 @@ async function pollShare(d) {
   } catch (e) { toast('這次沒送出去，答案還在這支手機裡，晚點再試一次'); }
   if (tab === 'polls') { draft.pollAsk = ''; render(); }
 }
+/* ===== POLL5C_v1 理化問卷結果卡（「更多→我的問卷」）：樣稿 學習界面_問卷彙整_開發中/樣稿；字句文案 324 ===== */
+const POLL5C_D = '2026-12-09', POLL5C_FROM = '2026-12-20';
+let poll5cEdit = false, poll5cAsk = '';
+function poll5cList(a, q) { const arr = Array.isArray(a && a[q.id]) ? a[q.id] : []; const names = arr.map(c => (q.options.find(o => o[0] === c) || [])[1]).filter(Boolean); return names; }
+function poll5cCard() {
+  if (!seeMine() || S.today < POLL5C_FROM) return '';
+  const st = pollState(POLL5C_D); if (st !== 'hold' && st !== 'shared') return '';
+  const a = pollAnswers(POLL5C_D), q4 = POLL_PHYS[0], q5 = POLL_PHYS[1], n4 = poll5cList(a, q4), n5 = poll5cList(a, q5);
+  const sec = (t, ns) => ns.length ? `<div class="muted" style="margin-top:8px">${t}</div><div style="margin-top:4px">${ns.map(n => `<span class="chip" style="display:inline-block;margin:0 6px 8px 0;padding:4px 10px;font-size:13px">${esc(n)}</span>`).join('')}</div>` : '';
+  const at = ((S.save['pollsh:' + POLL5C_D] || {}).at) || '';
+  const state = st === 'shared' ? `<div class="muted" style="margin-top:8px">✅ ${at ? short(at) + ' ' : ''}已分享。這只用來排課，不打分。</div>`
+    : `<div class="muted" style="margin-top:8px">這只用來排課，不打分。</div><div class="muted" style="margin-top:6px">沒有分享：這份只有你自己看得到。<br>想讓排課參考你選的單元，可以按分享。</div>`;
+  const ask = poll5cAsk === POLL5C_D && st === 'hold'
+    ? `<div class="msee" style="margin-top:10px"><b>要分享嗎？</b><div class="muted" style="margin-top:6px;font-size:14px">分享後，整份問卷只有${esc(GUARDIAN_)}看得到，其他家人看不到。排課時只會用你選的理化單元，會請 AI 幫忙看，不打分；其他題不會拿來排課。已經分享的收不回，之後改答案，只會換成新的。</div>
+        <div class="row" style="margin-top:10px;gap:8px"><button class="ghost" style="flex:1;min-height:44px" onclick="poll5cAsk='';render()">不分享</button><button style="flex:1;min-height:44px" onclick="poll5cAsk='';pollShare('${POLL5C_D}')">分享</button></div></div>` : '';
+  const btns = ask ? '' : `<div class="row" style="margin-top:10px;gap:8px;align-items:stretch"><button class="ghost" style="flex:1;min-height:44px" onclick="poll5cOpen()">改我的答案</button>${st === 'hold' ? `<button style="flex:1;min-height:44px" onclick="poll5cAsk='${POLL5C_D}';render()">分享</button>` : ''}</div>`;
+  return `<div class="card"><h3 style="margin:0">🗳️ 你選的理化單元</h3>${sec('比較熟', n4)}${sec('想講慢一點', n5)}${!n4.length && !n5.length ? '<div class="muted" style="margin-top:8px">兩題都沒有勾。</div>' : ''}${state}${ask}${btns}</div>`;
+}
+function poll5cOpen() { const a = pollAnswers(POLL5C_D); pollA = { q4: (a.q4 || []).slice(), q5: (a.q5 || []).slice() }; poll5cEdit = true; poll5cDraw(); }
+function poll5cDraw() {
+  const box = document.getElementById('poll5c') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'poll5c', className: 'greet', innerHTML: '<div class="greet-card" style="text-align:left"></div>' }));
+  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+  const card = box.firstChild, top = card.scrollTop, shared = pollState(POLL5C_D) === 'shared';
+  const qs = POLL_PHYS.map(q => `<b style="display:block;margin:10px 0 4px">${esc(q.title)}</b>${pollMultiHtml(q, pollA[q.id], pollA[q.excl])}`).join('');
+  card.innerHTML = `<b>改我的答案</b><div class="muted" style="margin-top:6px;font-size:13px">已排好的那幾講不會再動。${shared ? '這份已經分享了，改了之後，新的答案會再送一次給' + esc(GUARDIAN_) + '，換掉原本分享的。' : ''}</div>${qs}
+    <div class="row pbar" style="margin-top:8px;gap:8px"><button class="ghost" style="flex:1;min-height:44px" onclick="poll5cClose()">取消</button><button style="flex:1;min-height:44px" onclick="poll5cSave()">存起來</button></div>`;
+  card.scrollTop = top;
+}
+function poll5cClose() { poll5cEdit = false; const b = document.getElementById('poll5c'); if (b) b.remove(); }
+async function poll5cSave() {
+  const d = POLL5C_D, a = Object.assign({}, pollAnswers(d)); a.q4 = (pollA.q4 || []).slice().sort(); a.q5 = (pollA.q5 || []).slice().sort();
+  const shared = pollState(d) === 'shared';
+  try {
+    if (shared) { await call('sharePoll', d, a); S.save['poll:' + d] = a; S.save['pollsh:' + d] = { at: S.today }; }
+    else local.set(POLL_HOLD + d, JSON.stringify({ a: a, at: S.today }));
+    toast('改好了');
+  } catch (e) { toast('這次沒存好，答案還是原來的，晚點再試一次'); }
+  poll5cClose(); render();
+}
 function pollRow() {
   if (!seeMine() || !pollDates().length) return '';
   return `<div class="srow"><button class="ghost" onclick="go('polls')">🗳️ 我的問卷</button><div class="msub">填過的問卷答案在這裡看；要不要分享給${GUARDIAN_}，由你決定。</div></div>`;
@@ -8847,13 +8888,13 @@ function viewPolls() {
     const chip = st === 'shared' ? `<span class="chip" style="display:inline-block;padding:6px 10px;font-size:14px;line-height:1.4">✅ ${at ? short(at) + ' ' : ''}分享給${GUARDIAN_}了</span>`
       : st === 'legacy' ? `<span class="chip" style="display:inline-block;padding:6px 10px;font-size:14px;line-height:1.4">📨 這一份在先看後分享之前就交出去了，${GUARDIAN_}看得到。</span>`
       : `<span class="chip" style="display:inline-block;padding:6px 10px;font-size:14px;line-height:1.4">🔒 沒有分享，在 App 裡只有你自己看得到</span><div class="muted" style="margin-top:6px;font-size:13px">沒有分享的答案只存在這支手機裡；換手機，或清掉瀏覽器的資料，就會不見。</div>`;
-    const act = st !== 'hold' ? '' : draft.pollAsk === d
+    const act = d === POLL5C_D && S.today >= POLL5C_FROM ? '' : st !== 'hold' ? '' : draft.pollAsk === d
       ? `<div class="msee" style="margin-top:10px"><b>分享這份問卷？</b><div class="muted" style="margin-top:6px;font-size:14px">分享之後，${GUARDIAN_}就看得到這份問卷的答案，而且沒辦法再收回來。</div>
           <div class="row" style="margin-top:10px;gap:8px"><button style="flex:1;min-height:44px" onclick="pollShare('${d}')">分享</button><button class="ghost" style="flex:1;min-height:44px" onclick="draft.pollAsk='';render()">再想想</button></div></div>`
       : `<div class="row" style="margin-top:10px"><button class="ghost" style="min-height:44px" onclick="draft.pollAsk='${d}';render()">分享給${GUARDIAN_}</button></div>`;
     return `<div class="card"><div class="subj" style="margin-top:0">${esc(title)}</div>${pollAnsHtml(d)}<div style="margin-top:10px">${chip}</div>${act}</div>`;
   }).join('');
-  return `<div class="card"><h3 style="margin:0">🗳️ 我的問卷</h3><div class="muted" style="margin-top:6px">${ds.length ? '你填過的問卷。' : '還沒有填過的問卷。'}</div></div>${cards}
+  return `<div class="card"><h3 style="margin:0">🗳️ 我的問卷</h3><div class="muted" style="margin-top:6px">${ds.length ? '你填過的問卷。' : '還沒有填過的問卷。'}</div></div>${poll5cCard()}${cards}
     <div class="card"><button class="ghost" style="width:100%" onclick="go('more')">‹ 回「更多」</button></div>`;
 }
 function classSave() {
