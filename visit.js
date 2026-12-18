@@ -277,7 +277,7 @@
       Room3D.mount(el, Object.assign({ wall: room.wall, accent: room.accent || '#741b47', night: phaseOf(taipeiHour()) === 'night', items: room.items || [], visitor: null }, room.style === 'wa' || room.style === 'bed' ? { style: room.style } : {}));
     } catch (e) {
       const zone = z => (room.items || []).filter(f => (f.z || 'floor') === z).map(f => esc(f.ic)).join(' ');
-      el.outerHTML = `<div class="room" style="background:linear-gradient(${esc(room.wall)} 50%, #d9b88f 50%);margin-top:10px">
+      el.outerHTML = `<div class="room" style="background:linear-gradient(${esc(room.wall)} 50%, var(--c-hinoki-77) 50%);margin-top:10px">
         <div class="zone">${zone('wall') || '<small class="muted">（牆上空空的）</small>'}</div><div class="zone">${zone('floor')}</div></div>`;
     }
   }

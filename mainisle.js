@@ -160,7 +160,7 @@
   function summitHtml() {
     const t = typeof solarTerm === 'function' && S && S.today ? solarTerm(S.today) : '', f = SUMMIT_FACT[t];
     if (!f) return '';
-    return `<div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:#f3f7fb"><b>${typeof termIcon === 'function' ? termIcon(t) : '🏔️'} 山頂的節氣・${esc(t)}</b>
+    return `<div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--c-white-97_4)"><b>${typeof termIcon === 'function' ? termIcon(t) : '🏔️'} 山頂的節氣・${esc(t)}</b>
       <div style="margin-top:4px">${esc(f)}</div></div>`;
   }
   // ---------- 家族航海圖 VOYAGE_v1（爸爸 11/1）：聚會所節氣卡下面，六個港一列，日期到了港口的燈就亮 ----------
@@ -183,8 +183,8 @@
     const pin = sv => String(sv).replace('width="16" height="16"', 'width="13.6" height="13.6"');
     const ports = PORTS.map((P, i) => `<span style="position:absolute;top:0;${at(X(i))};width:44px;margin-left:-22px;padding-top:46px;display:flex;flex-direction:column;align-items:center">`
       + `<span style="position:absolute;top:15.2px;left:15.2px;line-height:0">${pin(past(P) ? PORT_PIN : PORT_RING)}</span>`
-      + `<b style="font-size:12px;line-height:1.3;white-space:nowrap">${esc(P.name)}</b><small style="font-size:12px;line-height:1.3;color:#5f5a55;white-space:nowrap">${md(P.days[0])}</small></span>`).join('');
-    const line = a => `<div style="margin-top:4px;font-size:12px;color:#5f5a55">${a.map(x => `<span style="white-space:nowrap">${x}</span>`).join('')}</div>`;
+      + `<b style="font-size:12px;line-height:1.3;white-space:nowrap">${esc(P.name)}</b><small style="font-size:12px;line-height:1.3;color:var(--c-nezumi-39);white-space:nowrap">${md(P.days[0])}</small></span>`).join('');
+    const line = a => `<div style="margin-top:4px;font-size:12px;color:var(--c-nezumi-39)">${a.map(x => `<span style="white-space:nowrap">${x}</span>`).join('')}</div>`;
     return `<div style="margin-top:16px"><b>⚓ 今年的航程</b>`
       + `<div aria-hidden="true" style="position:relative;height:84px;margin-top:6px;border-radius:12px;overflow:hidden;border:1.5px solid #c9a273;background-color:#f6efe0;background-image:linear-gradient(#e3d7bf 1px,transparent 1px),linear-gradient(90deg,#e3d7bf 1px,transparent 1px);background-size:100% 36px,36px 100%">`
       + `<svg viewBox="0 0 100 44" preserveAspectRatio="none" style="position:absolute;top:0;left:18px;width:calc(100% - 36px);height:44px;overflow:visible">${seg}</svg>${wave}${ports}</div>`
@@ -252,8 +252,8 @@
   const dotCss = on => `position:absolute;box-sizing:content-box;border-radius:50%;background:#5b3a6b;pointer-events:none;${on ? 'width:14px;height:14px;margin:-9px 0 0 -9px;border:2px solid #d9a03a' : 'width:10px;height:10px;margin:-7px 0 0 -7px;border:2px solid #fff'}`;   // 兩張地圖同一種點（美術 10/30）
   function mapInfoHtml(b) {
     const P = BOOK[b].data.map, x = P[mapSel];
-    if (!x) return '<div style="font-size:13px;color:#5f5a55">點地圖上的點看看</div>';
-    return `<div style="font-size:16px;font-weight:700">${esc(x.n)}</div><div style="font-size:13px;color:#5f5a55">${esc(x.at)}</div><div style="font-size:14px;margin-top:4px">${esc(x.s)}</div>
+    if (!x) return '<div style="font-size:13px;color:var(--c-nezumi-39)">點地圖上的點看看</div>';
+    return `<div style="font-size:16px;font-weight:700">${esc(x.n)}</div><div style="font-size:13px;color:var(--c-nezumi-39)">${esc(x.at)}</div><div style="font-size:14px;margin-top:4px">${esc(x.s)}</div>
       <a class="tlink" href="javascript:void 0" onclick="mainBook('${b}',0,${x.c})">看第 ${x.c + 1} 張 →</a>`;
   }
   window.mainMap = function (b) { mainBook(b, 0, 0); const B = BOOK[b]; if (B && B.nb) { B.nb.map = 1; paintInfo(); } };
@@ -338,8 +338,8 @@
     const Z = ordData.sets[ord.set], n = Z.items.length, full = ord.picked.length === n, ok = full && ord.picked.every((x, i) => x === i);
     if (ok) {
       const row = x => `<div style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #d8d0c4">
-        <span style="flex:none;padding:2px 8px;border-radius:10px;background:#f3eadb;color:#5f5a55;font-size:13px;font-weight:700">${esc(x.p)}</span>
-        <div style="flex:1;min-width:0"><b>${esc(x.t)}</b><div>${ordTxt(x.e)}</div>${x.b === ord.b ? `<a class="tlink" href="javascript:void 0" onclick="mainBook('${x.b}',0,${x.c})">看第 ${x.c + 1} 張 →</a>` : `<div style="font-size:12px;color:#5f5a55">出自${ORD_BOOK[x.b]}第 ${x.c + 1} 張</div>`}</div></div>`;
+        <span style="flex:none;padding:2px 8px;border-radius:10px;background:#f3eadb;color:var(--c-nezumi-39);font-size:13px;font-weight:700">${esc(x.p)}</span>
+        <div style="flex:1;min-width:0"><b>${esc(x.t)}</b><div>${ordTxt(x.e)}</div>${x.b === ord.b ? `<a class="tlink" href="javascript:void 0" onclick="mainBook('${x.b}',0,${x.c})">看第 ${x.c + 1} 張 →</a>` : `<div style="font-size:12px;color:var(--c-nezumi-39)">出自${ORD_BOOK[x.b]}第 ${x.c + 1} 張</div>`}</div></div>`;
       const more = ord.set !== 'mix' && OPEN.temple && OPEN.church ? `<button class="ghost" style="${ordBtn}" onclick="mainOrder('${ord.b}','mix')">再排一組：廟和教會一起</button>` : '';
       return `<div style="margin-top:6px"><b>排好了！</b>由早到晚是這樣：</div>${Z.items.map(row).join('')}
         ${Z.note ? `<div style="margin-top:8px">${esc(Z.note)}</div>` : ''}${more}
@@ -352,7 +352,7 @@
       <div class="muted" style="font-size:12px">想換的話，點上面排好的就能拿回來。</div>
       ${Array.from({ length: n }, (_, k) => slot(k)).join('')}
       ${left.length ? `<div class="muted" style="margin-top:10px">還沒排的</div>${left.map(i => `<button style="${ordBtn}" onclick="mainOrderPick(${i})">${ordTxt(Z.items[i].e)}</button>`).join('')}` : ''}
-      ${full ? '<div id="miOrderTry" role="status" style="margin-top:10px;padding:8px 10px;border-radius:12px;background:#f7f1e5;color:#3d3833"><b style="white-space:nowrap;display:inline-block">💭 再想想看。</b><span style="white-space:nowrap;display:inline-block">也可以回去翻翻卡片。</span></div>' : ''}`;
+      ${full ? '<div id="miOrderTry" role="status" style="margin-top:10px;padding:8px 10px;border-radius:12px;background:var(--c-kinari-95_13);color:#3d3833"><b style="white-space:nowrap;display:inline-block">💭 再想想看。</b><span style="white-space:nowrap;display:inline-block">也可以回去翻翻卡片。</span></div>' : ''}`;
   }
   function orderHtml() {
     const t = ord.set === 'mix' ? '🧩 排排看先後・廟和教會一起' : '🧩 排排看先後';
@@ -364,7 +364,7 @@
   }
   function bookHtml(b) {
     const B = BOOK[b]; if (!bookOn(b)) return '';
-    const box = s => `<div id="${B.id}" style="margin-top:10px;padding:10px 12px;border-radius:14px;background:#f3f7fb">${s}</div>`, one = b !== 'shanhai', nb = B.nb;
+    const box = s => `<div id="${B.id}" style="margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--c-white-97_4)">${s}</div>`, one = b !== 'shanhai', nb = B.nb;
     if (ord && ord.b === b && ORD_BOOK[b]) return box(orderHtml());   // ORDER_v1
     if (!nb) return box(`<div class="row"><b class="grow">${B.name}</b><button class="ghost" onclick="${one ? `mainBook('${b}',0,-1)` : 'mainNotes(-1)'}">打開</button></div>
       <div class="muted" style="margin-top:2px">${B.lead}</div>${ORD_BOOK[b] ? `<div class="row" style="margin-top:8px"><span class="grow">🧩 排排看先後</span><button class="ghost" onclick="mainOrder('${b}','${b}')">排排看</button></div>
@@ -499,13 +499,13 @@
       const mat = typeof iqMat === 'function' ? iqMat(S.today) : null, m = mat && typeof MATS !== 'undefined' ? MATS[mat] : null, rep = iqT(q, IQ_REPLY[q.cat][r.note ? 1 : 0]);
       return bub('', (r.note ? `「${iqWrap(r.note)}」<br>` : '') + iqWrap(rep))
         + (r.help ? `<div class="muted" style="margin-top:6px">${esc(r.help)}</div>` : '')
-        + (m ? `<div style="font-size:12px;color:#5f5a55;margin-top:4px">（收到 1 個 ${m.ic} ${esc(m.n)}）</div>` : '')
+        + (m ? `<div style="font-size:12px;color:var(--c-nezumi-39);margin-top:4px">（收到 1 個 ${m.ic} ${esc(m.n)}）</div>` : '')
         + (r.note || r.src !== 'auto' ? '' : iqUi === 'say' ? bub('', iqWrap(iqT(q, IQ_ASK[q.cat]))) + box('iqNoteSave()', '做了') : `<div>${btn(IQ_SAY[k], "iqOpen('say')", 1)}</div>`);
     }
     if (r && r.took) {
       if (iqAuto(r, q.cat)) { iqSave('done', { done: Date.now(), src: 'auto' }); setTimeout(iqSync, 0); return iqHtml(k); }   // 接了以後有紀錄：自動完成
       if (iqUi === 'write') return bub('', iqWrap(iqT(q, IQ_ASK[q.cat]))) + box('iqDone()', '做了');
-      if (IQ_AUTO_ONLY[q.cat]) return bub('', iqWrap(IQ_TOOK[k])) + `<div style="font-size:12px;color:#5f5a55;margin-top:6px">${iqWrap(IQ_AUTO_ONLY[q.cat])}</div>`;   // 音樂、閱讀只能自動完成，不給「做了」（工程顧問 11/1 04:26；後端同樣擋）
+      if (IQ_AUTO_ONLY[q.cat]) return bub('', iqWrap(IQ_TOOK[k])) + `<div style="font-size:12px;color:var(--c-nezumi-39);margin-top:6px">${iqWrap(IQ_AUTO_ONLY[q.cat])}</div>`;   // 音樂、閱讀只能自動完成，不給「做了」（工程顧問 11/1 04:26；後端同樣擋）
       return bub('', iqWrap(IQ_TOOK[k])) + `<div>${btn('做了', "iqOpen('write')")}</div>`;
     }
     if (iqUi === 'skip') return null;
@@ -613,7 +613,7 @@
   // COINBOOK_v1 自己的島幣帳本：只有島主（她，或家人在自己的島）看得到
   function coinBtn() {
     if (isFamily() || typeof viewCoins !== 'function') return '';
-    return `<div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:#f3f7fb"><div class="row"><b class="grow">🪙 我的島幣帳本</b><button class="ghost" onclick="coinFrom='mainisle';go('coins')">打開</button></div>
+    return `<div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--c-white-97_4)"><div class="row"><b class="grow">🪙 我的島幣帳本</b><button class="ghost" onclick="coinFrom='mainisle';go('coins')">打開</button></div>
       <div class="muted" style="margin-top:2px">看看自己的島幣從哪裡來、去了哪裡，也可以訂一個存錢目標。</div></div>`;
   }
   // ---------- WEEKBUY_v1 交易所「🍂 阿嬤的本週收購」（交易所設計串 11/14，文案 223、250 定稿；爸爸 11/20 選 A）----------
@@ -629,7 +629,7 @@
       return `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #efe3cf;min-width:0"><span style="font-size:22px">${d.ic}</span>
         <span style="flex:1;min-width:0;font-size:15px;line-height:1.3">${esc(d.n)}${have ? '<span class="muted" style="font-size:12px"> ×' + have + '</span>' : ''}<br><span class="muted" style="font-size:12px">平常 ${DISH_PRICE[x.dish]}</span></span>
         <b style="font-size:16px;white-space:nowrap">🪙 ${x.price}</b>
-        ${have ? `<button class="ghost" style="min-height:44px;padding:0 14px;white-space:nowrap" ${can ? '' : 'disabled'} onclick="wbSell('${x.dish}')">賣一個</button>` : '<button disabled style="min-height:44px;padding:0 14px;white-space:nowrap;background:#f7f1e5;color:#5f5a55;border:1px dashed #d8d4ce;border-radius:12px">手邊沒有</button>'}</div>`;
+        ${have ? `<button class="ghost" style="min-height:44px;padding:0 14px;white-space:nowrap" ${can ? '' : 'disabled'} onclick="wbSell('${x.dish}')">賣一個</button>` : '<button disabled style="min-height:44px;padding:0 14px;white-space:nowrap;background:var(--c-kinari-95_13);color:#5f5a55;border:1px dashed #d8d4ce;border-radius:12px">手邊沒有</button>'}</div>`;
     }).join('');
     const none = W.items.every(x => !((D.mats && D.mats.left && D.mats.left[x.dish]) || 0));
     const intro = wbLs('intro') ? '' : `<div class="speech" style="margin-top:6px;font-size:14px">每個星期一，阿嬤會換一張收購單。季節不一樣，大家想要的東西就不一樣；想要的人多，阿嬤就願意多付一點。<div style="margin-top:6px"><button class="ghost" style="min-height:44px" onclick="wbLs2('intro','1')">知道了</button></div></div>`;
@@ -670,7 +670,7 @@
   const finVal = id => { const el = document.getElementById(id), n = el ? Number(el.value) : NaN; return Math.floor(n) === n && n >= 1 ? n : 0; };
   function finIntro(k) {
     if (finLs('intro:' + k)) return '';
-    return `<div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:#f8eddb"><b>🧮 阿黛阿嬤</b><div style="margin-top:4px">${FIN_INTRO[k]}</div>
+    return `<div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--c-kinari-94_7)"><b>🧮 阿黛阿嬤</b><div style="margin-top:4px">${FIN_INTRO[k]}</div>
       <div class="row" style="margin-top:6px"><button class="ghost" style="min-height:44px" onclick="finIntroOk('${k}')">知道了</button></div></div>`;
   }
   function finBankHtml() {
@@ -744,7 +744,7 @@
   }
   function finHtml() {
     if (!her() || typeof finCalc_ !== 'function') return '';
-    return `<div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:#f3f7fb" id="finBox">
+    return `<div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--c-white-97_4)" id="finBox">
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${finBtn((finNarrow() ? '' : '🏦 ') + '阿嬤的銀行', 'finOpen(\'bank\')', false, finTab === 'bank' ? 'sel' : 0)}${finBtn((finNarrow() ? '' : '📈 ') + '阿嬤的股票', 'finOpen(\'etf\')', false, finTab === 'etf' ? 'sel' : 0)}</div>
       ${finTab === 'bank' ? finBankHtml() : finTab === 'etf' ? finEtfHtml() : ''}</div>`;
   }
