@@ -50,13 +50,23 @@
     const MODS = (window.modsOf || (() => []))(S && S.save && S.save.isle), modOn = (kind, name) => (window.modAllows || (() => false))(MODS, kind, name);
     if (!OWN_FNS_ALL) OWN_FNS_ALL = OWN_FNS.slice();
     OWN_FNS.length = 0; OWN_FNS_ALL.forEach(f => { if ((window.MOD_ALWAYS || {})[f] || modOn('api', f)) OWN_FNS.push(f); });
-    if (window.FamIsle) FamIsle.cards = OWN_CARDS.filter(c => modOn('cards', c));
+    if (window.FamIsle) FamIsle.cards = OWN_CARDS.filter(c => modOn('cards', c)).concat(['life']);   // HEALTH_ENTRY_v1：運動健康頁的「生活小紀錄」卡（內容為空時 card() 自己不畫）
     // FAM_MODS_2B_v1：開著、且帶 file 的模組，自己的 tabs／api 併進白名單（真正的門還是後端 OWN_API ∧ modAllows_）；link 算成更多頁的入口
     { const MT = (window.MOD_TABLE && window.MOD_TABLE.modules) || {}; MOD_LINKS = [];
       MODS.forEach(id => { const m = MT[id]; if (!m || !m.file) return;
         (m.tabs || []).forEach(t => { if (!OWN_TABS.includes(t)) OWN_TABS.push(t); });
         (m.api || []).forEach(f => { if (!OWN_FNS.includes(f)) OWN_FNS.push(f); });
         if (m.link && (m.tabs || []).includes(m.link.tab)) MOD_LINKS.push({ id: id, ic: m.link.ic, name: m.link.name, tab: m.link.tab }); }); }
+    /* HEALTH_ENTRY_v1：家人島的「生活小紀錄」列。睡眠、身體測量走 MOD_LINKS；喝水、吃藥看健康作息模組有沒有開 */
+    window.healthLinksOwn = function () {
+      const a = [], by = id => MOD_LINKS.find(l => l.id === id);
+      const sl = by('sleep'), bd = by('body');
+      if (sl) a.push({ ic: '💤', name: '睡眠', sub: window.healthSleepSub(), go: "modOpen('sleep','" + sl.tab + "')" });
+      if (modOn('cards', 'water')) a.push({ ic: '🥤', name: '喝水', sub: window.healthWaterSub(), go: "go('house')" });
+      if (modOn('api', 'saveMed')) a.push({ ic: '💊', name: '吃藥', sub: '在首頁的「今日のおつとめ」', go: "go('home')" });
+      if (bd) a.push({ ic: '📏', name: '身體測量', sub: '在 App 裡只有你自己看得到', go: "modOpen('body','" + bd.tab + "')" });
+      return a;
+    };
     if (!OWN_TABS.includes(tab) || !modOn('tabs', tab)) { tab = 'home'; draft = {}; }
     if (!campOn()) { if (window.FamIsle) FamIsle.cards = FamIsle.cards.filter(c => c !== 'camp'); if (CAMP_TABS.includes(tab)) { tab = 'home'; draft = {}; } }   // PERIODFAM_v1
     for (let i = CAMP_HIDE.length - 1; i >= 0; i--) if (CAMP_HIDE_FAM.indexOf(CAMP_HIDE[i][0]) < 0) CAMP_HIDE.splice(i, 1);   // PERIODFAM_v1 家人島沒有島民的信、新聞、郵便受け、故事任務
