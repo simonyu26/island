@@ -4719,7 +4719,35 @@ const ISLET_A = [0.3, 0.06, -0.18, -0.4, 0.62, 1.15].map(k => k * Math.PI), ISLE
 const ISLET_TREE = { sand: [[1.8, -1.85], [2.5, -1.35], [2.5, 1.0], [2.5, 1.55]], pine: [[2.5, -1.6], [2.3, -0.95], [2.5, 0.95], [2.5, 1.5]], port: [[2.5, -1.55], [2.5, -1.0], [1.8, 0.95], [2.5, 1.45]], tea: [[1.8, -1.8], [2.5, -1.3], [1.8, 0.25], [2.2, 0.9]], cane: [[2.45, 0.9], [2.45, -0.9], [2.5, 2.85], [2.5, -2.85]] };   // CANE_v1
 function isleTree(s, k, style) {   // 第 s 個位置、樣子 style 的小島上第 k 格的位置；[r, d]：離小島中心 r、相對「往本島」方向偏 d 弧度
   const a = ISLET_A[s], t = (ISLET_TREE[style] || [])[k]; if (a == null || !t) return null;
+  const mq = isletTreeAt(islets().find(x => x.slot === s), k, S && S.save && S.save.placeAt); if (mq) return { x: mq.x, z: mq.z };
   return { x: Math.cos(a) * ISLET_R - Math.cos(a + t[1]) * t[0], z: Math.sin(a) * ISLET_R - Math.sin(a + t[1]) * t[0] };
+}
+// MOVEBLD_v1 搬建物上小島時的樹格（美術、工程顧問 11/25 選 A）：存檔只存格號，位置由 isletTreeAt 算；這段在 index.html 和 island3d.js 逐字相同，改一邊就要改另一邊（測試會比）
+// 本地座標 x 往右、−z 往本島。落在建物底座外擴 1 格（後方 0.9 格）內的樹格先往兩側推，不行再往前後推；推完要離小島邊緣 0.8 以上（離中心 ≤ 2.5）、和別棵樹、地標位都 1 格以上、不進 ISLET_KEEP 的布景區，做不到的組合不能搬（isletBldBlock 回原因）
+// 小島的地標位（每座 2 個）：避開各樣子的布景；茶園的橋頭右邊有竹簍、左邊有茶畦，所以放在外側；松樹岩島的岩石大，往沙灘外緣挪（從 island3d.js 搬來共用）
+const ISLET_MARK = { sand: [[1.25, -2.15], [-1.25, -2.15]], pine: [[1.55, -2.5], [-1.55, -2.5]], port: [[1.25, -2.15], [-1.25, -2.15]], tea: [[2.35, 1.75], [-2.35, 1.75]], cane: [[1.25, -2.15], [-1.25, -2.15]] };
+const ISLET_KEEP = { cane: [[-2.75, -1.15, 2.2], [1.15, 2.65, 1.9]] };   // 推過的樹不能進的扇形 [從弧度, 到弧度, 離中心超過多少]（弧度和 ISLET_TREE 一樣，0 是往本島）：甘蔗田的兩排甘蔗、軌道、月台、車廂、郵筒
+const BLD_FOOT = { hut: [0.5, 0.6], book: [0.7, 0.75], yatai: [0.75, 0.9], hall: [1.0, 1.1] };   // 半寬、半深（含門口的東西）
+function bldFoot(key, style) { const s = style === 'tea' ? ({ hut: 1.15, hall: 0.85 })[key] || 1 : 1; return { s, z: style === 'tea' ? 0 : 0.35, hw: BLD_FOOT[key][0] * s, hd: BLD_FOOT[key][1] * s }; }
+function isletBld(isleKey, placeAt) { return Object.keys(BLD_FOOT).find(k => (placeAt || {})[k] === isleKey) || null; }
+function isletTreesLocal(style, bld) {
+  const T = (ISLET_TREE[style] || []).map(([r, d]) => ({ x: r * Math.sin(d), z: -r * Math.cos(d) })), F = bldFoot(bld, style), RM = 2.5;
+  const keep = q => !(ISLET_KEEP[style] || []).some(([f0, f1, r]) => { const f = Math.atan2(q.x, -q.z); return f >= f0 && f <= f1 && Math.hypot(q.x, q.z) > r; });
+  const inF = p => Math.abs(p.x) < F.hw + 1 && p.z - F.z > -(F.hd + 1) && p.z - F.z < F.hd + 0.9,   // 建物後方（離本島那側）只外擴 0.9（美術 11/25 v2 審）
+    sg = v => v < 0 ? -1 : 1;
+  const side = p => { const x = sg(p.x) * (F.hw + 1.05); let z = p.z; if (Math.hypot(x, z) > RM) { if (Math.abs(x) >= RM) return null; z = sg(z) * Math.sqrt(RM * RM - x * x); } return { x, z }; };
+  const fb = p => { const z = F.z + (p.z > F.z ? F.hd + 0.95 : -(F.hd + 1.05)); let x = p.x; if (Math.hypot(x, z) > RM) { if (Math.abs(z) >= RM) return null; x = sg(x) * Math.sqrt(RM * RM - z * z); } return { x, z }; };
+  const M = T.map((p, k) => inF(p) ? k : -1).filter(k => k >= 0);
+  for (let m = 0; m < 1 << M.length; m++) {   // 每格先試兩側、再試前後，所有搭配照固定順序試，第一個全部合格的就用（每次算都一樣）
+    const P = T.slice(); M.forEach((k, i) => { P[k] = (m >> i) & 1 ? fb(T[k]) : side(T[k]); });
+    if (P.every((q, k) => q && !inF(q) && (M.indexOf(k) < 0 || (keep(q) && (ISLET_MARK[style] || ISLET_MARK.sand).every(([x, z]) => Math.hypot(x - q.x, z - q.z) >= 1))) && P.every((o, j) => j <= k || (o && Math.hypot(o.x - q.x, o.z - q.z) >= 1)))) return P;
+  }
+  return null;
+}
+function isletBldBlock(style, bld) { return bld && !isletTreesLocal(style, bld) ? '島上的樹會擠在一起，這間店放不下' : ''; }   // 文案審查前的暫定句
+function isletTreeAt(it, k, placeAt) {   // 小島 it（slot、style、key）第 k 格；沒搬建物來回 null（呼叫端照舊算，座標逐位元不變）
+  const bld = it && isletBld(it.key, placeAt), P = bld && isletTreesLocal(it.style, bld), q = P && P[k], a = it && ISLET_A[it.slot]; if (!q || a == null) return null;
+  return { lx: q.x, lz: q.z, x: Math.cos(a) * ISLET_R + q.x * Math.sin(a) + q.z * Math.cos(a), z: Math.sin(a) * ISLET_R - q.x * Math.cos(a) + q.z * Math.sin(a) };
 }
 const MARK_PER_ST = 18, MARK_PER_ISLE = 2;   // 本島每條街的地標位（island3d.js 的 MARK_SLOTS.length）、每座小島的地標位
 const ISLET_STYLES = {
@@ -4816,7 +4844,44 @@ function viewIsle() {
       : (isFamily() || ownMode()) ? ''
       : `<div class="speech" style="margin-top:10px">這座小島還沒有管理員。請一位住進來吧：取名字、選樣子、寫個性，管理員會用自己的個性跟你說話。</div>
         <button style="width:100%;margin-top:8px" onclick="openKeeper('${x.key}')">請一位管理員</button>`}</div>
+    ${isFamily() || ownMode() ? '' : placeAtCard(x)}
     <div class="row"><button class="ghost grow" onclick="go('home')">回到小島 🏝️</button>${isFamily() ? '' : `<button class="ghost" onclick="go('shop')">🛍️ 商店</button>`}</div>`;
+}
+/* --- 衛星小島搬建物（PLACEAT_v1，12/10）：placeAt = { hut, book, yatai, hall }，值是小島 key，null 是原位；一座小島一間，隨時免費搬回或換一間 ---
+   功能、等級、解鎖、主人都跟著走；家人和訪客不能搬（後端 savePlaceAt 只在 API） */
+const MOVABLE = [
+  { k: 'hut', place: 'garden', ic: '🌱', name: () => '植木屋', on: () => !!keeperOf('garden') },
+  { k: 'book', place: 'bookstore', ic: '📚', name: () => bookTitle(), on: () => true },
+  { k: 'yatai', place: 'yatai', ic: '🏮', name: () => '島の屋台', on: () => true },
+  { k: 'hall', place: 'hall', ic: '🎼', name: () => '音樂廳', on: () => true }];
+function placeAtOf() { return S.save.placeAt || {}; }
+function placeAtCard(x) {
+  const pa = placeAtOf(), here = MOVABLE.find(m => pa[m.k] === x.key);
+  if (here) { const k = keeperOf(here.place), hi = !local.get('islandMovedHi:' + here.k + ':' + x.key);
+    if (hi) local.set('islandMovedHi:' + here.k + ':' + x.key, '1');   // 搬過來第一次見面，主人打招呼一句（不重播整段說明）
+    return `<div class="card"><h3>🏠 小島上的建物</h3><div>${here.ic} ${esc(here.name())}搬到這座小島了，功能和等級都跟著過來。</div>
+      ${hi && k ? `<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:flex-start"><span class="avatar">${kpPic(k)}</span><div class="speech grow"><b>${esc(k.name)}</b>：新家的海風好舒服，有空再來坐坐。</div></div>` : ''}
+      <div class="row" style="margin-top:8px"><button onclick="placeEnter('${here.k}')">走進${esc(here.name())}</button><button class="ghost" onclick="movePlace('${here.k}', null)">搬回原位</button><button class="ghost" onclick="draft.placePick='${x.key}';render()">換一間</button></div>
+      ${draft.placePick === x.key ? placePickList(x) : ''}</div>`; }
+  return `<div class="card"><h3>🏠 小島上的建物位</h3><div class="muted">可以請本島的一間搬過來，功能和等級都不變，隨時可以免費搬回原位或換一間。</div>
+    ${draft.placePick === x.key ? placePickList(x) : `<button class="ghost" style="width:100%;margin-top:8px" onclick="draft.placePick='${x.key}';render()">請一間搬過來</button>`}</div>`;
+}
+function placePickList(x) {
+  const pa = placeAtOf(), where = m => { const i = islets().find(y => y.key === pa[m.k]); return i ? '現在在' + isletName(i) : '現在在本島'; };
+  return `<div style="margin-top:8px">${MOVABLE.filter(m => m.on() && pa[m.k] !== x.key).map(m => isletBldBlock(x.style, m.k)
+      ? `<button class="ghost" disabled style="width:100%;margin-top:6px;text-align:left;opacity:.55">${m.ic} ${esc(m.name())}<div class="muted" style="font-size:12px">${esc(m.name())}搬過來的話，島上的樹會太擠，所以這座小島放不下。</div></button>`   // PLACEAT_v2 禁搬反灰（文案 278 定稿）
+      : `<button class="ghost" style="width:100%;margin-top:6px;text-align:left" onclick="movePlace('${m.k}', '${x.key}')">${m.ic} ${esc(m.name())}<span class="muted" style="font-size:12px">・${esc(where(m))}</span></button>`).join('')}
+    <button class="ghost" style="width:100%;margin-top:6px" onclick="draft.placePick=null;render()">先不要</button></div>`;
+}
+function placeEnter(k) { ({ hut: () => openGarden(), book: () => go('bookstore'), yatai: () => openYatai(), hall: () => openHall() })[k](); }   // PLACEAT_v2：和在本島點建物進同一個地方
+async function movePlace(k, isle) {
+  const pa = Object.assign({ hut: null, book: null, yatai: null, hall: null }, placeAtOf()), m = MOVABLE.find(x => x.k === k);   // 一定送完整四個鍵：後端把沒傳的鍵當成搬回原位
+  Object.keys(pa).forEach(j => { if (isle && pa[j] === isle) pa[j] = null; });   // 這座小島原本的那間搬回原位
+  pa[k] = isle;
+  try { S = await call('savePlaceAt', pa); D = derive(S); } catch (e) { return toast('搬家沒有成功，請再試一次'); }   // 文案審查 68：後端的錯誤字她看不懂
+  const i = isle && islets().find(y => y.key === isle);
+  toast(m.ic + ' ' + m.name() + (i ? '搬到' + isletName(i) + '了！' : '搬回原位了'));
+  draft = {}; go('home');
 }
 function keeperOf(place) { const k = S.save['keeper:' + place]; return k ? Object.assign({}, k, { img: imgOf('keeper:' + place) || '' }) : null; }
 // 管理員的樣子：她上傳了自己的圖就用圖，不然用 emoji（和島民一樣，爸爸，2026-10-25）
@@ -4923,8 +4988,8 @@ function isletGardenMap(used, picking) {
   return `<div class="muted" style="margin-top:10px;font-size:13px">🏝️ 小島的沙灘（紅色是太鼓橋，往本島那一邊）</div>
     <div class="row" style="gap:6px;justify-content:center;margin-top:4px">${have.map(x => `<div style="text-align:center;width:30%;min-width:92px">
       <svg class="gmap" viewBox="-4.4 -4.8 8.8 9" role="img" aria-label="${esc(isletName(x))}的空地"><circle r="3.8" fill="#e6c98e"/><circle r="2.7" fill="#9bc87a" opacity=".7"/><rect x="-.45" y="-4.8" width=".9" height="1.3" fill="#c0392b"/>
-        <text y=".6" font-size="1.7" text-anchor="middle">${ISLET_STYLES[x.style].ic}</text>
-        ${ISLET_TREE[x.style].map(([r, d], k) => { const i = 40 + x.slot * 4 + k, t = -Math.PI / 2 + d; return slotDot(i, { x: +(Math.cos(t) * r).toFixed(2), z: +(Math.sin(t) * r).toFixed(2) }, used[i], picking, false); }).join('')}</svg>
+        ${(bk => bk ? `<rect x="${-bldFoot(bk, x.style).hw}" y="${bldFoot(bk, x.style).z - bldFoot(bk, x.style).hd}" width="${2 * bldFoot(bk, x.style).hw}" height="${2 * bldFoot(bk, x.style).hd}" rx=".2" fill="#f3ead6" stroke="#8a5f42" stroke-width=".1"/><text y="${bldFoot(bk, x.style).z + 0.55}" font-size="1.4" text-anchor="middle">${({ hut: '🌱', book: '📚', yatai: '🏮', hall: '🎼' })[bk]}</text>` : `<text y=".6" font-size="1.7" text-anchor="middle">${ISLET_STYLES[x.style].ic}</text>`)(isletBld(x.key, S.save.placeAt))}
+        ${ISLET_TREE[x.style].map(([r, d], k) => { const i = 40 + x.slot * 4 + k, t = -Math.PI / 2 + d, mq = isletTreeAt(x, k, S.save.placeAt); return slotDot(i, mq ? { x: +mq.lx.toFixed(2), z: +mq.lz.toFixed(2) } : { x: +(Math.cos(t) * r).toFixed(2), z: +(Math.sin(t) * r).toFixed(2) }, used[i], picking, false); }).join('')}</svg>
       <div style="font-size:12px">${esc(isletName(x))}</div></div>`).join('')}</div>`;
 }
 // PLANT_DAY_v1 植木屋「🌍 今天的植物」（爸爸 11/2 提出、11/9 選直接展開）：第一次進植木屋才讀 notes/plants.json 和 garden/credits.json
@@ -8073,6 +8138,8 @@ async function mount3D() {
       marks: landmarkList().map(m => ({ id: m.id, model: m.model, s: m.s, at: m.at })), onMark: id => { const m = landmarkList().find(x => x.id === id); if (m) openBook(m.key); },
       grade: s => D.grades[s] && D.grades[s].level,
       layout: D.cfg && D.cfg.bg ? { bg: D.cfg.bg } : null,   // 島在哪裡：海上／宇宙／天空
+      placeAt: S.save.placeAt || null,   // PLACEAT_v1 搬到衛星小島的建物
+      placeKeep: isFamily() ? null : (n => ({ hut: n('garden'), book: n('bookstore'), yatai: n('yatai'), hall: n('hall') }))(pl => { const k = keeperOf(pl); return k ? (avText(k.emoji) ? k.emoji + ' ' : '') + k.name : ''; }),   // PLACEAT_v2 合成名牌：建物自己的管理員（文案 278）
       mainIsle: mainOpen() ? { a: -0.5 } : null, onMainIsle: () => go('mainisle'),
       onSelect: s => { showInfo3D(s); mapScroll_('i3dInfo'); }   // MAPSCROLL_v1
     });
@@ -9972,6 +10039,7 @@ function islandSnapshot(withStats) {
     mate: keeperOf('home') ? { name: keeperOf('home').name, emoji: keeperOf('home').emoji } : null,
     diary: diaryPages().filter(dt => S.save['diary:' + dt].shared).slice(-14).map(dt => ({ date: dt, text: S.save['diary:' + dt].text, emoji: S.save['diary:' + dt].emoji || '' })),
     home: h ? Object.assign({ tier: houseTier().key, roof: h.roof, wall: h.wall, name: h.name, noren: h.noren || 'ai', flowers: shownFurniture().includes('flower') }, home3Ctx(false)) : null, rooms, garden: gardenCtx(), book: { name: bookTitle() }, yatai: keeperOf('yatai') ? { name: '島の屋台', season: yataiSeason() } : null, marks: landmarkList().map(m => ({ id: m.id, model: m.model, s: m.s })),
+    placeAt: S.save.placeAt || null,   // PLACEAT_v2 訪客看到的建物位置和她的島一樣
     islets: islets().map(x => { const k = keeperOf(x.key); return { key: x.key, slot: x.slot, style: x.style, name: isletName(x), ic: ISLET_STYLES[x.style].ic, keeper: k ? (avText(k.emoji) ? k.emoji + ' ' : '') + k.name : '' }; }) /* VISITORS_v1：衛星小島（和她自己 mount 3D 的 ctx.islets 同一格式） */ };
   if (withStats) snap.stats = { streakWeeks: D.streak, weekDone: weekDoneCount() };
   return snap;
@@ -11296,6 +11364,7 @@ function viewGuide() {
   ${sec('🏝️', '衛星小島', p('在商店的「🏝️ 經驗值換衛星小島」卡，可以用經驗值換一座衛星小島：挑一種樣子（沙洲小島、松樹岩島、漁港小島、茶園小島、甘蔗田小島）、一個方向，也可以幫它取名字。小島會出現在本島旁邊的海上，用紅色太鼓橋接回來，在 3D 小島上點小島或橋就能過去。') +
     p('第一座 300 點，之後 500、800、1200、1600、2000 點，最多六座。換小島和換島幣用的是同一包「可換的經驗值」：換了之後經驗值總數和島嶼等級都不會變，房子也不會變小，只是用掉的可換的經驗值，就不能再拿去換小島或島幣。') +
     p('每座小島可以請一位你自己設定的管理員（名字、樣子、個性）。第一次去的時候，管理員會先打招呼，之後也會寫話給你。') +
+    p('🏠 本島的植木屋、獨立書店、島の屋台、音樂廳，可以請一間搬到衛星小島上：到小島頁按「請一間搬過來」，選一間就好。功能、等級和你請的管理員（屋台是店主）都跟著過去，本島原來的地方會留一塊小木牌，點它就能到那座小島；在小島頁按「走進植木屋」這樣的按鈕就能進去。一座小島放一間，想搬回來就在小島頁按「搬回原位」，隨時都可以，不用經驗值，也不用島幣。搬過去以後，小島上的樹會往旁邊讓一點位置。音樂廳搬到漁港小島的話，島上的樹會太擠，所以漁港小島放不下音樂廳。') +   // PLACEAT_v2
     p('每座小島的沙灘上有 4 格空地可以種樹（在植木屋種）。讀完的書長出的地標，本島一個街區最多放 ' + MARK_PER_ST + ' 個；放滿以後，新的地標會照讀完的先後長到小島上，每座小島 ' + MARK_PER_ISLE + ' 個。') +
     p('🍵 茶園小島：那天讀完一格國文計畫，茶園會多採 1 份茶葉給你（一天 1 份），可以拿去屋台做料理。') +
     p('🚃 甘蔗田小島：那天讀完一格英文計畫，五分車會載 1 份砂糖或牛奶給你（兩種輪流，一天 1 份），可以拿去屋台做料理。小站的郵筒裡每天有一張英文小知識卡，看看就好，不用作答。') +
@@ -11303,7 +11372,7 @@ function viewGuide() {
     p('🌲 松樹岩島：灰色的岩石上長著彎彎的松樹。那天讀完一格數學計畫，會給你 1 份陶土或檜木（兩種輪流，一天 1 份），可以拿去屋台做料理。石燈籠（準備中）：岩石邊會有 7 盞石燈籠，這週有讀書的每一天都會亮一盞，週一換新的一週。') +
     p('🏖️ 沙洲小島：白沙灘上有一根大漂流木，是看海、發呆的好地方。那天讀完一格自然計畫，會給你 1 份岩鹽或地瓜（兩種輪流，一天 1 份），可以拿去屋台做料理。') +
     p('衛星小島給的素材，都不算進商店收購的上限。') +
-    p('🏠 搬到小島（即將開放，12 月底）：植木屋、獨立書店、島の屋台和音樂廳可以搬一間到小島上住，功能和等級都不變，隨時可以搬回來。'))}
+    '')}   // PLACEAT_v2：舊的「即將開放」段由上面的新段取代（文案 355）
   ${sec('🏮', '島の屋台（素材與料理）', p('首頁上方的 🏮 是碼頭邊的屋台。第一次去要先請一位店主（名字、樣子、個性），他會先跟你打招呼。') +
     p('在首頁把計畫格勾「完成」，那個街區的島民就會塞一個素材給你：國文街區是茶葉、竹葉、紫蘇，英文街區是砂糖、牛奶，數學街區是米、麵粉，自然街區和社會街區照分科給（理化岩鹽、生物地瓜和番茄、地科陶土、歷史檜木、地理昆布和魚、公民布）。每個街區一天最多 3 個。') +
     p('Boss 項目（歷屆、模卷）或某一科這週的計畫全部做完，會拿到稀有素材（抹茶粉、蜂蜜、紅豆、糯米、螢石、柴魚）；燈塔當天漂回來的瓶子都撿過（答錯也算），也會拿到 1 個稀有素材，是那天瓶子最多的那一科的，一樣多的話挑其中一科，一天最多 1 個；同一天裡，國文、英文、數學、自然、社會都有做完的計畫格（自然、社會裡哪一科都算），也會拿到 1 個稀有素材，種類不一定，一天最多 1 個，和別的方式分開算；智慧島每上完一講，老師會送一樣珍品。竹籃裡稀有素材和珍品旁邊的「？」，點一下會告訴你在哪裡、做什麼會拿到。') +

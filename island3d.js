@@ -299,13 +299,14 @@
   function tagLines2(force) {
     const d = camera.position.distanceTo(controls.target); if (!tagD0) tagD0 = d;
     const two = tagTwo ? d < tagD0 * 0.66 : d < tagD0 * 0.6; if (two === tagTwo && !force) return; tagTwo = two;
+    tags.forEach(t => { if (t.sp.userData.zoomOnly) t.sp.visible = two; });   // PLACEAT_v2
     tags.forEach(t => { const sp = t.sp, want = two && sp.userData.tex2 ? sp.userData.tex2 : sp.userData.tex1; if (sp.userData.two === want) return; sp.userData.two = want;
       sp.material.map = want; sp.material.needsUpdate = true; sp.userData.px = want.userData.px; sp.userData.ar = want.userData.ar; fitFlat(sp); });
     tagDirty = true; placeDeclutter.mark();
   }
   function collectTags() {
     const oldTexs = tagTexs; tagTexs = []; tags = []; scene.updateMatrixWorld(true);   // 剛蓋好的東西還沒畫過，先把位置算好
-    const sps = []; root.traverse(o => { if (o.isSprite && o.visible && o.parent !== mainIsle && PICKS.some(P => (P.direct || P.test)(o.userData))) sps.push(o); });   // 只收自己帶地方旗標的名牌（先收齊再搬進錨點，不在走訪中改樹）
+    const sps = []; root.traverse(o => { if (o.isSprite && (o.visible || o.userData.zoomOnly) && o.parent !== mainIsle && PICKS.some(P => (P.direct || P.test)(o.userData))) sps.push(o); });   // 只收自己帶地方旗標的名牌（先收齊再搬進錨點，不在走訪中改樹）
     sps.forEach(o => {
       const pl = tagPlace(o); if (!pl || pl.swallow && !canPlace(pl.key)) return;
       // 不隨距離縮放；重畫成和紙底兩種：一行（20px 高、字 12px、左右留白 6px）、兩行（42px，副標約 11px）。預設鏡頭只顯示一行，拉近到 0.6 倍以內才出副標（美術 10/30）
@@ -325,6 +326,7 @@
       grp.traverse(m => { if (!m.isMesh || !m.visible || m.userData.tagLine) return; b.setFromObject(m);
         if (at.x < b.min.x - 1.2 || at.x > b.max.x + 1.2 || at.z < b.min.z - 1.2 || at.z > b.max.z + 1.2) return; const y = Math.min(b.max.y, at.y - 0.3); top = top == null ? y : Math.max(top, y); });
       if (top == null) return;
+      if (o.userData.topMin != null) top = Math.max(top, o.userData.topMin);   // PLACEAT_v2
       tags.push({ sp: o, key: pl.key, arg: pl.arg, top, anchor, dy: anchor ? top - anchor.getWorldPosition(new THREE.Vector3()).y : 0 }); });
     oldTexs.forEach(x => { if (tagTexs.indexOf(x) < 0) x.dispose(); });   // 被拆掉的名牌，另外畫的那一張也還給 GPU
     tagLines2(true);
@@ -372,6 +374,7 @@
       put(0, x0, z0, y0, -w); put(1, x0, z0, y0, w); put(2, x, z, ys, w); put(3, x0, z0, y0, -w); put(4, x, z, ys, w); put(5, x, z, ys, -w);   // 連線（屋頂到尖角）
       put(6, x, z, yb, -tw); put(7, x, z, yb, tw); put(8, x, z, ys, 0);   // 名牌底邊中央的小尖角
       D[i * 3] = x0; D[i * 3 + 1] = y0; D[i * 3 + 2] = z0;
+      if (!t.sp.visible) { L.fill(0, o, o + 27); D[i * 3] = D[i * 3 + 1] = D[i * 3 + 2] = NaN; }   // PLACEAT_v2 藏起來的名牌不畫連線
     });
     tagLines.geometry.attributes.position.needsUpdate = true; tagDots.geometry.attributes.position.needsUpdate = true;
     tagLines.geometry.computeBoundingSphere();
@@ -1365,9 +1368,29 @@
     g.scale.setScalar([0.4, 0.7, 1][stage] || 1);
     return bake(g);   // MERGE_v1
   }
+  // 搬建物樣稿 v1：placeAt = { hut|book|yatai|hall: 小島 key }，沒有就是原位
+  const BLD_Y = { sand: 0.17, pine: 0.05, port: 0.21, tea: 0.86, cane: 0.05 };
+  const BLD_ROOF = { hut: 0.85, book: 1.8, yatai: 1.45, hall: 1.0 }, BLD_IC = { hut: '🌱', book: '📚', yatai: '🏮', hall: '🎼' };
+  function placeMap() { return ctx.placeAt || {}; }   // PLACEAT_v2：她的 App、家人看她的島、訪客快照都由 ctx.placeAt 傳
+  function movedTo(key) { const at = placeMap()[key]; const it = at && (ctx.islets || []).find(x => x.key === at); return it && ISLET_A[it.slot] != null ? it : null; }
+  function movedHere(isle) { return Object.keys(BLD_FOOT).find(k => placeMap()[k] === isle && movedTo(k)) || null; }
+  function clearPt(F, x, z) { return F && Math.abs(x) < F.hw + 1 && Math.abs(z - F.z) < F.hd + 1 ? [(x < 0 ? -1 : 1) * (F.hw + 1.05), z] : [x, z]; }   // 建物底座外擴 1 格內的布景往兩側推
+  function placeObj(o, key, home) {
+    const it = movedTo(key); if (!it) { home(); return null; }
+    const a = ISLET_A[it.slot], F = bldFoot(key, it.style), q = isleXZ(a, 0, F.z), t = isleXZ(a, 0, -30), y = BLD_Y[it.style] || 0.05;
+    o.position.set(q.x, y, q.z); o.lookAt(new THREE.Vector3(t.x, y, t.z)); o.userData.movedTo = it.key; return { x: q.x, z: q.z, y, s: F.s };
+  }
+  function signAt(layer, bk, x, z, face) {   // 原位小木牌；點了去那座小島（PLACEAT_v2）
+    const g = new THREE.Group(), w = std(P1C.tsuchi_49_2), it = movedTo(bk); g.userData.islet = it.key;
+    const post = new THREE.Mesh(bx(0.08, 0.6, 0.08), w); post.position.y = 0.3; g.add(post);
+    const bd = new THREE.Mesh(bx(0.55, 0.3, 0.05), std(P1C.hinoki_71)); bd.position.y = 0.62; g.add(bd);
+    g.position.set(x, 0.05, z); g.lookAt(new THREE.Vector3(face.x, 0.05, face.z)); layer.add(g);
+    const bn = ({ hut: (ctx.garden && ctx.garden.name) || '植木屋', book: (ctx.book && ctx.book.name) || '獨立書店', yatai: (ctx.yatai && ctx.yatai.name) || '島の屋台', hall: (ctx.hall && ctx.hall.name) || '音樂廳' })[bk];
+    const lb = labelSprite(bn + '搬到' + it.name + '了 →', null, { scale: 0.6, color: '#3a2a33' }); lb.position.set(x, 1.2, z); lb.userData.islet = it.key; lb.userData.zoomOnly = true; lb.visible = false; layer.add(lb);   // 拉近（和副標同一個門檻）才出字
+  }
   function buildGarden() {
     const G = ctx.garden || null, ti = Math.max(0, TERM_ORDER.indexOf(seasonNow || ctx.season));
-    const isl = (ctx.islets || []).map(it => [it.slot, it.style]), sig = JSON.stringify([G, ti, isl]);
+    const isl = (ctx.islets || []).map(it => [it.slot, it.style]), sig = JSON.stringify([G, ti, isl, placeMap()]);   // PLACEAT_v2_GLUE：搬家要重畫植木屋和樹格
     if (sig === gardenSig) return;
     gardenSig = sig;
     clearLayer(gardenLayer);
@@ -1381,11 +1404,11 @@
       box(0.9, 0.05, 0.25, 0, 0.3, 0.45, P1C.tsuchi_44_2);    // 店門口的花台
       [-0.3, 0, 0.3].forEach((x, i) => { box(0.12, 0.1, 0.12, x, 0.38, 0.45, P1C.kaki_51_2);
         const l = new THREE.Mesh(new THREE.IcosahedronGeometry(0.08, 0), std([P1C.moegi_65, P1C.sakura_70, P1C.wakatake_69][i])); l.position.set(x, 0.5, 0.45); hut.add(l); });
-      hut.position.set(HUT.x, 0.05, HUT.z);
-      hut.lookAt(new THREE.Vector3(HUT.x * 2, 0.05, HUT.z * 2 + 2));
+      const hq = placeObj(hut, 'hut', () => { hut.position.set(HUT.x, 0.05, HUT.z); hut.lookAt(new THREE.Vector3(HUT.x * 2, 0.05, HUT.z * 2 + 2)); });
+      if (hq) { signAt(gardenLayer, 'hut', HUT.x, HUT.z, { x: HUT.x * 2, z: HUT.z * 2 + 2 }); hut.scale.setScalar(hq.s); }
       bake(hut); gardenLayer.add(hut);   // MERGE_v1
       const lb = labelSprite('🌱 ' + (G.name || '植木屋'), null, { scale: 0.75, color: '#3a2a33' });
-      lb.position.set(HUT.x, 1.55, HUT.z); lb.userData.garden = true; gardenLayer.add(lb);
+      lb.position.set(HUT.x, 1.55, HUT.z); lb.visible = !hq; lb.userData.garden = true; gardenLayer.add(lb);
     }
     (G.list || []).forEach(p => {
       const q = p.slot < 40 ? GARDEN_SLOTS[p.slot] : gardenSlot(p.slot); if (!q) return;
@@ -1398,7 +1421,7 @@
 
   // 獨立書店：台灣巷弄的兩層小街屋，藍白條紋遮雨棚、落地玻璃窗（晚上亮燈）、門口的書箱和招牌
   function buildBook() {
-    const B = ctx.book || null, sig = JSON.stringify(B);
+    const B = ctx.book || null, sig = JSON.stringify([B, placeMap().book || null, ctx.islets || []]);   // PLACEAT_v2
     if (sig === bookSig) return;
     bookSig = sig;
     clearLayer(bookLayer);
@@ -1419,13 +1442,13 @@
     box(0.36, 0.14, 0.03, 0, 1.38, 0.2, P1C.washi_98_4);              // 屋頂招牌
     box(0.3, 0.12, 0.22, -0.2, 0.12, 0.56, P1C.hinoki_61_2);           // 門口的書箱
     [P1C.shu_45, P1C.kogane_81, P1C.wakatake_63_3, P1C.mizu_51_2].forEach((c, i) => box(0.05, 0.1, 0.16, -0.31 + i * 0.07, 0.22, 0.56, c));
-    shop.position.set(BOOK.x, 0.05, BOOK.z);
-    shop.lookAt(new THREE.Vector3(BOOK.x * 2, 0.05, BOOK.z * 2 + 2));
+    const bq = placeObj(shop, 'book', () => { shop.position.set(BOOK.x, 0.05, BOOK.z); shop.lookAt(new THREE.Vector3(BOOK.x * 2, 0.05, BOOK.z * 2 + 2)); });
+    if (bq) signAt(bookLayer, 'book', BOOK.x, BOOK.z, { x: BOOK.x * 2, z: BOOK.z * 2 + 2 });
     shop.scale.setScalar(1.25); shop.userData.glass = glass;
     bake(shop);   // MERGE_v1
     bookLayer.add(shop);
     const lb = labelSprite('📚 ' + (B.name || '獨立書店'), B.sub || null, { scale: 0.75, color: '#3a2a33' });
-    lb.position.set(BOOK.x, 1.95, BOOK.z); lb.userData.book = true; bookLayer.add(lb);
+    lb.position.set(BOOK.x, 1.95, BOOK.z); lb.visible = !bq; lb.userData.book = true; bookLayer.add(lb);
   }
 
   // ---------- 智慧島的渡船碼頭（v2.24） ----------
@@ -1484,7 +1507,7 @@
   // ---------- 島の屋台（v2.30.3）----------
   // ctx.yatai = { name }：碼頭邊的小攤子（日本屋台＋台灣夜市攤）：木頭攤車、紅白條紋暖簾、兩盞紅燈籠（晚上亮）、兩張小板凳；點它呼叫 ctx.onYatai
   function buildYatai() {
-    const Y = ctx.yatai || null, sig = JSON.stringify(Y);
+    const Y = ctx.yatai || null, sig = JSON.stringify([Y, placeMap().yatai || null, ctx.islets || []]);   // PLACEAT_v2
     if (sig === yataiSig) return;
     yataiSig = sig;
     clearLayer(yataiLayer);
@@ -1506,12 +1529,13 @@
     [[-0.32, 0.78], [0.32, 0.78]].forEach(([x, z]) => { box(0.22, 0.04, 0.22, x, 0.3, z, P1C.hinoki_71); box(0.05, 0.28, 0.05, x, 0.14, z, dark); });   // 小板凳
     [[0.25, 0.04, P1C.washi_98_3], [-0.2, 0.05, P1C.shu_53]].forEach(([x, r, c]) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.08, 0.08, 10), std(c)); b.position.set(x, 0.7, 0.1); cart.add(b); });   // 檯面上的碗
     const p = new THREE.Vector3(Math.cos(YATAI.a) * YATAI.r, 0.05, Math.sin(YATAI.a) * YATAI.r);
-    cart.position.copy(p); cart.lookAt(new THREE.Vector3(p.x * 2, 0.05, p.z * 2));   // 正面朝海、朝鏡頭 cart.scale.setScalar(1.1);
+    const yq = placeObj(cart, 'yatai', () => { cart.position.copy(p); cart.lookAt(new THREE.Vector3(p.x * 2, 0.05, p.z * 2)); });
+    if (yq) signAt(yataiLayer, 'yatai', p.x, p.z, { x: p.x * 2, z: p.z * 2 });   // 正面朝海、朝鏡頭 cart.scale.setScalar(1.1);
     cart.userData.glass = glow;
     bake(cart);   // MERGE_v1
     yataiLayer.add(cart);
     const lb = labelSprite('🏮 ' + (Y.name || '島の屋台'), Y.sub || null, { scale: 0.75, color: '#3a2a33' });
-    lb.position.set(p.x, 2.35, p.z); lb.userData.yatai = true; yataiLayer.add(lb);
+    lb.position.set(p.x, 2.35, p.z); lb.visible = !yq; lb.userData.yatai = true; yataiLayer.add(lb);
     setEnvironment(envNow);
   }
 
@@ -1540,7 +1564,7 @@
   // ctx.hall = { name, sub, lit }：東京文化會館風的清水模現代音樂廳：邊緣往上翹的大屋頂、整片玻璃、四根柱子、門前小廣場；
   // lit＝這週有藝文紀錄（晚上大玻璃亮）。點它呼叫 ctx.onHall。三角形數少：只有方塊和 4 根圓柱，同材質合併後只有 4 個網格
   function buildHall() {
-    const H = ctx.hall || null, sig = JSON.stringify(H);
+    const H = ctx.hall || null, sig = JSON.stringify([H, placeMap().hall || null, ctx.islets || []]);   // PLACEAT_v2
     if (sig === hallSig) return;
     hallSig = sig;
     clearLayer(hallLayer);
@@ -1570,13 +1594,14 @@
       g.add(new THREE.Mesh(geo, mat));
     });
     const p = new THREE.Vector3(Math.cos(HALL.a) * HALL.r, 0.05, Math.sin(HALL.a) * HALL.r);
-    g.position.copy(p); g.lookAt(new THREE.Vector3(p.x * 2, 0.05, p.z * 2));   // 正面朝海
-    g.scale.setScalar(0.8);
+    const lq = placeObj(g, 'hall', () => { g.position.copy(p); g.lookAt(new THREE.Vector3(p.x * 2, 0.05, p.z * 2)); });   // 正面朝海
+    if (lq) signAt(hallLayer, 'hall', p.x, p.z, { x: p.x * 2, z: p.z * 2 });
+    g.scale.setScalar(0.8 * (lq ? lq.s : 1));
     g.userData.glass = glass; g.userData.door = door; g.userData.lit = !!H.lit;
     bake(g);   // MERGE_v1
     hallLayer.add(g);
     const lb = labelSprite('🎼 ' + (H.name || '音樂廳'), H.sub || null, { scale: 0.75, color: '#3a2a33' });
-    lb.position.set(p.x, 2.0, p.z); lb.userData.hall = true; hallLayer.add(lb);
+    lb.position.set(p.x, 2.0, p.z); lb.visible = !lq; lb.userData.hall = true; hallLayer.add(lb);
     setEnvironment(envNow);
   }
 
@@ -1587,25 +1612,53 @@
   // ISLET2_v1 小島種樹格：ISLET_TREE、isleTree 和 index.html 同一份，改一邊就要改另一邊。每種樣子 4 格 [離中心, 相對往本島方向的弧度]，
   // 避開布景、地標和橋；小島上的樹縮成 ISLET_TREE_S 倍，最大的鳳凰木樹冠也不超出沙灘（美術、工程顧問 10/29）
   const ISLET_TREE = { sand: [[1.8, -1.85], [2.5, -1.35], [2.5, 1.0], [2.5, 1.55]], pine: [[2.5, -1.6], [2.3, -0.95], [2.5, 0.95], [2.5, 1.5]], port: [[2.5, -1.55], [2.5, -1.0], [1.8, 0.95], [2.5, 1.45]], tea: [[1.8, -1.8], [2.5, -1.3], [1.8, 0.25], [2.2, 0.9]], cane: [[2.45, 0.9], [2.45, -0.9], [2.5, 2.85], [2.5, -2.85]] }, ISLET_TREE_S = 0.7;   // CANE_v1 甘蔗田（美術 11/3）
+// MOVEBLD_v1 搬建物上小島時的樹格（美術、工程顧問 11/25 選 A）：存檔只存格號，位置由 isletTreeAt 算；這段在 index.html 和 island3d.js 逐字相同，改一邊就要改另一邊（測試會比）
+// 本地座標 x 往右、−z 往本島。落在建物底座外擴 1 格（後方 0.9 格）內的樹格先往兩側推，不行再往前後推；推完要離小島邊緣 0.8 以上（離中心 ≤ 2.5）、和別棵樹、地標位都 1 格以上、不進 ISLET_KEEP 的布景區，做不到的組合不能搬（isletBldBlock 回原因）
+// 小島的地標位（每座 2 個）：避開各樣子的布景；茶園的橋頭右邊有竹簍、左邊有茶畦，所以放在外側；松樹岩島的岩石大，往沙灘外緣挪（從 island3d.js 搬來共用）
+const ISLET_MARK = { sand: [[1.25, -2.15], [-1.25, -2.15]], pine: [[1.55, -2.5], [-1.55, -2.5]], port: [[1.25, -2.15], [-1.25, -2.15]], tea: [[2.35, 1.75], [-2.35, 1.75]], cane: [[1.25, -2.15], [-1.25, -2.15]] };
+const ISLET_KEEP = { cane: [[-2.75, -1.15, 2.2], [1.15, 2.65, 1.9]] };   // 推過的樹不能進的扇形 [從弧度, 到弧度, 離中心超過多少]（弧度和 ISLET_TREE 一樣，0 是往本島）：甘蔗田的兩排甘蔗、軌道、月台、車廂、郵筒
+const BLD_FOOT = { hut: [0.5, 0.6], book: [0.7, 0.75], yatai: [0.75, 0.9], hall: [1.0, 1.1] };   // 半寬、半深（含門口的東西）
+function bldFoot(key, style) { const s = style === 'tea' ? ({ hut: 1.15, hall: 0.85 })[key] || 1 : 1; return { s, z: style === 'tea' ? 0 : 0.35, hw: BLD_FOOT[key][0] * s, hd: BLD_FOOT[key][1] * s }; }
+function isletBld(isleKey, placeAt) { return Object.keys(BLD_FOOT).find(k => (placeAt || {})[k] === isleKey) || null; }
+function isletTreesLocal(style, bld) {
+  const T = (ISLET_TREE[style] || []).map(([r, d]) => ({ x: r * Math.sin(d), z: -r * Math.cos(d) })), F = bldFoot(bld, style), RM = 2.5;
+  const keep = q => !(ISLET_KEEP[style] || []).some(([f0, f1, r]) => { const f = Math.atan2(q.x, -q.z); return f >= f0 && f <= f1 && Math.hypot(q.x, q.z) > r; });
+  const inF = p => Math.abs(p.x) < F.hw + 1 && p.z - F.z > -(F.hd + 1) && p.z - F.z < F.hd + 0.9,   // 建物後方（離本島那側）只外擴 0.9（美術 11/25 v2 審）
+    sg = v => v < 0 ? -1 : 1;
+  const side = p => { const x = sg(p.x) * (F.hw + 1.05); let z = p.z; if (Math.hypot(x, z) > RM) { if (Math.abs(x) >= RM) return null; z = sg(z) * Math.sqrt(RM * RM - x * x); } return { x, z }; };
+  const fb = p => { const z = F.z + (p.z > F.z ? F.hd + 0.95 : -(F.hd + 1.05)); let x = p.x; if (Math.hypot(x, z) > RM) { if (Math.abs(z) >= RM) return null; x = sg(x) * Math.sqrt(RM * RM - z * z); } return { x, z }; };
+  const M = T.map((p, k) => inF(p) ? k : -1).filter(k => k >= 0);
+  for (let m = 0; m < 1 << M.length; m++) {   // 每格先試兩側、再試前後，所有搭配照固定順序試，第一個全部合格的就用（每次算都一樣）
+    const P = T.slice(); M.forEach((k, i) => { P[k] = (m >> i) & 1 ? fb(T[k]) : side(T[k]); });
+    if (P.every((q, k) => q && !inF(q) && (M.indexOf(k) < 0 || (keep(q) && (ISLET_MARK[style] || ISLET_MARK.sand).every(([x, z]) => Math.hypot(x - q.x, z - q.z) >= 1))) && P.every((o, j) => j <= k || (o && Math.hypot(o.x - q.x, o.z - q.z) >= 1)))) return P;
+  }
+  return null;
+}
+function isletBldBlock(style, bld) { return bld && !isletTreesLocal(style, bld) ? '島上的樹會擠在一起，這間店放不下' : ''; }   // 文案審查前的暫定句
+function isletTreeAt(it, k, placeAt) {   // 小島 it（slot、style、key）第 k 格；沒搬建物來回 null（呼叫端照舊算，座標逐位元不變）
+  const bld = it && isletBld(it.key, placeAt), P = bld && isletTreesLocal(it.style, bld), q = P && P[k], a = it && ISLET_A[it.slot]; if (!q || a == null) return null;
+  return { lx: q.x, lz: q.z, x: Math.cos(a) * ISLET_R + q.x * Math.sin(a) + q.z * Math.cos(a), z: Math.sin(a) * ISLET_R - q.x * Math.cos(a) + q.z * Math.sin(a) };
+}
   function isleTree(s, k, style) {   // 第 s 個位置、樣子 style 的小島上第 k 格的位置；[r, d]：離小島中心 r、相對「往本島」方向偏 d 弧度
     const a = ISLET_A[s], t = (ISLET_TREE[style] || [])[k]; if (a == null || !t) return null;
+    const mq = isletTreeAt((ctx.islets || []).find(x => x.slot === s), k, placeMap()); if (mq) return { x: mq.x, z: mq.z };
     return { x: Math.cos(a) * ISLET_R - Math.cos(a + t[1]) * t[0], z: Math.sin(a) * ISLET_R - Math.sin(a + t[1]) * t[0] };
   }
   // 小島格的地面高度：沙洲的白沙台、漁港的草地、茶園的梯田比沙灘高
   function isleGround(i) {
     const s = Math.floor((i - 40) / 4), it = (ctx.islets || []).find(x => x.slot === s), t = it && (ISLET_TREE[it.style] || [])[(i - 40) % 4]; if (!t) return 0.05;
-    const lx = t[0] * Math.sin(t[1]), lz = -t[0] * Math.cos(t[1]);
-    if (it.style === 'sand') return t[0] < 2.9 ? 0.16 : 0.05;
+    const mq = isletTreeAt(it, (i - 40) % 4, placeMap()), lx = mq ? mq.lx : t[0] * Math.sin(t[1]), lz = mq ? mq.lz : -t[0] * Math.cos(t[1]), r0 = mq ? Math.hypot(lx, lz) : t[0];
+    if (it.style === 'sand') return r0 < 2.9 ? 0.16 : 0.05;
     if (it.style === 'port') return Math.hypot(lx + 0.3, lz + 0.3) < 2.6 ? 0.2 : 0.05;
-    if (it.style === 'tea') return t[0] < 1.5 ? 0.85 : t[0] < 2.1 ? 0.55 : t[0] < 2.7 ? 0.25 : 0.05;
+    if (it.style === 'tea') return r0 < 1.5 ? 0.85 : r0 < 2.1 ? 0.55 : r0 < 2.7 ? 0.25 : 0.05;
     return 0.05;
   }
-  // 小島的地標位（每座 2 個，本地座標）：避開各樣子的布景；茶園的橋頭右邊有竹簍、左邊有茶畦，所以放在外側；松樹岩島的岩石大，往沙灘外緣挪
-  const ISLET_MARK = { sand: [[1.25, -2.15], [-1.25, -2.15]], pine: [[1.55, -2.5], [-1.55, -2.5]], port: [[1.25, -2.15], [-1.25, -2.15]], tea: [[2.35, 1.75], [-2.35, 1.75]], cane: [[1.25, -2.15], [-1.25, -2.15]] };
   function isleXZ(a, x, z) { const t = -a + Math.PI / 2; return { x: Math.cos(a) * ISLET_R + x * Math.cos(t) + z * Math.sin(t), z: Math.sin(a) * ISLET_R - x * Math.sin(t) + z * Math.cos(t) }; }
   let isletLayer, isletSig = null;
-  function isletMesh(style) {
-    const g = new THREE.Group();
+  function isletMesh(style, bld) {
+    const g = new THREE.Group(), F = bld ? bldFoot(bld, style) : null, SX = F ? F.hw + 1.05 : 0, TP = F ? isletTreesLocal(style, bld) || [] : [], PB = F ? Math.min(F.z + F.hd + 0.85, 2.3) : 0;
+    const md = q => Math.min(9, ...TP.map(t => Math.hypot(t.x - q[0], t.z - q[1]))), CP = (x, z) => { const c = clearPt(F, x, z); if (c[0] === x) return c; const o = [-c[0], c[1]]; return md(o) > md(c) ? o : c; };   // 推到兩側：選離樹遠的那一側
+    const PP = (x, z) => F ? [x + 0.1, PB + (z - 0.4) * 2 / 3] : [x, z];   // 漁港竿子和燈串：整組搬到建物右後方
     const add = (geo, c, x, y, z) => { const o = new THREE.Mesh(geo, c.isMaterial ? c : std(c)); o.position.set(x, y, z); g.add(o); return o; };
     add(new THREE.CylinderGeometry(3.3, 3.8, 0.9, 28), P1C.hinoki_82, 0, -0.4, 0);   // 沙灘
     const red = std(P1C.shu_45), wood = std(P1C.tsuchi_49_2);
@@ -1614,26 +1667,27 @@
     const lantern = (x, z) => { add(bx(0.22, 0.5, 0.22), 0xb9b4a8, x, 0.35, z); add(new THREE.ConeGeometry(0.24, 0.18, 4), 0x9c978c, x, 0.68, z).rotation.y = Math.PI / 4; };
     if (style === 'sand') {
       add(new THREE.CylinderGeometry(2.9, 3.3, 0.12, 28), 0xf3e2b8, 0, 0.1, 0);
-      add(new THREE.CylinderGeometry(1.4, 1.6, 0.14, 18), P1C.moegi_79_3, -0.6, 0.18, -0.5);
-      [[-1.1, -0.8], [-0.2, -1.1]].forEach(([x, z]) => { add(new THREE.CylinderGeometry(0.06, 0.08, 1.3, 6), wood, x, 0.8, z);
+      add(new THREE.CylinderGeometry(1.4, 1.6, 0.14, 18), P1C.moegi_79_3, F ? 0 : -0.6, 0.18, F ? F.z : -0.5);
+      (F ? [[-(F.hw + 0.95), 1.5], [F.hw + 0.95, 1.5]] : [[-1.1, -0.8], [-0.2, -1.1]]).forEach(([x, z]) => { add(new THREE.CylinderGeometry(0.06, 0.08, 1.3, 6), wood, x, 0.8, z);
         for (let k = 0; k < 5; k++) { const l = add(bx(0.7, 0.04, 0.18), P1C.wakatake_65_2, x + Math.cos(k * 1.26) * 0.3, 1.45, z + Math.sin(k * 1.26) * 0.3); l.rotation.y = -k * 1.26; l.rotation.z = 0.35; } });
-      add(bx(0.5, 0.4, 0.45), P1C.kinari_93_2, 0.9, 0.35, -0.4); add(new THREE.ConeGeometry(0.45, 0.32, 4), red, 0.9, 0.72, -0.4).rotation.y = Math.PI / 4;   // 小祠
-      [[1.6, 1.2, 0xf6c7c0], [0.4, 1.9, P1C.kinari_97_5], [-1.5, 1.4, 0xf3c98a]].forEach(([x, z, c]) => add(new THREE.SphereGeometry(0.12, 8, 6), c, x, 0.18, z));
+      { let [x, z] = CP(0.9, -0.4); if (F && x !== 0.9 && md([x, z]) < 0.8) [x, z] = [0, F.z + F.hd + 1.05]; add(bx(0.5, 0.4, 0.45), P1C.kinari_93_2, x, 0.35, z); add(new THREE.ConeGeometry(0.45, 0.32, 4), red, x, 0.72, z).rotation.y = Math.PI / 4; }   // 小祠
+      [[1.6, 1.2, 0xf6c7c0], [0.4, 1.9, P1C.kinari_97_5], [-1.5, 1.4, 0xf3c98a]].forEach(([x0, z0, c]) => { const [x, z] = CP(x0, z0); add(new THREE.SphereGeometry(0.12, 8, 6), c, x, 0.18, z); });
     } else if (style === 'pine') {
-      const rock = std(P1C.ishi_63_4);
+      const rock = std(P1C.ishi_63_4), n0 = g.children.length;
       [[0, 0, 1.9, 1.3], [-1.2, 0.6, 1.1, 0.8], [1.1, -0.7, 1.2, 0.9]].forEach(([x, z, r, h]) => { const m = add(new THREE.DodecahedronGeometry(r, 0), rock, x, h * 0.35, z); m.scale.y = h / r; });
       add(new THREE.CylinderGeometry(1.2, 1.5, 0.2, 12), 0x86b86a, 0, 1.05, 0);
       pine(0.2, 0.1, 1.2); pine(-1.1, 0.7, 0.8); pine(1.2, -0.6, 0.9);
       lantern(1.8, 1.2);
+      if (F) { const sc = new THREE.Group(); g.children.slice(n0).forEach(c => { g.remove(c); sc.add(c); }); sc.scale.setScalar(0.7); sc.position.set(0, 0, F.z + F.hd + 1.4); g.add(sc); }   // 岩石整塊往後、0.7 倍
     } else if (style === 'port') {
       add(new THREE.CylinderGeometry(2.6, 2.9, 0.3, 24), P1C.moegi_74_2, -0.3, 0.05, -0.3);
-      add(bx(1.0, 0.6, 0.8), P1C.kinari_93_2, -0.6, 0.5, -0.6); add(new THREE.ConeGeometry(0.85, 0.45, 4), red, -0.6, 1.02, -0.6).rotation.y = Math.PI / 4;   // 漁寮
+      { const [x, z] = F ? [-1.2, PB] : [-0.6, -0.6]; add(bx(1.0, 0.6, 0.8), P1C.kinari_93_2, x, 0.5, z); add(new THREE.ConeGeometry(0.85, 0.45, 4), red, x, 1.02, z).rotation.y = Math.PI / 4; }   // 漁寮
       for (let i = 0; i < 6; i++) add(bx(0.5, 0.06, 0.45), P1C.tsuchi_58_2, 1.6 + i * 0.4, 0.12, 1.1);   // 小碼頭
       const boat = new THREE.Group(); boat.position.set(2.6, -0.45, 1.75); g.add(boat);
       [[bx(0.5, 0.25, 1.3), P1C.mizu_46, 0.05], [bx(0.52, 0.06, 1.32), P1C.washi_98_3, 0.18]].forEach(([geo, c, y]) => { const o = new THREE.Mesh(geo, std(c)); o.position.y = y; boat.add(o); });
       boat.rotation.y = Math.PI / 2; g.userData.boat = boat;
-      [[0.6, 0.4], [1.3, -0.2]].forEach(([x, z]) => add(new THREE.CylinderGeometry(0.03, 0.04, 1.0, 5), wood, x, 0.6, z));
-      [0.75, 0.95, 1.15].forEach((t, i) => add(new THREE.SphereGeometry(0.08, 8, 6), std(P1C.suna_96, { emissive: P1C.daidai_78, emissiveIntensity: 0.6 }), 0.6 + i * 0.35, 1.0 - i * 0.04, 0.4 - i * 0.3));
+      [[0.6, 0.4], [1.3, -0.2]].forEach(([x0, z0]) => { const [x, z] = PP(x0, z0); add(new THREE.CylinderGeometry(0.03, 0.04, 1.0, 5), wood, x, 0.6, z); });
+      [0.75, 0.95, 1.15].forEach((t, i) => { const [x, z] = PP(0.6 + i * 0.35, 0.4 - i * 0.3); add(new THREE.SphereGeometry(0.08, 8, 6), std(P1C.suna_96, { emissive: P1C.daidai_78, emissiveIntensity: 0.6 }), x, 1.0 - i * 0.04, z); });
     } else if (style === 'cane') {   // CANE_v1 甘蔗田小島：布景都在外緣，中央留給搬建物
       g.add(caneScene());
     } else {   // tea：茶園梯田＋涼亭
@@ -1641,8 +1695,8 @@
         add(new THREE.CylinderGeometry(r, r + 0.1, h, 24), P1C.moegi_74_2, 0, y, 0);
         add(new THREE.TorusGeometry(r - 0.2, 0.12, 6, 28), P1C.matcha_54_3, 0, y + h / 2 + 0.04, 0).rotation.x = Math.PI / 2;
       });
-      [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]].forEach(([x, z]) => add(new THREE.CylinderGeometry(0.04, 0.04, 0.7, 5), red, x, 1.2, z));
-      add(new THREE.ConeGeometry(0.85, 0.4, 4), P1C.nezumi_34, 0, 1.75, 0).rotation.y = Math.PI / 4;
+      if (!F) { [[-0.45, -0.45], [0.45, -0.45], [-0.45, 0.45], [0.45, 0.45]].forEach(([x, z]) => add(new THREE.CylinderGeometry(0.04, 0.04, 0.7, 5), red, x, 1.2, z));
+      add(new THREE.ConeGeometry(0.85, 0.4, 4), P1C.nezumi_34, 0, 1.75, 0).rotation.y = Math.PI / 4; }   // 涼亭：建物搬上梯田頂時收起
       g.add(teaRows());   // TEA_v1 採茶（v2.50.1）
     }
     return bake(g, [g.userData.boat]);   // MERGE_v1
@@ -1712,18 +1766,23 @@
     return bake(g);   // MERGE_v1
   }
   function buildIslets() {
-    const L = ctx.islets || [], sig = JSON.stringify(L);
+    const L = ctx.islets || [], sig = JSON.stringify([L, placeMap()]);
     if (sig === isletSig) return;
     isletSig = sig;
     clearLayer(isletLayer);
     L.forEach(it => {
       const a = ISLET_A[it.slot]; if (a == null) return;
-      const g = isletMesh(it.style); g.userData.islet = it.key;
+      const bk = movedHere(it.key), g = isletMesh(it.style, bk); g.userData.islet = it.key;
       g.position.set(Math.cos(a) * ISLET_R, 0, Math.sin(a) * ISLET_R); g.rotation.y = -a + Math.PI / 2;
       isletLayer.add(g);
       const br = drumBridge(a); br.userData.islet = it.key; isletLayer.add(br);
-      const lb = labelSprite(it.ic + ' ' + it.name, it.keeper || '', { scale: 0.75, color: '#3a2a33' });   // KEEPER_SUB_v1：沒有管理員時不補字（她的島由 index.html 傳「還沒有管理員」，家人島、訪客留空）
-      lb.position.set(Math.cos(a) * ISLET_R, 3.0, Math.sin(a) * ISLET_R); lb.userData.islet = it.key; isletLayer.add(lb);
+      // PLACEAT_v2 合成名牌（文案 278、爸爸 11/25 選「只寫建物的管理員」）：第二行＝建物圖示＋建物名・建物自己的管理員；屋台沒有人寫「還沒有店主」
+      // ctx.placeKeep 只有她自己的 App 傳；家人和訪客看的版本只寫建物名，不加「・」
+      const bn = bk && ({ hut: (ctx.garden && ctx.garden.name) || '植木屋', book: (ctx.book && ctx.book.name) || '獨立書店', yatai: (ctx.yatai && ctx.yatai.name) || '島の屋台', hall: (ctx.hall && ctx.hall.name) || '音樂廳' })[bk];
+      const bkp = bk && ctx.placeKeep ? '・' + (ctx.placeKeep[bk] || (bk === 'yatai' ? '還沒有店主' : '還沒有管理員')) : '';
+      const lb = labelSprite(it.ic + ' ' + it.name, bk ? BLD_IC[bk] + ' ' + bn + bkp : it.keeper || '', { scale: 0.75, color: '#3a2a33' });   // KEEPER_SUB_v1：沒有管理員時不補字（她的島由 index.html 傳「還沒有管理員」，家人島、訪客留空）
+      const lq = bk ? isleXZ(a, 0, bldFoot(bk, it.style).z + bldFoot(bk, it.style).hd + 0.6) : null;   // 美術 12/19：合成名牌挪到建物後緣上方，屋頂至少露一半
+      lb.position.set(lq ? lq.x : Math.cos(a) * ISLET_R, bk ? (BLD_Y[it.style] || 0.05) + BLD_ROOF[bk] * bldFoot(bk, it.style).s + 1.0 : 3.0, lq ? lq.z : Math.sin(a) * ISLET_R); lb.userData.islet = it.key; if (bk) lb.userData.topMin = (BLD_Y[it.style] || 0.05) + BLD_ROOF[bk] * bldFoot(bk, it.style).s + 0.5; isletLayer.add(lb);
     });
     if (controls) controls.maxDistance = L.length ? 66 : 50;
     shadowDirty = true;
@@ -2243,7 +2302,7 @@
       const n = used[m.s] = (used[m.s] || 0) + 1, mk = n <= MARK_SLOTS.length || isl[Math.floor(over / 2)] ? markMesh(m.model || m.id) : null;
       if (n > MARK_SLOTS.length) {   // ISLET2_v1 本島這條街滿了：長到小島上，正面朝外海
         const it = isl[Math.floor(over / 2)], k = over++ % 2; if (!it || ISLET_A[it.slot] == null) return;
-        const a = ISLET_A[it.slot], sp = (ISLET_MARK[it.style] || ISLET_MARK.sand)[k], q = isleXZ(a, sp[0], sp[1]), o = isleXZ(a, sp[0] * 3, sp[1] * 3);
+        const a = ISLET_A[it.slot], bk = movedHere(it.key), sp = clearPt(bk ? bldFoot(bk, it.style) : null, ...(ISLET_MARK[it.style] || ISLET_MARK.sand)[k]), q = isleXZ(a, sp[0], sp[1]), o = isleXZ(a, sp[0] * 3, sp[1] * 3);
         mk.position.set(q.x, 0.05, q.z); mk.lookAt(o.x, 0.05, o.z);
       } else {
       const [r, da] = MARK_SLOTS[n - 1], a = -Math.PI / 2 + j * (Math.PI * 2 / 5) + da;
@@ -2481,6 +2540,7 @@
     for (const P of PICKS) {
       const h = hits.find(x => P.direct ? P.direct(x.object.userData) : upTo(x.object, P.test, true));
       if (!h || hit && h.distance > hit.distance) continue;
+      if (P.key === 'islet' && hits.some(x => x.distance < h.distance && upTo(x.object, u => u.movedTo, false))) continue;   // PLACEAT_v2：小島上搬來的建物在前面，先給建物
       const o = P.direct ? h.object : upTo(h.object, P.test, true);
       if (P.pick) { const c = P.pick(o.userData).find(x => canPlace(x[0])); if (c) { firePlace(c[0], c[1], h.point); return; } continue; }
       if (canPlace(P.key)) { firePlace(P.key, P.arg ? P.arg(o.userData) : undefined, h.point); return; }
@@ -2744,7 +2804,7 @@
     applyBg(); setEnvironment(envNow);
     el.appendChild(renderer.domElement);
     resize();
-    const sig = JSON.stringify([ctx.walk || 0, ctx.sig || ctx.S.grid, ctx.S.assessments.length, ctx.bond, ctx.carry, ctx.S.save && ctx.S.save.config, ctx.S.save && ctx.S.save.imgv /* IMGSIG_v1 換圖片也重畫 */, ctx.home, ctx.light, ctx.garden, ctx.marks, ctx.islets, ctx.hall]) + weekIdx;
+    const sig = JSON.stringify([ctx.walk || 0, ctx.sig || ctx.S.grid, ctx.S.assessments.length, ctx.bond, ctx.carry, ctx.S.save && ctx.S.save.config, ctx.S.save && ctx.S.save.imgv /* IMGSIG_v1 換圖片也重畫 */, ctx.home, ctx.light, ctx.garden, ctx.marks, ctx.islets, ctx.hall, ctx.placeAt || null /* PLACEAT_v2 搬家要重畫 */]) + weekIdx;
     if (sig !== signature) { signature = sig; buildDynamic(false); }
     floatFix();
     shadowDirty = true;
@@ -2782,5 +2842,5 @@
   // 12/10 搬建物的介面（PLACE_PICK_v1）：placeAnchor(key, arg) 回傳那個地方的錨點 group；只改它的 position／rotation.y，改完呼叫 placesMoved()
   function placeAnchor(key, arg) { const t = tags.find(x => x.key === key && (arg == null || x.arg === arg)); return t ? t.anchor : null; }
   function placesMoved() { scene.updateMatrixWorld(true); tagDirty = true; placeDeclutter.mark(); }
-  window.Island3D = { HQ, walkPos: (s, t) => walkPos(s, t), walkState, carryState, mount, tagsAt, flying: () => !!flyAnim, placeAnchor, placesMoved, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
+  window.Island3D = { __cam(x, y, z, tx, ty, tz) { controls.enableDamping = false; camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); camera.updateMatrixWorld(); renderer.render(scene, camera); }, __isle: (s, x, z) => isleXZ(ISLET_A[s], x, z), HQ, walkPos: (s, t) => walkPos(s, t), walkState, carryState, mount, tagsAt, flying: () => !!flyAnim, placeAnchor, placesMoved, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
 })();
