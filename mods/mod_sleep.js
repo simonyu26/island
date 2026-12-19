@@ -61,6 +61,8 @@
   }
   /** 手寫 SVG 折線（一個 polyline，3 個月檔不畫圓點）。bands：[[lo,hi,'var(--…)']]；ref：[lo,hi] 參考帶 */
   function svgLine(pts, o) {
+    /* CHART_FIT_v1：資料超出縱軸範圍就往外延伸，不再把高的天壓在頂線 */
+    if (o.fit) { const vs = pts.filter(p => p.v != null).map(p => p.v); if (vs.length) { o = Object.assign({}, o, { hi: Math.max(o.hi, Math.ceil(Math.max.apply(null, vs))), lo: Math.min(o.lo, Math.floor(Math.min.apply(null, vs))) }); if (o.bands) o.bands = o.bands.map((b, i, arr) => i === arr.length - 1 ? [b[0], Math.max(b[1], o.hi), b[2]] : b); } }
     const W = o.w || 294, H = o.h || 180, L = 26, R = 4, T = 6, B = 20, n = pts.length;
     const x = i => L + (W - L - R) * i / Math.max(1, n - 1), y = v => T + (H - T - B) * (o.hi - Math.max(o.lo, Math.min(o.hi, v))) / (o.hi - o.lo);
     let s = '';
@@ -150,7 +152,7 @@
     let h = `<div class="card"><h3 class="tf">💤 最近的睡眠</h3>${pts.slice().reverse().map(p => `<div class="slp-kv"><span>${mdOf(p.ds)}</span><b>${hmOf(p.v)}</b></div>`).join('')}`;
     if (cfg().more) {
       const wa = weekAvg(S.save, today());
-      if (wa != null) h += `<div class="slp-kv" style="margin-top:10px"><span>最近 7 天平均</span><b>${hmOf(wa)}</b></div>${svgLine(series(S.save, today(), 28, 'hrs'), { lo: 5, hi: 10, step: 1, h: 170, w: 248, ends: true })}<div class="slp-leg"><span><svg width="18" height="8" aria-hidden="true"><line x1="0" y1="4" x2="18" y2="4" stroke="var(--plum)" stroke-width="2"/></svg> 每天睡了幾小時（最近四週）</span></div>`;
+      if (wa != null) h += `<div class="slp-kv" style="margin-top:10px"><span>最近 7 天平均</span><b>${hmOf(wa)}</b></div>${svgLine(series(S.save, today(), 28, 'hrs'), { lo: 5, hi: 10, step: 1, h: 170, w: 248, ends: true, fit: true })}<div class="slp-leg"><span><svg width="18" height="8" aria-hidden="true"><line x1="0" y1="4" x2="18" y2="4" stroke="var(--plum)" stroke-width="2"/></svg> 每天睡了幾小時（最近四週）</span></div>`;
       else h += `<div class="muted" style="margin-top:10px">最近 7 天裡記滿 4 天，就看得到平均。</div>`;
     }
     return h + '</div>';
@@ -204,7 +206,7 @@
     let o = { dots: range <= 30, w: 294, h: 190 };
     if (metric === 'hrs') {
       const it = c.items.hrs;
-      Object.assign(o, { lo: 4, hi: 10, step: 2, bands: [[4, it.red, 'var(--warn-bg,#f8e3de)'], [it.red, it.green, 'var(--note-bg,#fff1c2)'], [it.green, 10, 'var(--ok-bg,#e5efe0)']] });
+      Object.assign(o, { lo: 4, hi: 10, step: 2, fit: true, bands: [[4, it.red, 'var(--warn-bg,#f8e3de)'], [it.red, it.green, 'var(--note-bg,#fff1c2)'], [it.green, 10, 'var(--ok-bg,#e5efe0)']] });
       o.avg = pts.map(p => ({ ds: p.ds, v: avg7(S.save, p.ds) }));
     } else {
       const lo = Math.floor(Math.min(0, ...vals)), hi = Math.ceil(Math.max(...vals) * 1.1) || 1;
