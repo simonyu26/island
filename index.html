@@ -752,12 +752,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.79.4';
+const APP_VERSION = '2.52.79.5';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.79.5', date: '2026-12-20', fam: [1], guide: ['島の屋台（素材與料理）'], items: ['🧺 某一科這週的計畫全部做完，除了那一科的稀有素材，還會多拿到 1 個別科的稀有素材；12/21 這一週就開始算。', '🧺 家人自己的島：某個方向這週排的項目全部做完，除了那個方向的稀有素材，還會多拿到 1 個別的稀有素材；12/21 這一週就開始算。'] },   // RARE_WEEK2_v1
   { v: '2.52.79.4', date: '2026-12-20', minor: true, items: ['🔧 存檔修正：有一筆資料存不進去時，不再卡住後面的勾選和計時；會跳出提示說明是哪裡沒存到。'] },
   { v: '2.52.79.3', date: '2026-12-21', fam: true, guide: ['島の屋台（素材與料理）'], items: ['🍱 家人自己的島：屋台做好的料理，可以送給島民或智慧島的老師了。點一道料理，再點要送的人，每位一天收一份。', '🏝️ 家人自己的島：從自己的島去看別人的島時，3D 小島有時打不開，已經修好了；關係圖裡用 🐢 當頭像的島民，也不會再顯示成空白圓圈。'] },
   { v: '2.52.79.2', date: '2026-12-21', fam: true, minor: true, items: ['📔 家人自己的島：「更多」最上面多了「絆の手帖」的入口，可以看你和島上每位島民的交情。'] },
@@ -5124,6 +5125,9 @@ const MATS = {
 // 哪一科給哪幾種（自然、社會照分科）；稀有素材從 Boss 項目或這科一週全部做完來
 const MAT_BY = { 國: ['tea', 'bamboo', 'shiso'], 英: ['sugar', 'milk'], 數: ['rice', 'flour'], 理化: ['salt'], 生物: ['imo', 'tomato'], 地科: ['clay'],
   歷史: ['hinoki'], 地理: ['kombu', 'fish'], 公民: ['cloth'], 自: ['salt', 'imo', 'tomato', 'clay'], 自然: ['salt', 'imo', 'tomato', 'clay'], 社: ['hinoki', 'kombu', 'fish', 'cloth'], 社會: ['hinoki', 'kombu', 'fish', 'cloth'] };
+const WEEK2_START = '2026-12-21';   /* RARE_WEEK2_v1 */ // 整週做完多掉 1 個別科稀有素材：從這個星期一起算（含 12/21、12/28 兩週）
+const WEEK2_ALL = ['matcha', 'honey', 'azuki', 'mochi', 'fluorite', 'katsuo'];   // 固定順序
+function week2Pool(g) { const own = MAT_RARE[g] || []; return WEEK2_ALL.filter(m => own.indexOf(m) < 0); }
 const MAT_RARE = { 國: ['matcha'], 英: ['honey'], 數: ['azuki', 'mochi'], 自: ['fluorite'], 社: ['katsuo'] };
 const MAT_TUTOR = { kongming: 'feather', xiaomiao: 'onsen', alu: 'type', einstein: 'stardust', yirong: 'photo', mi: 'bookmark', guo: 'banana' };   // 智慧島每上完一講給 1 個
 Object.assign(MATS, { pinecan: { n: '鳳梨罐頭', ic: '🥫', s: '智' }, piecrust: { n: '奶油派皮', ic: '🧈', s: '智' }, soda: { n: '小蘇打', ic: '🥄', s: '智' } });   // TUTOR3_v1
@@ -5214,7 +5218,7 @@ function matsOf(save, itemsByRow, today, kz) {
     const wd = weekData(w), plan = {}, ok = {};
     Object.keys(wd.planned).forEach(r => { const it = itemsByRow[r]; if (!it) return; const g = GROUP[it.subject] || it.subject; if (!MAT_RARE[g]) return;
       plan[g] = 1; if ((wd.done[r] || 0) < wd.planned[r]) ok[g] = false; else if (ok[g] !== false) ok[g] = true; });
-    Object.keys(plan).forEach(g => { if (ok[g]) add(MAT_RARE[g][matHash(w + g) % MAT_RARE[g].length], w, 'week'); });
+    Object.keys(plan).forEach(g => { if (ok[g]) { add(MAT_RARE[g][matHash(w + g) % MAT_RARE[g].length], w, 'week'); if (w >= WEEK2_START) { const P = week2Pool(g); add(P[matHash(w + g + ':w2') % P.length], w, 'week2'); } /* RARE_WEEK2_v1 */ } });
   });
   const ls = (save.wisdom && save.wisdom.lessons) || {};
   Object.keys(ls).forEach(b => Object.keys(ls[b] || {}).forEach(n => { const L = ls[b][n], m = MAT_TUTOR[b.replace(/2$/, '')]; if (L && L.at && m) add(m, String(L.at).slice(0, 10), 'wisdom'); }));
@@ -5657,7 +5661,7 @@ function viewYatai() {
       ${placeIntro('yatai')}
       ${kp && local.get('islandMet:yatai') ? `<div class="row" style="margin-top:8px;flex-wrap:nowrap"><span style="font-size:28px">${kpPic(kp)}</span><div class="speech grow" style="font-size:14px"><b>${esc(kp.name)}</b>${kp.role ? '（' + esc(kp.role) + '）' : ''}：${esc((daily && daily.messages && daily.messages.yatai) || yataiLine())}</div></div>` : ''}</div>
     <div class="card"><h3>🧺 你的竹籃</h3>${basket || '<div class="muted">還空空的。在首頁把今天的計畫格勾「完成」，那個街區的島民就會塞素材給你（每個街區一天最多 3 個）。</div>'}
-      <div class="muted" style="margin-top:8px;font-size:13px">${fam || ownMode() ? '做完 Boss 項目，或某一個方向這週的項目全部做完，會拿到稀有素材。' : '這幾種時候會拿到稀有素材：做完 Boss 項目（歷屆、模卷）；某一科這週的計畫全部做完；燈塔海灘當天漂回來的漂流瓶都撿過；同一天國文、英文、數學、自然、社會都有做完的計畫格。智慧島每上完一講，老師會送一樣珍品。'}${'' /* RARE_TEXT_v1 */}${islets().some(x => x.style === 'tea') ? '茶園小島：那天讀完一格國文計畫，會多採 1 份茶葉。' : ''}${islets().some(x => x.style === 'cane') ? '甘蔗田小島：那天讀完一格英文計畫，五分車會載 1 份砂糖或牛奶。' : ''}</div>
+      <div class="muted" style="margin-top:8px;font-size:13px">${fam || ownMode() ? '做完 Boss 項目，或某一個方向這週的項目全部做完，會拿到稀有素材（除了那個方向的稀有素材，還會多拿到 1 個別的稀有素材）。' : '這幾種時候會拿到稀有素材：做完 Boss 項目（歷屆、模卷）；某一科這週的計畫全部做完（除了那一科的稀有素材，還會多拿到 1 個別科的稀有素材）；燈塔海灘當天漂回來的漂流瓶都撿過；同一天國文、英文、數學、自然、社會都有做完的計畫格。智慧島每上完一講，老師會送一樣珍品。'}${'' /* RARE_TEXT_v1 */}${islets().some(x => x.style === 'tea') ? '茶園小島：那天讀完一格國文計畫，會多採 1 份茶葉。' : ''}${islets().some(x => x.style === 'cane') ? '甘蔗田小島：那天讀完一格英文計畫，五分車會載 1 份砂糖或牛奶。' : ''}</div>
       ${teaBack() ? `<div style="margin-top:6px;font-size:13px">🍵 茶園這幾天幫你留了 ${teaBack()} 份茶葉，已經放進竹籃了。</div>` : ''}${caneBack() ? `<div style="margin-top:6px;font-size:13px">🚃 五分車這幾天幫你留了 ${caneBack()} 份砂糖、牛奶，已經放進竹籃了。</div>` : ''}${ISLET3.map(([st]) => isle3Back(st) ? `<div style="margin-top:6px;font-size:13px">${ISLE3_LINE[st][0]} ${ISLE3_LINE[st][3]}幫你補了 ${isle3BackText(st)}，已經放進竹籃了。</div>` : '').join('')}${'' /* ISLET_MATS_v1 */}</div>
     ${fam || ownMode() ? '' : swapHtml()}
     <div class="card"><h3>📜 食譜</h3>${yataiBoard()}${menu}${(u => u ? `<div class="item" style="opacity:.55"><span class="avatar" style="filter:grayscale(1)">❔</span><div class="name"><b>還有幾道料理沒學會</b><div class="muted">拿到其中一種素材，店主就會教你</div></div></div>` : '')(DISHES.filter(d => !knowDish(d) && inWin(d)).length)}</div>
@@ -5737,7 +5741,7 @@ function placeIntro(place) {
   if (!k || local.get('islandMet:' + place)) return '';
   return `<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:flex-start"><span style="font-size:28px">${kpPic(k)}</span>
     <div class="speech grow" style="font-size:14px"><b>${esc(k.name)}</b>：嗨！我是${esc(k.name)}${k.role ? '，' + esc(k.role) : ''}，以後${pl.name}就由我來顧囉！這裡可以這樣玩：
-      <ul style="margin:6px 0 6px 18px;padding:0">${((place === 'yatai' && (isFamily() || ownMode())) ? pl.about.map(a => a.indexOf('稀有素材') >= 0 ? '做完 Boss 項目，或某一個方向這週的項目全部做完，會拿到稀有素材。' : a) : pl.about).map(a => `<li>${esc(a)}</li>`).join('')}</ul>${'' /* RARE_TEXT_v1 */}
+      <ul style="margin:6px 0 6px 18px;padding:0">${((place === 'yatai' && (isFamily() || ownMode())) ? pl.about.map(a => a.indexOf('稀有素材') >= 0 ? '做完 Boss 項目，或某一個方向這週的項目全部做完，會拿到稀有素材（除了那個方向的稀有素材，還會多拿到 1 個別的稀有素材）。' : a) : pl.about).map(a => `<li>${esc(a)}</li>`).join('')}</ul>${'' /* RARE_TEXT_v1 */}
       <button style="padding:6px 12px;font-size:13px" onclick="local.set('islandMet:${place}', S.today);render()">知道了！</button></div></div>`;
 }
 function keeperLine(place, on, n) {
@@ -10010,7 +10014,7 @@ function wbPreview() {   // 只在週日的週末確認頁；寫日期，不寫�
   return '<div class="muted" style="margin-top:6px">' + Number(m.slice(5, 7)) + '/' + Number(m.slice(8, 10)) + '（一）起，阿嬤的收購單：' + esc(wbNames(S.weekBuy.next.items)) + '</div>';
 }
 let shopBusy = false, matOpen = false;
-function studyMatsToday() { return D.mats.by.filter(x => x.date === S.today && x.why !== 'week' && x.why !== 'islet' && x.why !== 'light' /* LH_RARE_v1 */ && x.why !== 'rare5' /* RARE_ALL5_v1 */ && x.why !== 'kizuna' /* KIZUNA_GIFT_v1 */ && x.why !== 'season' /* SEASON12_v1 */).length; }   // 小島給的素材不算進收購上限
+function studyMatsToday() { return D.mats.by.filter(x => x.date === S.today && x.why !== 'week' && x.why !== 'week2' /* RARE_WEEK2_v1 */ && x.why !== 'islet' && x.why !== 'light' /* LH_RARE_v1 */ && x.why !== 'rare5' /* RARE_ALL5_v1 */ && x.why !== 'kizuna' /* KIZUNA_GIFT_v1 */ && x.why !== 'season' /* SEASON12_v1 */).length; }   // 小島給的素材不算進收購上限
 function sellCap() { return Math.min(SELL_DAILY, studyMatsToday()); }
 function matShelfCard() {
   if (isFamily()) return '';
@@ -11420,7 +11424,7 @@ function viewGuide() {
     '')}   // PLACEAT_v2：舊的「即將開放」段由上面的新段取代（文案 355）
   ${sec('🏮', '島の屋台（素材與料理）', p('首頁上方的 🏮 是碼頭邊的屋台。第一次去要先請一位店主（名字、樣子、個性），他會先跟你打招呼。') +
     p('在首頁把計畫格勾「完成」，那個街區的島民就會塞一個素材給你：國文街區是茶葉、竹葉、紫蘇，英文街區是砂糖、牛奶，數學街區是米、麵粉，自然街區和社會街區照分科給（理化岩鹽、生物地瓜和番茄、地科陶土、歷史檜木、地理昆布和魚、公民布）。每個街區一天最多 3 個。') +
-    p('Boss 項目（歷屆、模卷）或某一科這週的計畫全部做完，會拿到稀有素材（抹茶粉、蜂蜜、紅豆、糯米、螢石、柴魚）；燈塔當天漂回來的瓶子都撿過（答錯也算），也會拿到 1 個稀有素材，是那天瓶子最多的那一科的，一樣多的話挑其中一科，一天最多 1 個；同一天裡，國文、英文、數學、自然、社會都有做完的計畫格（自然、社會裡哪一科都算），也會拿到 1 個稀有素材，種類不一定，一天最多 1 個，和別的方式分開算；智慧島每上完一講，老師會送一樣珍品。竹籃裡稀有素材和珍品旁邊的「？」，點一下會告訴你在哪裡、做什麼會拿到。') +
+    p('Boss 項目（歷屆、模卷）或某一科這週的計畫全部做完，會拿到稀有素材（抹茶粉、蜂蜜、紅豆、糯米、螢石、柴魚）。某一科這週的計畫全部做完，除了那一科的稀有素材，還會多拿到 1 個別科的稀有素材。燈塔當天漂回來的瓶子都撿過（答錯也算），也會拿到 1 個稀有素材，是那天瓶子最多的那一科的，一樣多的話挑其中一科，一天最多 1 個；同一天裡，國文、英文、數學、自然、社會都有做完的計畫格（自然、社會裡哪一科都算），也會拿到 1 個稀有素材，種類不一定，一天最多 1 個，和別的方式分開算；智慧島每上完一講，老師會送一樣珍品。竹籃裡稀有素材和珍品旁邊的「？」，點一下會告訴你在哪裡、做什麼會拿到。') +
     p('🏮 節日的料理（紅豆湯圓、跨年蕎麥麵、刈包、年糕、三色糰子、櫻餅、潤餅）只在節日前後出現，過了就先收起來，到時候會再來；已經做好的還是可以送人、賣掉。智慧島老師的私房菜，要先拿到那位老師給的珍品才學得會。') +
     p('🔀 換素材：同一種常見素材 2 個，可以在屋台換 1 個另一種常見素材（例如 2 個竹葉換 1 個米），一天可以換 2 次，不花島幣。稀有素材和智慧島的珍品不能換，也換不到。') +
     p('料理大多要兩三個街區的素材，湊齊了按「做」就做好了。拿到新的素材，店主就會教你一道用得到它的料理。素材不會扣經驗值和島幣；如果取消了勾選，竹籃最少是 0，做好的料理不會收回。') +
