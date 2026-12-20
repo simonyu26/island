@@ -1846,7 +1846,7 @@ function render() {
   if (ownMode()) FamIsle.after(tab);
   focusTick(); moveTick(); medPinSync();   // MED_PIN_v1
 }
-function go(t) { rcStop(); if (t !== 'home' && replay.from) { if (replay.timer) { clearInterval(replay.timer); replay.timer = null; } replay.idx = null; replay.from = null; }
+function go(t) { if (t !== 'sleep' && t !== 'body' && t !== 'house') window.SUB_BACK = null; /* BACK_WALK_v1 */ rcStop(); if (t !== 'home' && replay.from) { if (replay.timer) { clearInterval(replay.timer); replay.timer = null; } replay.idx = null; replay.from = null; }
   if (t === 'plan') { planWeek = null; planDay = null; } tab = t; draft = {}; render(); window.scrollTo(0, 0); }
 
 // 兌換：只記「換過多少經驗值」，經驗值總數不變
@@ -4325,7 +4325,7 @@ function viewHouse() {
   const next = HOUSE_TIERS.find(x => x.lv > D.level);
   const vs = visitor(), vr = resident(vs), daily = S.save['daily:' + S.today];
   const vline = daily && daily.messages && daily.messages[vs] ? daily.messages[vs] : '我來找你玩了，順便看看你的新家具。';
-  return `${norenBar(h)}<div class="card" style="background:${esc(h.wall)};border:3px solid ${esc(h.roof)};border-top-left-radius:0;border-top-right-radius:0">
+  return `${window.SUB_BACK === 'walk' && window.subBackBar ? subBackBar('', true) : ''}${norenBar(h)}<div class="card" style="background:${esc(h.wall)};border:3px solid ${esc(h.roof)};border-top-left-radius:0;border-top-right-radius:0">
       <div class="row"><span style="font-size:44px">${houseIc()}</span><div class="grow"><h2 style="margin:0"><span class="namePlate">${esc(h.name || '我的家')}</span></h2>
         <div class="muted">${home3Head(tier, next)}</div></div>
         ${isFamily() ? '' : '<button class="ghost" style="padding:6px 10px" onclick="draft.editHome=true;render()">🎨 改外觀</button>'}</div></div>
@@ -4674,6 +4674,11 @@ function habitCard() {
    她的島：睡眠（sleepOn）、喝水、吃藥；家人島：由 family.js 的 healthLinksOwn 照開著的模組給；家人看她的島：整張不出現 ===== */
 function healthSleepSub() { const m = S.save && S.save['sleep:' + S.today.slice(0, 7)], r = m && m.d && m.d[S.today.slice(8, 10)]; return r ? '昨晚記好了' : '記昨晚睡了多久'; }
 function healthWaterSub() { const cc = waterList().reduce((a, w) => a + w.cc, 0); return cc > 0 ? '今天 ' + (Math.round(cc / WATER_CUP * 10) / 10) + ' 杯・在「我的家」' : '在「我的家」'; }
+/* BACK_WALK_v1：兩顆鈕並列（右鈕字同 App 現有的回首頁鈕：她的島「回到小島 🏝️」、家人自己的島「回到我的島 🏝️」）。左「← 回上一頁」：從運動健康頁的小紀錄進來回運動健康，其他回更多；SUB_BACK 不存檔，重新整理就回更多 */
+window.subBackBar = function (pre, top) {
+  const back = window.SUB_BACK === 'walk' ? "go('walk')" : "go('more')";
+  return `<div class="row" style="gap:8px;${top ? 'margin-bottom' : 'margin-top'}:8px"><button class="ghost grow" style="min-height:44px;white-space:nowrap" onclick="${pre || ''}${back}">← 回上一頁</button><button class="ghost grow" style="min-height:44px;white-space:nowrap" onclick="${pre || ''}go('home')">${typeof ownMode === 'function' && ownMode() ? '回到我的島 🏝️' : '回到小島 🏝️'}</button></div>`;
+};
 function healthLinks() {
   if (isFamily()) return [];
   if (ownMode()) return window.healthLinksOwn ? window.healthLinksOwn() : [];
@@ -4686,7 +4691,7 @@ function healthLinks() {
 function lifeCard() {
   const rows = healthLinks();
   if (!rows.length) return '';
-  return `<div class="card"><h3 style="margin:0">🗒️ 生活小紀錄</h3><div style="margin-top:4px">${rows.map((r, i) => `<button style="width:100%;min-height:52px;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;color:#2f2a26;border:0;border-radius:0;box-shadow:none;padding:8px 2px;${i ? 'border-top:1px solid #f0e8dc;' : ''}" onclick="${r.go}"><span style="font-size:22px">${r.ic}</span><span style="flex:1;min-width:0"><b style="font-size:16px;color:#2f2a26">${esc(r.name)}</b><br><span style="font-size:12px;color:#5f5a55">${esc(r.sub)}</span></span><span aria-hidden="true" style="color:#8a7f73;font-size:18px">›</span></button>`).join('')}</div></div>`;
+  return `<div class="card"><h3 style="margin:0">🗒️ 生活小紀錄</h3><div style="margin-top:4px">${rows.map((r, i) => `<button style="width:100%;min-height:52px;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;color:#2f2a26;border:0;border-radius:0;box-shadow:none;padding:8px 2px;${i ? 'border-top:1px solid #f0e8dc;' : ''}" onclick="window.SUB_BACK='walk';${r.go}"><span style="font-size:22px">${r.ic}</span><span style="flex:1;min-width:0"><b style="font-size:16px;color:#2f2a26">${esc(r.name)}</b><br><span style="font-size:12px;color:#5f5a55">${esc(r.sub)}</span></span><span aria-hidden="true" style="color:#8a7f73;font-size:18px">›</span></button>`).join('')}</div></div>`;
 }
 function viewWalk() {
   return `<div class="card"><h2 style="margin:0">🌿 運動健康</h2><div class="muted">海邊步道・運動和每天的小紀錄都在這裡。</div></div>
@@ -11089,9 +11094,9 @@ function sleepOn() { return !isFamily() && !ownMode() && !!(S && S.sleepOk); }
 function sleepRow() { return sleepOn() ? `<div class="srow"><button class="ghost" onclick="go('sleep')">💤 睡眠</button><div class="msub">記下上床和起床的時間，看看自己最近睡得怎麼樣。在 App 裡只有你自己看得到。</div></div>` : ''; }
 function viewSleepTab() {
   if (!sleepOn() && ownMode() && window.MOD_VIEWS && MOD_VIEWS.sleep) return MOD_VIEWS.sleep();   // SLEEP_BODY_v1：家人自己的島由模組檔畫完整版（family.js 的 modOpen 先載檔才換分頁）
-  if (!sleepOn()) return `<div class="card"><div class="muted">這裡沒有東西。</div><button class="ghost" style="width:100%;margin-top:8px" onclick="go('more')">← 回到更多</button></div>`;
+  if (!sleepOn()) return `<div class="card"><div class="muted">這裡沒有東西。</div>${window.subBackBar ? subBackBar('', false) : ''}</div>`;
   if (window.SleepMod && MOD_VIEWS.sleep) return MOD_VIEWS.sleep();
-  if (sleepFail) return `<div class="card"><div class="muted">睡眠這頁現在打不開，晚點再試一次。</div><button class="ghost" style="width:100%;margin-top:8px" onclick="sleepFail=false;render()">再試一次</button><button class="ghost" style="width:100%;margin-top:8px" onclick="go('more')">← 回到更多</button></div>`;
+  if (sleepFail) return `<div class="card"><div class="muted">睡眠這頁現在打不開，晚點再試一次。</div><button class="ghost" style="width:100%;margin-top:8px" onclick="sleepFail=false;render()">再試一次</button>${window.subBackBar ? subBackBar('', false) : ''}</div>`;
   loadScript('mods/mod_sleep.js').then(() => { if (!window.SleepMod) sleepFail = true; if (tab === 'sleep') render(); }, () => { sleepFail = true; if (tab === 'sleep') render(); });
   return '<div class="card"><div class="muted">💤 載入中…</div></div>';
 }
