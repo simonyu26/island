@@ -77,6 +77,6 @@
     exportCsv() { return csv(S.save); }
   };
   // 掛點（P2 設計 §2b）：只登記畫面；分頁、入口列由 family.js 照模組表產生
-  const viewBody = () => root.BodyMod.page() + `<div class="row" style="margin-top:8px"><button class="ghost grow" onclick="go('more')">← 回到更多</button></div>`;
+  /* BACK_WALK_v1 */ const viewBody = () => `${window.subBackBar ? subBackBar('', true) : ''}` + root.BodyMod.page() + `${window.subBackBar ? subBackBar('', false) : ''}`;
   root.BodyMod.view = viewBody; if (root.MOD_VIEWS) root.MOD_VIEWS.body = viewBody;
 })(typeof window !== 'undefined' ? window : globalThis);

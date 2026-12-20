@@ -273,7 +273,7 @@ ${ck('q', '睡眠品質')}<div>${pill('r')}${num('q', 'red', it.q.red)} 分以�
   };
   // 掛點（P2 設計 §2b）：MOD_VIEWS 由 family.js 先建好，這裡只登記畫面；分頁、入口列由 family.js 照模組表的 tabs、link 產生
   // 完整版的 card() 已經接了 trend()，所以只有簡化版才在這裡接 trend()（12/10 美術 2：原本畫兩次）
-  const viewSleep = () => { injectCss(); return (root.SLEEP_CFG_OPEN ? cfgPage() : simple() ? card() + trend() : card()) + `<div class="row" style="margin-top:8px"><button class="ghost grow" onclick="SleepMod.cfgClose();go('more')">← 回到更多</button></div>`; };
+  /* BACK_WALK_v1 */ const viewSleep = () => { injectCss(); return `${window.subBackBar ? subBackBar('SleepMod.cfgClose();', true) : ''}` + (root.SLEEP_CFG_OPEN ? cfgPage() : simple() ? card() + trend() : card()) + `${window.subBackBar ? subBackBar('SleepMod.cfgClose();', false) : ''}`; };
   api.page = viewSleep; api.cfgClose = () => { root.SLEEP_CFG_OPEN = false; cfgDraft = null; };
   if (root.MOD_VIEWS) root.MOD_VIEWS.sleep = viewSleep;
   root.SleepMod = Object.assign(api, { core });

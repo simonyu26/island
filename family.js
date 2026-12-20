@@ -544,7 +544,7 @@
       ${S.b1Ok ? swapHtml() : ''}   <!-- FAM_SWAP_v1：換素材（index.html 的 swapHtml、swapNow；和買素材、收購同一個開關 FAM_B1） -->
       <div class="card"><h3>📜 食譜</h3>${menu}</div>
       ${done.length ? `<div class="card"><h3>🍱 做好的料理</h3><div class="row" style="gap:6px">${done.map(d => `<span class="pill">${d.ic} ${d.n} ×${M.left[d.id]}</span>`).join('')}</div></div>` : ''}
-      ${card('wearWork', wearWorkCard())}   /* WEARFAM_YATAI_v1 */
+      ${card('wearWork', wearWorkCard())}   <!-- WEARFAM_YATAI_v1 -->
       <div class="row"><button class="ghost grow" onclick="go('home')">回到我的島 🏝️</button>${kp ? `<button class="ghost" onclick="openKeeper('yatai')">${kpPic(kp)} 店主設定</button>` : ''}</div>`;
   };
   window.famAgreeAi = async function () {
