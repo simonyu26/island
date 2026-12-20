@@ -203,7 +203,8 @@
   }
   // ---------- 更多 ----------
   window.viewMore = function () {
-    return `<div class="card"><h2>🧭 我的方向</h2>${liveDirs().map(d => { const r = resident(SLOT[d.slot]);
+    return `<!-- MORE_KIZUNA_v1 --><div class="card"><button class="ghost" style="width:100%;min-height:44px" onclick="draft={};tab='kizuna';render();window.scrollTo(0,0)">📔 絆の手帖</button><div class="muted" style="margin-top:6px">你和島上每位島民的交情。</div></div>
+    <div class="card"><h2>🧭 我的方向</h2>${liveDirs().map(d => { const r = resident(SLOT[d.slot]);
         return `<div class="item"><span class="avatar">${r.pic}</span><div class="name"><b>${esc(d.ic)} ${esc(d.name)}</b>・${esc(r.name)}
           <div class="muted">${d.items.filter(it => !it.off).map(it => esc(it.name)).join('、')}</div></div></div>`; }).join('')}
       <button class="ghost" style="width:100%;margin-top:10px" onclick="tab='setup'; draft={}; render()">✏️ 修改我的島（方向、項目、島主夥伴、商店）</button></div>
@@ -214,7 +215,7 @@
     <div class="card"><h3>📊 紀錄</h3><div>有紀錄的週數：${D.recordedWeeks}</div></div>
     <div class="card"><div class="row"><button class="ghost" onclick="go('guide')">❓ 玩法說明</button>
       <button class="ghost" onclick="famOwnSwitch(false)">🎈 ${esc(herGo())}</button>${campBookOn() && campLatest() ? `<button class="ghost" onclick="go('campbook')">📷 合宿紀念冊</button>` : ''}</div>
-      <div class="muted" style="margin-top:8px">版本 v${APP_VERSION}・家人島第一版</div></div>
+      <div class="muted" style="margin-top:8px">版本 v${APP_VERSION}</div></div>
     ${card('daylog', `<div class="card"><button class="ghost" style="width:100%" onclick="go('day')">🧾 這一天做了什麼</button><div class="muted" style="margin-top:6px">選一天，看那天做了哪些事。</div></div>`)}
     ${modLinksCard()}
     ${privacy()}
