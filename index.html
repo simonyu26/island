@@ -733,6 +733,7 @@ function examDay(a) { const d = assessDate(a.date); if (isNaN(d)) return esc(a.d
   function one(t) {
     const par = t.parentNode;
     if (!par || SKIP[par.nodeName] || (par.closest && par.closest('.purple-ic'))) return;
+    if (par.namespaceURI === 'http://www.w3.org/2000/svg') { if (t.data.trim() === '🐢') par.style.filter = 'hue-rotate(185deg) saturate(1.4)'; return; }   // PURPLE_SVG_v1：SVG <text> 裡不能放 HTML span（會整個不畫），改直接給 <text> 上濾鏡
     const f = document.createDocumentFragment();
     t.data.split('🐢').forEach((x, i) => { if (i) { const s = document.createElement('span'); s.className = 'purple-ic'; s.textContent = '🐢'; f.appendChild(s); } if (x) f.appendChild(document.createTextNode(x)); });
     par.replaceChild(f, t);
@@ -751,12 +752,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.79.2';
+const APP_VERSION = '2.52.79.3';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.79.3', date: '2026-12-21', fam: true, guide: ['島の屋台（素材與料理）'], items: ['🍱 家人自己的島：屋台做好的料理，可以送給島民或智慧島的老師了。點一道料理，再點要送的人，每位一天收一份。', '🏝️ 家人自己的島：從自己的島去看別人的島時，3D 小島有時打不開，已經修好了；關係圖裡用 🐢 當頭像的島民，也不會再顯示成空白圓圈。'] },
   { v: '2.52.79.2', date: '2026-12-21', fam: true, minor: true, items: ['📔 家人自己的島：「更多」最上面多了「絆の手帖」的入口，可以看你和島上每位島民的交情。'] },
   { v: '2.52.79.1', date: '2026-12-21', fam: true, guide: ['無'], items: ['↩️ 睡眠、身體測量，還有從「生活小紀錄」點進去的喝水頁，上面多了兩顆鈕：「← 回上一頁」回到剛剛那一頁，「回到小島 🏝️」直接回首頁。', '🏮 修好家人島屋台頁最下面多出一行奇怪文字的問題。'] },
   { v: '2.52.79', date: '2026-12-21', fam: [1], guide: ['運動計時', '運動集章卡'], items: ['🌿 首頁的「步道」改叫「運動健康」。這一頁多了「生活小紀錄」，有開的睡眠、喝水、吃藥，入口都在那裡，點一下就到原本的畫面。', '🌿 家人自己的島：首頁的「步道」改叫「運動健康」。這一頁多了「生活小紀錄」，有開的睡眠、喝水、吃藥和身體測量，入口都在那裡，點一下就到原本的畫面。'] },   // HEALTH_ENTRY_v1

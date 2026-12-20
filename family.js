@@ -527,6 +527,23 @@
       '料理大多要兩三個方向的素材，湊齊了就能做。'];
     return lines[(daySeed() + n) % lines.length];
   }
+  // YATAI_GIFT_FAM_v1（注意：這支 IIFE 裡 2402 行有同名的區域 giftWho（書籤信用），所以要用 window.giftWho 拿 index.html 的那支）：送料理（index.html 的 giftDishNow 擋了 ownMode，家人島在這裡補一份，只拿掉那個條件；後端 own:giftDish 11/16 已開）
+  window.giftDishNow = async function (to) {
+    const d = dishOf(draft.gift), w = window.giftWho().find(x => x.to === to); if (!d || !w || giftBusy) return;
+    giftBusy = true; render();
+    try {
+      await flush(); S = await call('giftDish', d.id, to); D = derive(S);
+      const e = D.mats.gifts.filter(x => x.to === to && x.at === S.today && x.dish === d.id).pop(), set = GIFT_THANKS[e && e.fav ? 'fav' : 'other'];
+      draft.thanks = { pic: w.pic, name: w.name, line: set[(daySeed() + d.id.length) % set.length].replace('{d}', d.n) }; draft.gift = null;
+    } catch (err) { toast('沒送成：' + (err.message || err)); }
+    giftBusy = false; render();
+  };
+  const guideY0 = window.viewGuide;   // YATAI_GIFT_FAM_v1：玩法說明的屋台段（文案審查 374）
+  window.viewGuide = function () {
+    const h = guideY0.apply(this, arguments), i = h.lastIndexOf('<div class="row">');
+    const c = '<div class="card"><h3>🏮 島の屋台（素材與料理）</h3><p style="line-height:1.7">🍱 做好的料理可以送給島民或智慧島的老師：點一道料理，再點要送的人，每位一天收一份。送料理不會拿到島幣或經驗值，只會讓你們的交情變深。</p></div>';
+    return i < 0 ? h + c : h.slice(0, i) + c + h.slice(i);
+  };
   window.viewYatai = function () {
     const kp = keeperOf('yatai'), M = D.mats;
     const basket = SUBJECTS.concat(['智'], ['國', '英', '數', '自', '社'].filter(x => SUBJECTS.indexOf(x) < 0)).map(s => { const ms = Object.keys(MATS).filter(m => MATS[m].s === s && ((M.got[m] || 0) > 0 || (M.have[m] || 0) > 0));   /* FAM_SWAP_v1：買來的、換來的素材（包括這座島沒有的方向的素材）也要在竹籃看得到；本來只列做出來的，換素材卡有、竹籃卻寫空空的 */
@@ -544,7 +561,7 @@
         <div class="muted" style="margin-top:8px;font-size:13px">某個方向這週排的項目全部做完，會拿到稀有素材。${wisdomOn() ? '智慧島每上完一講，老師會送一樣珍品。' : ''}</div></div>
       ${S.b1Ok ? swapHtml() : ''}   <!-- FAM_SWAP_v1：換素材（index.html 的 swapHtml、swapNow；和買素材、收購同一個開關 FAM_B1） -->
       <div class="card"><h3>📜 食譜</h3>${menu}</div>
-      ${done.length ? `<div class="card"><h3>🍱 做好的料理</h3><div class="row" style="gap:6px">${done.map(d => `<span class="pill">${d.ic} ${d.n} ×${M.left[d.id]}</span>`).join('')}</div></div>` : ''}
+      ${done.length || draft.thanks ? `<div class="card"><h3>🍱 做好的料理</h3>${giftHtml(done, b1On())}</div>` : ''}   <!-- YATAI_GIFT_FAM_v1 -->
       ${card('wearWork', wearWorkCard())}   <!-- WEARFAM_YATAI_v1 -->
       <div class="row"><button class="ghost grow" onclick="go('home')">回到我的島 🏝️</button>${kp ? `<button class="ghost" onclick="openKeeper('yatai')">${kpPic(kp)} 店主設定</button>` : ''}</div>`;
   };
