@@ -751,12 +751,14 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.77';
+const APP_VERSION = '2.52.79';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.79', date: '2026-12-21', fam: [1], guide: ['運動計時', '運動集章卡'], items: ['🌿 首頁的「步道」改叫「運動健康」。這一頁多了「生活小紀錄」，有開的睡眠、喝水、吃藥，入口都在那裡，點一下就到原本的畫面。', '🌿 家人自己的島：首頁的「步道」改叫「運動健康」。這一頁多了「生活小紀錄」，有開的睡眠、喝水、吃藥和身體測量，入口都在那裡，點一下就到原本的畫面。'] },   // HEALTH_ENTRY_v1
+  { v: '2.52.78', date: '2026-12-21', fam: [1, 2], guide: ['衛星小島'], items: ['🏝️ 本島的植木屋、獨立書店、島の屋台、音樂廳，可以請一間搬到衛星小島上：到小島頁按「請一間搬過來」。一座小島放一間，想搬回來就按「搬回原位」，不用經驗值，也不用島幣。', '👕 衣物的 16 張圖重新畫過，換成新的畫風。', '🛠️ 有幾句畫面上的字換了說法，用法都沒有變。'] },   // PLACEAT_v2＋WEAR_SVG2_v1＋POINTS_v1（文案審查 355 追記）
   { v: '2.52.77', date: '2026-12-20', fam: [1, 3], guide: ['練習範圍', '我的問卷', '島民散步', '衣物'], items: ['📖 玩法說明補上四節：練習範圍、我的問卷、島民散步、衣物。', '📖 家人自己的島：玩法說明補上兩節：島民散步、衣物。', '😴 「睡眠」的圖：睡得特別長或特別短的那天，圖會往上或往下多畫一段，照實際的時數畫出來，不會再被壓在最上面或最下面那條線。', '😴 家人自己的島：「睡眠」的圖，睡得特別長或特別短的那天，圖會往上或往下多畫一段，照實際的時數畫出來，不會再被壓在最上面或最下面那條線。'] },   // GUIDE_FIX5_v1＋SLEEP_CHART_FIT_v1（二模前修正包，爸爸 12/19 選擇卡；文案審查 363）
   { v: '2.52.76', date: '2026-12-19', guide: '無', items: ['⚡ 國文的快問快答，字義多了 100 張新卡。以前練過的卡照原來的時間複習；新卡每組一天最多出 10 張，會慢慢加進來。'] },
   { v: '2.52.75', date: '2026-12-19', guide: ['我的問卷'], items: ['🗳️ 12/20 起，「更多」→「我的問卷」多了「你選的理化單元」：可以看你選的單元，也可以改答案；沒有分享的話，只有你自己看得到。'] },   // POLL5C_v1（文案審查 333）
@@ -2707,7 +2709,7 @@ wisdomNoteHtml = function (L, t, rec) {
     <div class="row" style="flex-wrap:nowrap;align-items:center;gap:8px">${sxFace(24)}<b class="grow" style="font-size:15px">想再試兩題嗎？</b></div>
     <div class="muted" style="font-size:13px;margin-top:6px;line-height:1.6">魏老：「${esc(P.link)}」</div>
     ${its.map(q).join('')}
-    <div class="muted" style="font-size:12px;margin-top:10px">答錯的題可以放進漂流瓶，會算一題當天的挑戰題，爸爸看得到。沒放的題不會記下來，也不算點數。</div></div>`;
+    <div class="muted" style="font-size:12px;margin-top:10px">答錯的題可以放進漂流瓶，會算一題當天的挑戰題，${GUARDIAN_}看得到。沒放的題不會記下來，也不算在當天的挑戰題裡。</div></div>`;
 };
 function sxPracPick(id, j) { const w = draft.wl; (w.prac || (w.prac = {}))[id] = j; render(); }
 async function sxPracPut(id) {
@@ -3462,7 +3464,7 @@ const PLACE_LINKS = [
   { key: 'yatai', ic: '🏮', name: '屋台', on: () => !!keeperOf('yatai'), go: () => openYatai() },
   { key: 'hall', ic: '🎼', name: '音樂廳', on: () => !isFamily() || !!keeperOf('hall'), go: () => openHall() },
   { key: 'wisdom', ic: '🪶', name: '智慧島', on: () => wisdomOn(), go: () => go('wisdom') },
-  { key: 'walk', ic: '🏃', name: '步道', on: () => true, go: () => go('walk') },
+  { key: 'walk', ic: '🌿', name: '運動健康', on: () => true, go: () => go('walk') },   /* HEALTH_ENTRY_v1 */
   { key: 'main', ic: '⛰️', name: '主島', on: () => mainOpen(), go: () => go('mainisle') }];
 // 清單模式的地方：PLACE_LINKS 加上已經蓋好的衛星小島（排在步道前面）；小島的名字和圖示跟 PLACES 同一份
 function placeList() {
@@ -3492,7 +3494,7 @@ function exerciseMini() {
       : `<button class="grow" onclick="toggleExercise()">🏃 今天運動了！</button>`}</div>
     ${kp && !periodHides('keeper') ? `<div class="row" style="margin-top:8px;flex-wrap:nowrap"><span style="font-size:24px">${kpPic(kp)}</span><div class="speech grow" style="font-size:14px"><b>${esc(kp.name)}</b>：${esc(mvReview() || (daily && daily.messages && daily.messages.walk) || keeperLine('walk', on, D.exWeeks[wk] || 0))}</div></div>` : ''}
     ${moveActive() ? `<div class="muted" style="margin-top:8px">${mk(moveActive()).ic} ${mk(moveActive()).did}計時中 <b class="moveClock">${moveClockText(moveMs(moveActive()))}</b></div>` : ''}
-    <button class="ghost" style="width:100%;margin-top:8px" onclick="go('walk')">${moveActive() ? '去步道看計時 ›' : '去海邊步道（運動計時）›'}</button>`;
+    <button class="ghost" style="width:100%;margin-top:8px" onclick="go('walk')">${moveActive() ? '去步道看計時 ›' : '去運動健康 ›'}</button>`;
 }
 
 /* --- 吃藥（v2.38）：med:日期 = { am, pm }（勾的時間）；設定 med = { am: [開始, 結束], pm: [開始, 結束], share }
@@ -4668,10 +4670,29 @@ function habitCard() {
       : `<button class="ghost" style="width:100%;margin-top:8px;font-size:14px" onclick="openKeeper('walk')">🧢 海邊步道還沒有管理員，幫步道找一位陪跑夥伴</button>`)}
     <div class="muted" style="margin-top:6px">${D.exStreak ? `已經連續 ${D.exStreak} 週達標 🔥` : '一週運動 3 天就達標'}${next ? `・連續 ${next.weeks} 週可以拿到 ${next.ic} ${next.name}` : '・所有運動家具都拿到了！'}</div></div>`;
 }
+/* ===== HEALTH_ENTRY_v1 運動健康頁的「生活小紀錄」（12/19，文案 358 定稿）：只放入口，點了走到原本的畫面，不搬卡、不動後端。
+   她的島：睡眠（sleepOn）、喝水、吃藥；家人島：由 family.js 的 healthLinksOwn 照開著的模組給；家人看她的島：整張不出現 ===== */
+function healthSleepSub() { const m = S.save && S.save['sleep:' + S.today.slice(0, 7)], r = m && m.d && m.d[S.today.slice(8, 10)]; return r ? '昨晚記好了' : '記昨晚睡了多久'; }
+function healthWaterSub() { const cc = waterList().reduce((a, w) => a + w.cc, 0); return cc > 0 ? '今天 ' + (Math.round(cc / WATER_CUP * 10) / 10) + ' 杯・在「我的家」' : '在「我的家」'; }
+function healthLinks() {
+  if (isFamily()) return [];
+  if (ownMode()) return window.healthLinksOwn ? window.healthLinksOwn() : [];
+  const a = [];
+  if (sleepOn()) a.push({ ic: '💤', name: '睡眠', sub: healthSleepSub(), go: "go('sleep')" });
+  a.push({ ic: '🥤', name: '喝水', sub: healthWaterSub(), go: "go('house')" });
+  a.push({ ic: '💊', name: '吃藥', sub: '在首頁的「今日のおつとめ」', go: "go('home')" });
+  return a;
+}
+function lifeCard() {
+  const rows = healthLinks();
+  if (!rows.length) return '';
+  return `<div class="card"><h3 style="margin:0">🗒️ 生活小紀錄</h3><div style="margin-top:4px">${rows.map((r, i) => `<button style="width:100%;min-height:52px;display:flex;align-items:center;gap:10px;text-align:left;background:transparent;color:#2f2a26;border:0;border-radius:0;box-shadow:none;padding:8px 2px;${i ? 'border-top:1px solid #f0e8dc;' : ''}" onclick="${r.go}"><span style="font-size:22px">${r.ic}</span><span style="flex:1;min-width:0"><b style="font-size:16px;color:#2f2a26">${esc(r.name)}</b><br><span style="font-size:12px;color:#5f5a55">${esc(r.sub)}</span></span><span aria-hidden="true" style="color:#8a7f73;font-size:18px">›</span></button>`).join('')}</div></div>`;
+}
 function viewWalk() {
-  return `<div class="card"><h2 style="margin:0">🏃 海邊步道</h2><div class="muted">今天有運動就來蓋一章。步道一章鋪一段木棧道，每三章多一盞燈籠，在 3D 小島的海邊看得到。</div></div>
+  return `<div class="card"><h2 style="margin:0">🌿 運動健康</h2><div class="muted">海邊步道・運動和每天的小紀錄都在這裡。</div></div>
     ${card('move', moveBlock())}
     ${card('habit', habitCard())}
+    ${card('life', lifeCard())}
     <div class="row"><button class="ghost grow" onclick="go('home')">回到小島 🏝️</button></div>`;
 }
 // 地方的管理角色：她自己取名、選樣子、寫個性；每天的訊息由 AI 依個性寫（getDaily 的 keepers）
@@ -4718,7 +4739,35 @@ const ISLET_A = [0.3, 0.06, -0.18, -0.4, 0.62, 1.15].map(k => k * Math.PI), ISLE
 const ISLET_TREE = { sand: [[1.8, -1.85], [2.5, -1.35], [2.5, 1.0], [2.5, 1.55]], pine: [[2.5, -1.6], [2.3, -0.95], [2.5, 0.95], [2.5, 1.5]], port: [[2.5, -1.55], [2.5, -1.0], [1.8, 0.95], [2.5, 1.45]], tea: [[1.8, -1.8], [2.5, -1.3], [1.8, 0.25], [2.2, 0.9]], cane: [[2.45, 0.9], [2.45, -0.9], [2.5, 2.85], [2.5, -2.85]] };   // CANE_v1
 function isleTree(s, k, style) {   // 第 s 個位置、樣子 style 的小島上第 k 格的位置；[r, d]：離小島中心 r、相對「往本島」方向偏 d 弧度
   const a = ISLET_A[s], t = (ISLET_TREE[style] || [])[k]; if (a == null || !t) return null;
+  const mq = isletTreeAt(islets().find(x => x.slot === s), k, S && S.save && S.save.placeAt); if (mq) return { x: mq.x, z: mq.z };
   return { x: Math.cos(a) * ISLET_R - Math.cos(a + t[1]) * t[0], z: Math.sin(a) * ISLET_R - Math.sin(a + t[1]) * t[0] };
+}
+// MOVEBLD_v1 搬建物上小島時的樹格（美術、工程顧問 11/25 選 A）：存檔只存格號，位置由 isletTreeAt 算；這段在 index.html 和 island3d.js 逐字相同，改一邊就要改另一邊（測試會比）
+// 本地座標 x 往右、−z 往本島。落在建物底座外擴 1 格（後方 0.9 格）內的樹格先往兩側推，不行再往前後推；推完要離小島邊緣 0.8 以上（離中心 ≤ 2.5）、和別棵樹、地標位都 1 格以上、不進 ISLET_KEEP 的布景區，做不到的組合不能搬（isletBldBlock 回原因）
+// 小島的地標位（每座 2 個）：避開各樣子的布景；茶園的橋頭右邊有竹簍、左邊有茶畦，所以放在外側；松樹岩島的岩石大，往沙灘外緣挪（從 island3d.js 搬來共用）
+const ISLET_MARK = { sand: [[1.25, -2.15], [-1.25, -2.15]], pine: [[1.55, -2.5], [-1.55, -2.5]], port: [[1.25, -2.15], [-1.25, -2.15]], tea: [[2.35, 1.75], [-2.35, 1.75]], cane: [[1.25, -2.15], [-1.25, -2.15]] };
+const ISLET_KEEP = { cane: [[-2.75, -1.15, 2.2], [1.15, 2.65, 1.9]] };   // 推過的樹不能進的扇形 [從弧度, 到弧度, 離中心超過多少]（弧度和 ISLET_TREE 一樣，0 是往本島）：甘蔗田的兩排甘蔗、軌道、月台、車廂、郵筒
+const BLD_FOOT = { hut: [0.5, 0.6], book: [0.7, 0.75], yatai: [0.75, 0.9], hall: [1.0, 1.1] };   // 半寬、半深（含門口的東西）
+function bldFoot(key, style) { const s = style === 'tea' ? ({ hut: 1.15, hall: 0.85 })[key] || 1 : 1; return { s, z: style === 'tea' ? 0 : 0.35, hw: BLD_FOOT[key][0] * s, hd: BLD_FOOT[key][1] * s }; }
+function isletBld(isleKey, placeAt) { return Object.keys(BLD_FOOT).find(k => (placeAt || {})[k] === isleKey) || null; }
+function isletTreesLocal(style, bld) {
+  const T = (ISLET_TREE[style] || []).map(([r, d]) => ({ x: r * Math.sin(d), z: -r * Math.cos(d) })), F = bldFoot(bld, style), RM = 2.5;
+  const keep = q => !(ISLET_KEEP[style] || []).some(([f0, f1, r]) => { const f = Math.atan2(q.x, -q.z); return f >= f0 && f <= f1 && Math.hypot(q.x, q.z) > r; });
+  const inF = p => Math.abs(p.x) < F.hw + 1 && p.z - F.z > -(F.hd + 1) && p.z - F.z < F.hd + 0.9,   // 建物後方（離本島那側）只外擴 0.9（美術 11/25 v2 審）
+    sg = v => v < 0 ? -1 : 1;
+  const side = p => { const x = sg(p.x) * (F.hw + 1.05); let z = p.z; if (Math.hypot(x, z) > RM) { if (Math.abs(x) >= RM) return null; z = sg(z) * Math.sqrt(RM * RM - x * x); } return { x, z }; };
+  const fb = p => { const z = F.z + (p.z > F.z ? F.hd + 0.95 : -(F.hd + 1.05)); let x = p.x; if (Math.hypot(x, z) > RM) { if (Math.abs(z) >= RM) return null; x = sg(x) * Math.sqrt(RM * RM - z * z); } return { x, z }; };
+  const M = T.map((p, k) => inF(p) ? k : -1).filter(k => k >= 0);
+  for (let m = 0; m < 1 << M.length; m++) {   // 每格先試兩側、再試前後，所有搭配照固定順序試，第一個全部合格的就用（每次算都一樣）
+    const P = T.slice(); M.forEach((k, i) => { P[k] = (m >> i) & 1 ? fb(T[k]) : side(T[k]); });
+    if (P.every((q, k) => q && !inF(q) && (M.indexOf(k) < 0 || (keep(q) && (ISLET_MARK[style] || ISLET_MARK.sand).every(([x, z]) => Math.hypot(x - q.x, z - q.z) >= 1))) && P.every((o, j) => j <= k || (o && Math.hypot(o.x - q.x, o.z - q.z) >= 1)))) return P;
+  }
+  return null;
+}
+function isletBldBlock(style, bld) { return bld && !isletTreesLocal(style, bld) ? '島上的樹會擠在一起，這間店放不下' : ''; }   // 文案審查前的暫定句
+function isletTreeAt(it, k, placeAt) {   // 小島 it（slot、style、key）第 k 格；沒搬建物來回 null（呼叫端照舊算，座標逐位元不變）
+  const bld = it && isletBld(it.key, placeAt), P = bld && isletTreesLocal(it.style, bld), q = P && P[k], a = it && ISLET_A[it.slot]; if (!q || a == null) return null;
+  return { lx: q.x, lz: q.z, x: Math.cos(a) * ISLET_R + q.x * Math.sin(a) + q.z * Math.cos(a), z: Math.sin(a) * ISLET_R - q.x * Math.cos(a) + q.z * Math.sin(a) };
 }
 const MARK_PER_ST = 18, MARK_PER_ISLE = 2;   // 本島每條街的地標位（island3d.js 的 MARK_SLOTS.length）、每座小島的地標位
 const ISLET_STYLES = {
@@ -4815,7 +4864,44 @@ function viewIsle() {
       : (isFamily() || ownMode()) ? ''
       : `<div class="speech" style="margin-top:10px">這座小島還沒有管理員。請一位住進來吧：取名字、選樣子、寫個性，管理員會用自己的個性跟你說話。</div>
         <button style="width:100%;margin-top:8px" onclick="openKeeper('${x.key}')">請一位管理員</button>`}</div>
+    ${isFamily() || ownMode() ? '' : placeAtCard(x)}
     <div class="row"><button class="ghost grow" onclick="go('home')">回到小島 🏝️</button>${isFamily() ? '' : `<button class="ghost" onclick="go('shop')">🛍️ 商店</button>`}</div>`;
+}
+/* --- 衛星小島搬建物（PLACEAT_v1，12/10）：placeAt = { hut, book, yatai, hall }，值是小島 key，null 是原位；一座小島一間，隨時免費搬回或換一間 ---
+   功能、等級、解鎖、主人都跟著走；家人和訪客不能搬（後端 savePlaceAt 只在 API） */
+const MOVABLE = [
+  { k: 'hut', place: 'garden', ic: '🌱', name: () => '植木屋', on: () => !!keeperOf('garden') },
+  { k: 'book', place: 'bookstore', ic: '📚', name: () => bookTitle(), on: () => true },
+  { k: 'yatai', place: 'yatai', ic: '🏮', name: () => '島の屋台', on: () => true },
+  { k: 'hall', place: 'hall', ic: '🎼', name: () => '音樂廳', on: () => true }];
+function placeAtOf() { return S.save.placeAt || {}; }
+function placeAtCard(x) {
+  const pa = placeAtOf(), here = MOVABLE.find(m => pa[m.k] === x.key);
+  if (here) { const k = keeperOf(here.place), hi = !local.get('islandMovedHi:' + here.k + ':' + x.key);
+    if (hi) local.set('islandMovedHi:' + here.k + ':' + x.key, '1');   // 搬過來第一次見面，主人打招呼一句（不重播整段說明）
+    return `<div class="card"><h3>🏠 小島上的建物</h3><div>${here.ic} ${esc(here.name())}搬到這座小島了，功能和等級都跟著過來。</div>
+      ${hi && k ? `<div class="row" style="margin-top:8px;flex-wrap:nowrap;align-items:flex-start"><span class="avatar">${kpPic(k)}</span><div class="speech grow"><b>${esc(k.name)}</b>：新家的海風好舒服，有空再來坐坐。</div></div>` : ''}
+      <div class="row" style="margin-top:8px"><button onclick="placeEnter('${here.k}')">走進${esc(here.name())}</button><button class="ghost" onclick="movePlace('${here.k}', null)">搬回原位</button><button class="ghost" onclick="draft.placePick='${x.key}';render()">換一間</button></div>
+      ${draft.placePick === x.key ? placePickList(x) : ''}</div>`; }
+  return `<div class="card"><h3>🏠 小島上的建物位</h3><div class="muted">可以請本島的一間搬過來，功能和等級都不變，隨時可以免費搬回原位或換一間。</div>
+    ${draft.placePick === x.key ? placePickList(x) : `<button class="ghost" style="width:100%;margin-top:8px" onclick="draft.placePick='${x.key}';render()">請一間搬過來</button>`}</div>`;
+}
+function placePickList(x) {
+  const pa = placeAtOf(), where = m => { const i = islets().find(y => y.key === pa[m.k]); return i ? '現在在' + isletName(i) : '現在在本島'; };
+  return `<div style="margin-top:8px">${MOVABLE.filter(m => m.on() && pa[m.k] !== x.key).map(m => isletBldBlock(x.style, m.k)
+      ? `<button class="ghost" disabled style="width:100%;margin-top:6px;text-align:left;opacity:.55">${m.ic} ${esc(m.name())}<div class="muted" style="font-size:12px">${esc(m.name())}搬過來的話，島上的樹會太擠，所以這座小島放不下。</div></button>`   // PLACEAT_v2 禁搬反灰（文案 278 定稿）
+      : `<button class="ghost" style="width:100%;margin-top:6px;text-align:left" onclick="movePlace('${m.k}', '${x.key}')">${m.ic} ${esc(m.name())}<span class="muted" style="font-size:12px">・${esc(where(m))}</span></button>`).join('')}
+    <button class="ghost" style="width:100%;margin-top:6px" onclick="draft.placePick=null;render()">先不要</button></div>`;
+}
+function placeEnter(k) { ({ hut: () => openGarden(), book: () => go('bookstore'), yatai: () => openYatai(), hall: () => openHall() })[k](); }   // PLACEAT_v2：和在本島點建物進同一個地方
+async function movePlace(k, isle) {
+  const pa = Object.assign({ hut: null, book: null, yatai: null, hall: null }, placeAtOf()), m = MOVABLE.find(x => x.k === k);   // 一定送完整四個鍵：後端把沒傳的鍵當成搬回原位
+  Object.keys(pa).forEach(j => { if (isle && pa[j] === isle) pa[j] = null; });   // 這座小島原本的那間搬回原位
+  pa[k] = isle;
+  try { S = await call('savePlaceAt', pa); D = derive(S); } catch (e) { return toast('搬家沒有成功，請再試一次'); }   // 文案審查 68：後端的錯誤字她看不懂
+  const i = isle && islets().find(y => y.key === isle);
+  toast(m.ic + ' ' + m.name() + (i ? '搬到' + isletName(i) + '了！' : '搬回原位了'));
+  draft = {}; go('home');
 }
 function keeperOf(place) { const k = S.save['keeper:' + place]; return k ? Object.assign({}, k, { img: imgOf('keeper:' + place) || '' }) : null; }
 // 管理員的樣子：她上傳了自己的圖就用圖，不然用 emoji（和島民一樣，爸爸，2026-10-25）
@@ -4922,8 +5008,8 @@ function isletGardenMap(used, picking) {
   return `<div class="muted" style="margin-top:10px;font-size:13px">🏝️ 小島的沙灘（紅色是太鼓橋，往本島那一邊）</div>
     <div class="row" style="gap:6px;justify-content:center;margin-top:4px">${have.map(x => `<div style="text-align:center;width:30%;min-width:92px">
       <svg class="gmap" viewBox="-4.4 -4.8 8.8 9" role="img" aria-label="${esc(isletName(x))}的空地"><circle r="3.8" fill="#e6c98e"/><circle r="2.7" fill="#9bc87a" opacity=".7"/><rect x="-.45" y="-4.8" width=".9" height="1.3" fill="#c0392b"/>
-        <text y=".6" font-size="1.7" text-anchor="middle">${ISLET_STYLES[x.style].ic}</text>
-        ${ISLET_TREE[x.style].map(([r, d], k) => { const i = 40 + x.slot * 4 + k, t = -Math.PI / 2 + d; return slotDot(i, { x: +(Math.cos(t) * r).toFixed(2), z: +(Math.sin(t) * r).toFixed(2) }, used[i], picking, false); }).join('')}</svg>
+        ${(bk => bk ? `<rect x="${-bldFoot(bk, x.style).hw}" y="${bldFoot(bk, x.style).z - bldFoot(bk, x.style).hd}" width="${2 * bldFoot(bk, x.style).hw}" height="${2 * bldFoot(bk, x.style).hd}" rx=".2" fill="#f3ead6" stroke="#8a5f42" stroke-width=".1"/><text y="${bldFoot(bk, x.style).z + 0.55}" font-size="1.4" text-anchor="middle">${({ hut: '🌱', book: '📚', yatai: '🏮', hall: '🎼' })[bk]}</text>` : `<text y=".6" font-size="1.7" text-anchor="middle">${ISLET_STYLES[x.style].ic}</text>`)(isletBld(x.key, S.save.placeAt))}
+        ${ISLET_TREE[x.style].map(([r, d], k) => { const i = 40 + x.slot * 4 + k, t = -Math.PI / 2 + d, mq = isletTreeAt(x, k, S.save.placeAt); return slotDot(i, mq ? { x: +mq.lx.toFixed(2), z: +mq.lz.toFixed(2) } : { x: +(Math.cos(t) * r).toFixed(2), z: +(Math.sin(t) * r).toFixed(2) }, used[i], picking, false); }).join('')}</svg>
       <div style="font-size:12px">${esc(isletName(x))}</div></div>`).join('')}</div>`;
 }
 // PLANT_DAY_v1 植木屋「🌍 今天的植物」（爸爸 11/2 提出、11/9 選直接展開）：第一次進植木屋才讀 notes/plants.json 和 garden/credits.json
@@ -6537,7 +6623,7 @@ function viewLampBody() {
     <div class="muted" style="font-size:12px;margin-bottom:6px">${short(addD(S.today, -(LAMP_DAYS - 1)))}–${short(S.today)}。分鐘是<b>有用計時器</b>的時間，沒計時不代表沒讀書。</div>
     ${SUBJECTS.map(s => { const v = d.inv[s]; return `<div style="margin-top:8px"><div class="row"><b class="grow">${SUBJ_IC[s]} ${SUBJECT_NAME[s]}</b><span class="muted" style="font-size:12px">⏳ ${v.min} 分・✅ ${v.pts} 點・📜 ${v.bank} 題</span></div>
       ${lampBar(v.min / maxMin * 100, 'var(--plum-mid)')}${lampBar(v.pts / maxPts * 100, 'var(--gold)')}</div>`; }).join('')}
-    <div class="muted" style="font-size:12px;margin-top:6px"><span style="color:var(--plum-mid)">■</span> 計時分鐘　<span style="color:var(--gold)">■</span> 計畫完成點數（各自跟最多的那一科比）</div></details>`;
+    <div class="muted" style="font-size:12px;margin-top:6px"><span style="color:var(--plum-mid)">■</span> 計時分鐘　<span style="color:var(--gold)">■</span> 計畫完成格數（各自跟最多的那一科比）</div></details>`;
   if (unitsData === null) loadUnits();
   const um = unitsData ? unitMap() : null, sea = lightStats().sea, uName = t => `${esc(laneLabel(t.lane))}・${esc(t.unit)}`;
   const unitCard = `<div class="card"><h3>🧭 正在補強</h3>
@@ -8072,6 +8158,8 @@ async function mount3D() {
       marks: landmarkList().map(m => ({ id: m.id, model: m.model, s: m.s, at: m.at })), onMark: id => { const m = landmarkList().find(x => x.id === id); if (m) openBook(m.key); },
       grade: s => D.grades[s] && D.grades[s].level,
       layout: D.cfg && D.cfg.bg ? { bg: D.cfg.bg } : null,   // 島在哪裡：海上／宇宙／天空
+      placeAt: S.save.placeAt || null,   // PLACEAT_v1 搬到衛星小島的建物
+      placeKeep: isFamily() ? null : (n => ({ hut: n('garden'), book: n('bookstore'), yatai: n('yatai'), hall: n('hall') }))(pl => { const k = keeperOf(pl); return k ? (avText(k.emoji) ? k.emoji + ' ' : '') + k.name : ''; }),   // PLACEAT_v2 合成名牌：建物自己的管理員（文案 278）
       mainIsle: mainOpen() ? { a: -0.5 } : null, onMainIsle: () => go('mainisle'),
       onSelect: s => { showInfo3D(s); mapScroll_('i3dInfo'); }   // MAPSCROLL_v1
     });
@@ -9971,6 +10059,7 @@ function islandSnapshot(withStats) {
     mate: keeperOf('home') ? { name: keeperOf('home').name, emoji: keeperOf('home').emoji } : null,
     diary: diaryPages().filter(dt => S.save['diary:' + dt].shared).slice(-14).map(dt => ({ date: dt, text: S.save['diary:' + dt].text, emoji: S.save['diary:' + dt].emoji || '' })),
     home: h ? Object.assign({ tier: houseTier().key, roof: h.roof, wall: h.wall, name: h.name, noren: h.noren || 'ai', flowers: shownFurniture().includes('flower') }, home3Ctx(false)) : null, rooms, garden: gardenCtx(), book: { name: bookTitle() }, yatai: keeperOf('yatai') ? { name: '島の屋台', season: yataiSeason() } : null, marks: landmarkList().map(m => ({ id: m.id, model: m.model, s: m.s })),
+    placeAt: S.save.placeAt || null,   // PLACEAT_v2 訪客看到的建物位置和她的島一樣
     islets: islets().map(x => { const k = keeperOf(x.key); return { key: x.key, slot: x.slot, style: x.style, name: isletName(x), ic: ISLET_STYLES[x.style].ic, keeper: k ? (avText(k.emoji) ? k.emoji + ' ' : '') + k.name : '' }; }) /* VISITORS_v1：衛星小島（和她自己 mount 3D 的 ctx.islets 同一格式） */ };
   if (withStats) snap.stats = { streakWeeks: D.streak, weekDone: weekDoneCount() };
   return snap;
@@ -11295,6 +11384,7 @@ function viewGuide() {
   ${sec('🏝️', '衛星小島', p('在商店的「🏝️ 經驗值換衛星小島」卡，可以用經驗值換一座衛星小島：挑一種樣子（沙洲小島、松樹岩島、漁港小島、茶園小島、甘蔗田小島）、一個方向，也可以幫它取名字。小島會出現在本島旁邊的海上，用紅色太鼓橋接回來，在 3D 小島上點小島或橋就能過去。') +
     p('第一座 300 點，之後 500、800、1200、1600、2000 點，最多六座。換小島和換島幣用的是同一包「可換的經驗值」：換了之後經驗值總數和島嶼等級都不會變，房子也不會變小，只是用掉的可換的經驗值，就不能再拿去換小島或島幣。') +
     p('每座小島可以請一位你自己設定的管理員（名字、樣子、個性）。第一次去的時候，管理員會先打招呼，之後也會寫話給你。') +
+    p('🏠 本島的植木屋、獨立書店、島の屋台、音樂廳，可以請一間搬到衛星小島上：到小島頁按「請一間搬過來」，選一間就好。功能、等級和你請的管理員（屋台是店主）都跟著過去，本島原來的地方會留一塊小木牌，點它就能到那座小島；在小島頁按「走進植木屋」這樣的按鈕就能進去。一座小島放一間，想搬回來就在小島頁按「搬回原位」，隨時都可以，不用經驗值，也不用島幣。搬過去以後，小島上的樹會往旁邊讓一點位置。音樂廳搬到漁港小島的話，島上的樹會太擠，所以漁港小島放不下音樂廳。') +   // PLACEAT_v2
     p('每座小島的沙灘上有 4 格空地可以種樹（在植木屋種）。讀完的書長出的地標，本島一個街區最多放 ' + MARK_PER_ST + ' 個；放滿以後，新的地標會照讀完的先後長到小島上，每座小島 ' + MARK_PER_ISLE + ' 個。') +
     p('🍵 茶園小島：那天讀完一格國文計畫，茶園會多採 1 份茶葉給你（一天 1 份），可以拿去屋台做料理。') +
     p('🚃 甘蔗田小島：那天讀完一格英文計畫，五分車會載 1 份砂糖或牛奶給你（兩種輪流，一天 1 份），可以拿去屋台做料理。小站的郵筒裡每天有一張英文小知識卡，看看就好，不用作答。') +
@@ -11302,7 +11392,7 @@ function viewGuide() {
     p('🌲 松樹岩島：灰色的岩石上長著彎彎的松樹。那天讀完一格數學計畫，會給你 1 份陶土或檜木（兩種輪流，一天 1 份），可以拿去屋台做料理。石燈籠（準備中）：岩石邊會有 7 盞石燈籠，這週有讀書的每一天都會亮一盞，週一換新的一週。') +
     p('🏖️ 沙洲小島：白沙灘上有一根大漂流木，是看海、發呆的好地方。那天讀完一格自然計畫，會給你 1 份岩鹽或地瓜（兩種輪流，一天 1 份），可以拿去屋台做料理。') +
     p('衛星小島給的素材，都不算進商店收購的上限。') +
-    p('🏠 搬到小島（即將開放，12 月底）：植木屋、獨立書店、島の屋台和音樂廳可以搬一間到小島上住，功能和等級都不變，隨時可以搬回來。'))}
+    '')}   // PLACEAT_v2：舊的「即將開放」段由上面的新段取代（文案 355）
   ${sec('🏮', '島の屋台（素材與料理）', p('首頁上方的 🏮 是碼頭邊的屋台。第一次去要先請一位店主（名字、樣子、個性），他會先跟你打招呼。') +
     p('在首頁把計畫格勾「完成」，那個街區的島民就會塞一個素材給你：國文街區是茶葉、竹葉、紫蘇，英文街區是砂糖、牛奶，數學街區是米、麵粉，自然街區和社會街區照分科給（理化岩鹽、生物地瓜和番茄、地科陶土、歷史檜木、地理昆布和魚、公民布）。每個街區一天最多 3 個。') +
     p('Boss 項目（歷屆、模卷）或某一科這週的計畫全部做完，會拿到稀有素材（抹茶粉、蜂蜜、紅豆、糯米、螢石、柴魚）；燈塔當天漂回來的瓶子都撿過（答錯也算），也會拿到 1 個稀有素材，是那天瓶子最多的那一科的，一樣多的話挑其中一科，一天最多 1 個；同一天裡，國文、英文、數學、自然、社會都有做完的計畫格（自然、社會裡哪一科都算），也會拿到 1 個稀有素材，種類不一定，一天最多 1 個，和別的方式分開算；智慧島每上完一講，老師會送一樣珍品。竹籃裡稀有素材和珍品旁邊的「？」，點一下會告訴你在哪裡、做什麼會拿到。') +
@@ -11323,15 +11413,16 @@ function viewGuide() {
     p('牆上的 📆 日めくり（撕頁日曆）：睡前可以寫今天的一句話或心情，大約 30 字，寫完同住夥伴會回你一個表情；按 ◀ ▶ 可以翻回去看。不寫也沒關係，不會提醒、也沒有獎勵。每一頁預設只有你自己看得到，想給家人看的那頁，在「這一頁給誰看」選人，隨時可以收回。') +
     p('在家裡下面的「🏘️ 去島民家作客」，可以拜訪五位島民的家（3D 小島點一個街區也可以去）。每位島民都有三件最想要的專屬家具，你送的家具會擺在他的客廳，牆壁顏色也可以幫他換。送越多，他越開心。') +
     p('家裡上面有三個分頁：🛋️ 房間（日めくり、喝水、3D 房間、去島民家作客）、🛒 家具店、🏅 收藏（運動獎勵、燈塔和智慧島送的家具、徽章）。') + p('🌬️ 冥想計時：在你的家開始冥想，開始前可以選時間到了輕輕響一聲。每 25 分鐘一朵蓮花 🪷 +10 綠點，同一天分幾次也會加起來算；忘了按也可以補記。你在「誰看得到什麼」為哪位家人打開了「計畫和讀書紀錄」，那位家人也看得到冥想的分鐘數。') + p('🌙 <b>晚安熄燈</b>：家裡有同住的夥伴的話，晚上 9 點半到清晨 4 點回家時，夥伴會問「今天先到這裡？」。按「熄燈」，房間的燈會慢慢暗下來，夥伴跟你說晚安，點一下畫面就回到小島；按「再待一下」，今晚就不再問。一個晚上只問一次，不記時間、不算天數。') + p('🧹 <b>每週一件家事</b>：這週還沒選的話，回家時夥伴會問「這週要不要幫家裡做一件事？」，6 件挑一件，也可以按「這週不用」。做好了自己按「✓ 做好了」，🌱 +10 綠點，一週算一次。週日前沒勾也沒關係，過了週日就會自己收起來，下週再問。家人本來看不到。做好了按「📨 告訴家人」選人，那位家人的島上才會出現；這週之內都可以收回。12/16～12/22、寒假合宿期間和 4/16 起到會考不會問。') /* GUIDE_SYNC_v1 */ + p('「房間」最下面有 🧥 衣櫃，收著你買和做的衣物，說明在「衣物」那一節。'))}
-  ${sec('⏱️', '運動計時', p('到海邊步道按「🏃 出發！」開始，回來按「🏁 回來了」。中途可以按「☕ 休息一下」，休息的時間不算。') + p('每運動 ' + MOVE_STEP + ' 分鐘留下一個足あと 👣，+' + MOVE_GREEN + ' 綠點，動多久都算；綠點可以去植木屋種樹。運動計時不給經驗值和島幣。') + p('一次運動滿 ' + MOVE_STAMP + ' 分鐘，會自動幫你蓋今天的章。一次最多算 ' + MOVE_MAX + ' 分鐘，忘了按「回來了」可以把結束時間改早一點。讀書計時和運動計時一次只能開一個。') + p('沒帶手機（體育課、校隊練習）也沒關係，照樣按「今天運動了」蓋章，只是沒有綠點。') + p('運動計時結束的時候，可以選動了什麼、感覺怎麼樣，也可以都不選。感覺在 App 裡只有你自己看得到；動了什麼，你在「誰看得到什麼」把「計畫和讀書紀錄」分享給誰，誰就看得到。週六、日，海邊步道的管理員會說這週動了什麼；每月第一個週末，會說說上個月的樣子。') + p('🎼 藝文活動也算：到「音樂廳」選「🎻 練習、上課」「🎫 聽音樂會、看展演」「🥁 樂團排練」或「🎨 畫畫、書法、創作」開始計時，每 ' + MOVE_STEP + ' 分鐘一個音符 🎵，+' + MOVE_GREEN + ' 綠點，多久都算，不用證明。藝文計時不會蓋運動的章，運動和藝文一次只能開一個計時。') + p('一週藝文計時滿 ' + ART_WEEK_MIN + ' 分鐘就算一週，累積幾週就解鎖藝文家具，不用島幣，拿到的也不會收回：') +
+  ${sec('⏱️', '運動計時', p('到運動健康頁按「🏃 出發！」開始，回來按「🏁 回來了」。中途可以按「☕ 休息一下」，休息的時間不算。') + p('每運動 ' + MOVE_STEP + ' 分鐘留下一個足あと 👣，+' + MOVE_GREEN + ' 綠點，動多久都算；綠點可以去植木屋種樹。運動計時不給經驗值和島幣。') + p('一次運動滿 ' + MOVE_STAMP + ' 分鐘，會自動幫你蓋今天的章。一次最多算 ' + MOVE_MAX + ' 分鐘，忘了按「回來了」可以把結束時間改早一點。讀書計時和運動計時一次只能開一個。') + p('沒帶手機（體育課、校隊練習）也沒關係，照樣按「今天運動了」蓋章，只是沒有綠點。') + p('運動計時結束的時候，可以選動了什麼、感覺怎麼樣，也可以都不選。感覺在 App 裡只有你自己看得到；動了什麼，你在「誰看得到什麼」把「計畫和讀書紀錄」分享給誰，誰就看得到。週六、日，海邊步道的管理員會說這週動了什麼；每月第一個週末，會說說上個月的樣子。') + p('🎼 藝文活動也算：到「音樂廳」選「🎻 練習、上課」「🎫 聽音樂會、看展演」「🥁 樂團排練」或「🎨 畫畫、書法、創作」開始計時，每 ' + MOVE_STEP + ' 分鐘一個音符 🎵，+' + MOVE_GREEN + ' 綠點，多久都算，不用證明。藝文計時不會蓋運動的章，運動和藝文一次只能開一個計時。') + p('一週藝文計時滿 ' + ART_WEEK_MIN + ' 分鐘就算一週，累積幾週就解鎖藝文家具，不用島幣，拿到的也不會收回：') +
     `<table><tr><th>累積週數</th><th>解鎖的家具</th></tr>${ART_REWARDS.map(r => `<tr><td>${r.weeks} 週</td><td>${r.ic} ${esc(r.name)}</td></tr>`).join('')}</table>` + p('音樂廳在 3D 小島碼頭廣場的正前方，這週有來計時，晚上大玻璃會亮。') + p('忘了按也可以在卡片下面「補記一筆」，藝文、閱讀計時也一樣。') /* GUIDE_SYNC_v1 */)}
   ${sec('💊', '吃藥', p('首頁「今日のおつとめ」有一行「💊 吃藥」。早上和晚上各有一段時間（一開始是早上 7～10 點、晚上 7～10 點，可以自己改），這段時間打開小島，它會問一聲；吃了就按一下。時間過了也可以補勾，按錯再按一次就取消。補勾只是補記；忘了吃要不要補吃，請照醫師或藥師說的做。') + p('到了你設的提醒時間還沒勾，每一頁最上面會出現一條小提醒；按「我吃了」就記下，按「今天不用」，這個時段今天就不再出現。提醒從幾點開始，可以在吃藥的設定裡選。') + p('這裡不給綠點、島幣或經驗值，也不算連續天數，只是幫你記得。小島沒打開不會叫你，要準時提醒，可以用手機鬧鐘，或在設定裡按「📅 加到 Google 日曆」。') + p('只記有沒有勾、幾點勾的，不記吃什麼藥，也不會送給 AI。預設只有你自己看得到；想讓爸爸看到，可以在設定裡打開，隨時可以關。'))}
   ${sec('🥤', '喝水', p('在「我的家」的喝水卡按 +100cc、+250cc 或 +500cc，喝了多少就記多少。每 ' + WATER_CUP + 'cc（大約一杯）+' + WATER_GREEN + ' 🌱 綠點。') + p('一天最多算 ' + WATER_CAP + 'cc 的綠點，再喝還是可以記，只是不加綠點，水不是喝越多越好。' + WATER_WIN + ' 分鐘內最多記 ' + WATER_MAX + 'cc，按錯了可以按 ✕ 刪掉今天的那筆。') + p('喝水的紀錄只有你自己看得到，家人和訪客都看不到。'))}
-  ${sec('🏃', '運動集章卡', p('首頁「今日のおつとめ」的「🏃 運動」那一行，或海邊步道頁的集章卡，就像暑假的早操集章卡：今天有運動，就按「🏃 今天運動了！」蓋一章（一天一章，按錯了可以取消）。拍計畫本時，寫了「運動」又打勾的日子也會自動蓋章。') +
+  ${sec('🏃', '運動集章卡', p('首頁「今日のおつとめ」的「🏃 運動」那一行，或運動健康頁的集章卡，就像暑假的早操集章卡：今天有運動，就按「🏃 今天運動了！」蓋一章（一天一章，按錯了可以取消）。拍計畫本時，寫了「運動」又打勾的日子也會自動蓋章。') +
     p('每蓋一章 +5 經驗值，島的海邊會多鋪一段木棧道，每三章多一盞燈籠。一週（週一到週日）集滿 3 章，🪙 +3。') +
     `<table><tr><th>連續達標</th><th>解鎖的家具</th></tr>${EX_REWARDS.map(r => `<tr><td>${r.weeks} 週</td><td>${r.ic} ${esc(r.name)}</td></tr>`).join('')}<tr><td>會考那週（5/10～5/16）也達標、連續沒斷</td><td>${EX_MEDAL.ic} ${EX_MEDAL.name}（金牌，掛在你的家）</td></tr></table>` +
-    p('點運動那一行的「去海邊步道」，就是步道自己的頁面。步道可以有自己的管理員：在集章卡下面按「幫步道找一位陪跑夥伴」，取名字、選樣子（也可以上傳自己畫的圖或照片）、寫個性，他每天會用自己的口吻跟你聊運動。燈塔的守燈人、植木屋的管理員也一樣可以上傳圖片。第一次見面時，他會先跟你打招呼，說明步道怎麼玩。') +
-    p('斷掉了也沒關係：拿到的家具都會留著，重新累積就好。解鎖的家具在「我的家」的家具店最下面，可以擺出來。'))}
+    p('點運動那一行的「去運動健康」，就是運動健康頁。步道可以有自己的管理員：在集章卡下面按「幫步道找一位陪跑夥伴」，取名字、選樣子（也可以上傳自己畫的圖或照片）、寫個性，他每天會用自己的口吻跟你聊運動。燈塔的守燈人、植木屋的管理員也一樣可以上傳圖片。第一次見面時，他會先跟你打招呼，說明步道怎麼玩。') +
+    p('斷掉了也沒關係：拿到的家具都會留著，重新累積就好。解鎖的家具在「我的家」的家具店最下面，可以擺出來。') +
+    p(ownMode() ? '🗒️ 生活小紀錄：運動健康頁的集章卡下面，有你開著的睡眠、喝水、吃藥和身體測量的入口，點一下就到原本的畫面。' : '🗒️ 生活小紀錄：運動健康頁的集章卡下面，有你開著的睡眠、喝水、吃藥的入口，點一下就到原本的畫面。'))}
   ${sec('⛵', '紙船碼頭（紙本檢討）', p('寫完紙本考卷或練習、檢討完錯題，點首頁「今日のおつとめ」的「⛵ 紙本檢討」（或燈塔的小碼頭）放一艘船。選這次檢討了哪幾科，寫一句今天最大的收穫就好，大約 30 秒。想多記一點，可以填每科錯幾題、錯的原因，跳過也一樣有島幣。') +
     p('自己檢討是 ⛵ 紙船；爸爸陪你檢討是 🚢 親子船，要請爸爸在你的手機上蓋章。第一科 🪙 2 枚＋20 經驗值，每多一科再 +1 枚，一次最多 4 枚。紙船和親子船每天各算一次。'))}
   ${sec('🗼', '燈塔（錯題的漂流瓶）', p('島的岬角上有一座燈塔。第一次去的時候先幫它取名字，再請一位守燈人：取名字、選樣子、寫個性，他每天會用自己的口吻跟你說話。首頁「今日のおつとめ」的「🍶 漂流瓶」或 3D 小島上的燈塔都能進去。') +
@@ -11354,7 +11445,7 @@ function viewGuide() {
     p('燈塔最上面有一列樓層：1F 是燈塔海灘（撿瓶子）、2F 是航海日誌（一週一頁，按「上一週」可以往前翻；切到「月末繪卷」看一整個月，每週達成率和一路走來的紀錄也在這裡；按「看那一週的島」可以看那一週的小島）、3F 是燈室，旁邊是紙船停靠的小碼頭，按一下就過去。還在海上漂的瓶子、放走的燈籠和燈籠送的家具平常收起來，點標題才打開。') +
     p('👀 <b>再看一眼</b>：變成燈籠的題會當老朋友漂回來；那時沒答到的，會列在燈室的「再看一眼」，最多 5 題。燈籠不會變回瓶子，一週後會再漂回來，答到了就不再列。') +
     p('📷 <b>收這場的錯題</b>：記完 Boss 戰，只要有一科不是 A++，會問你要不要把這場的錯題拍照收進燈塔海灘；按「先不用」就回小島。') +
-    p('🔭 <b>燈室</b>（燈塔頂樓）：五張卡。①「大家會、你還沒會」：全國 60% 以上考生答對、你答錯、還沒變成燈籠的考古題，先列 3 題（可以按「看全部」），點了打開瓶子。②「補好的題」：最近 12 週累積的燈籠數，只會往上；點某一週，看那週亮了哪幾盞（只列科目和單元）。③「跟一開始的自己比」：每一科做過的考古題，一開始和最近各一批的答對率，灰線是同一批題的全國平均，一科做滿 10 題才會顯示。④「時間花在哪裡」：最近 4 週有用計時器的分鐘、計畫完成點數、做過的考古題數。⑤「最常錯的原因」：漂流瓶和紙船填的錯因合計，滿 10 題才算比例；最上面是最近 8 週每週答錯的題是哪一種原因，有點猜答對的不算。③④⑤和「已補強」平常收起來，點標題才打開。燈室不加分也不扣分。你在「誰看得到什麼」選了的家人看得到這五張卡；「最常錯的原因」給家人看時，只算你在瓶子上選了那位家人的題。瓶子上寫的原因和那一句話，也要在瓶子上選人才看得到。') +
+    p('🔭 <b>燈室</b>（燈塔頂樓）：五張卡。①「大家會、你還沒會」：全國 60% 以上考生答對、你答錯、還沒變成燈籠的考古題，先列 3 題（可以按「看全部」），點了打開瓶子。②「補好的題」：最近 12 週累積的燈籠數，只會往上；點某一週，看那週亮了哪幾盞（只列科目和單元）。③「跟一開始的自己比」：每一科做過的考古題，一開始和最近各一批的答對率，灰線是同一批題的全國平均，一科做滿 10 題才會顯示。④「時間花在哪裡」：最近 4 週有用計時器的分鐘、計畫完成格數、做過的考古題數。⑤「最常錯的原因」：漂流瓶和紙船填的錯因合計，滿 10 題才算比例；最上面是最近 8 週每週答錯的題是哪一種原因，有點猜答對的不算。③④⑤和「已補強」平常收起來，點標題才打開。燈室不加分也不扣分。你在「誰看得到什麼」選了的家人看得到這五張卡；「最常錯的原因」給家人看時，只算你在瓶子上選了那位家人的題。瓶子上寫的原因和那一句話，也要在瓶子上選人才看得到。') +
     p('🧭 <b>燈室的學習顧問（AI）</b>：燈室可以請一位學習顧問（AI），名字、樣子、個性由你決定，名字後面一律加「（AI）」。學習顧問看得到你在計畫頁按「給學習顧問（AI）看」交出去的計畫，還有爸爸給的每週檢討和大考成績；日めくり、瓶子上寫的話看不到。爸爸跟學習顧問討論完，會把下週的建議貼在燈室的「下週的航線」，「學習顧問（AI）的建議」和「爸爸的話」分開放。只是建議，不打勾、不算分數，要不要照做由你決定。這些建議預設只有你看得到；你在「誰看得到什麼」選了誰，誰才看得到。爸爸沒被選也能把建議貼給你，只是看不到你的航線。不想要的時候，按「請學習顧問先休息」就會收起來，想再聽的時候再請回來。') +
     p('🏷️ <b>解說的來源標籤</b>：📜 心測中心＝官方的題目、答案和全國答對率；📘 課本觀念＝AI 指出這題用到的觀念；📖 島上題庫＝故事任務寫好的題目；🤖 AI 推論＝AI 自己推的解題步驟，可能會錯。覺得題目或解說怪怪的，按題目下面的「📨 跟' + GUARDIAN_ + '說這題」：可以回報好像有錯，也可以選「🙋 一起檢討」，把想問的題排進下次跟' + GUARDIAN_ + '一起看。') + p('等一起檢討的題，會列在燈塔一樓。' + GUARDIAN_ + '回覆以後，おつとめ板會多一行提醒，回覆也會出現在那一題下面。') + p('⚓ 航路：每一次模考和會考都是一個港。模考前一天晚上，首頁會出現「🌙 出航前夜」小卡，想的話寫兩句給明天的自己；考完可以寫歸港三句。按「確認這週」以後，那一週也會多三句整理（只有數字和名稱）。寫的內容在 App 裡只有你自己看得到。') + p('📷 拍錯題的確認畫面有一排按鈕可以選這題從哪裡來：模考、學校卷、講義、3688、考古題、其他；選了模考可以再選是哪一次，不選也沒關係。漂流瓶上會寫來源。') /* GUIDE_SYNC_v1 */)}
   ${sec('🍁', '二十四節氣', p('整座島會跟著節氣換季：立春到清明櫻花慢慢開、花瓣飄落；芒種到小暑的夜晚有螢火蟲；寒露到立冬楓葉轉紅、紅葉飄下；冬天換上深綠的冬裝。右上角會顯示今天的節氣，嚮導打招呼時也可能聊到。'))}
@@ -11389,7 +11480,7 @@ function viewGuide() {
     p('飛船屋可以請一位管理員：名字、樣子、個性都由你決定，他會幫你開飛船，每天跟你說一句話。') +
     p('一位老師的第一本書蓋滿 13 個章，老師會送一件畢業禮物到你家：孔明的羽扇、小苗的檜木湯桶、阿律的打字機、愛因斯坦的航海望遠鏡、怡容的木頭講桌、瞇的紅色安全燈、郭哥的瑜珈墊。不用島幣，在「我的家」的家具店最下面可以擺出來。') + p('四位老師的上冊 13 講上完，會接著上下冊，孔明的下冊是《三十六計》；下冊蓋滿 13 個章，老師會再送一件畢業禮物。') + p('交完筆記、老師回了以後，可以再回老師一句，老師會再回你；不回也沒關係。') + p('🎒 碼頭的「你的生活」小卡：勾幾個你常碰到的生活場景，「搬到你的生活」那一步會換成比較貼近你的情境，也可以按「換個情境看看」。勾了什麼在 App 裡只有你自己看得到。') + p('渡船屋旁邊有一塊歡迎黑板，歡迎詞可以自己改。') /* GUIDE_SYNC_v1 */) : ''}
   ${sec('⛰️', '核心主島', p('遠方天上浮著的那座島就是主島，在 3D 小島點它就能搭飛船過去（清單模式在「去島上走走」點 ⛰️ 主島）。去主島不用每天去，想逛就逛。') + p('🎈 飛船碼頭：沙沙船長會先跟你打招呼，每天說一則世界各地的小知識。碼頭和聚會所靠近一點看，會多出木板、欄杆、柱子這些小細節。') + p('🏔️ 玉山聚會所：阿台婆婆那裡有家人的公告和今天的節氣。按「📚 山海筆記」可以讀用台灣的颱風、地震、特有種和潮汐說課本觀念的卡片，只是讀讀看，不加分。聚會所也有「今年的航程」：從一模到會考排成一條航線，日子到了港口的燈就亮起來，只有日期、沒有成績。') + p('🧮 交易所：阿黛阿嬤把在銀行看過的帳寫成「阿嬤的帳本」，有利息、存錢、風險這些理財觀念，還有一個小算盤可以自己算算看。也打得開「我的島幣帳本」。') + p('⛩️ 媽祖廟、教會：點建物可以翻故事卡，每張底下有一題「你來選」，只是想想看，不計分。') + p('✉️ 幫島民一個小忙：名牌上有信封的那位島民，今天有事想拜託你。點那位島民就看得到，接了、做完寫一句，會收到 1 個素材。寫的那一句在 App 裡只有你自己看得到；不想接，按「下次吧」就好。'))} /* GUIDE_SYNC_v1 */
-  ${sec('✍️', '巷口的助教', p('🍍 作文值班室（國文街區的巷口）：鳳梨刀開了一門《文學的力量》，一共 12 講，一週一講。看完不用寫一句，按「📌 我記下了」就蓋章。週日還有「週日寫一段」：挑一個題目，先看材料、列素材，再到紙上寫一段，App 幫你計時；寫好勾一勾自我檢查、留一句話。素材本在 App 裡只有你自己看得到。每次寫的紀錄，想給家人看的話，可以一則一則選要給誰；家人只看得到日期、題目、開頭的寫法、你勾的項目和留的那一句，看不到素材。') + p('➗ 數學研究室（數學街區的巷口）：魏老的《再探數學的奧祕》，11/18 開第一講，之後大多是週三開一講。每講最後有一題挑戰題，提示和解答自己決定要不要看，看了也不會被記下來。家人看得到你上過哪幾講的課頁，看不到挑戰題。') + p('每講蓋章後，可以再試魏老給的兩題原題。答錯的題可以按「🍶 放進漂流瓶」：會算一題當天的挑戰題，過幾天會漂回來再練，爸爸看得到。沒放進瓶子的題不會記下來，也不算點數。'))} /* GUIDE_SYNC_v1 */
+  ${sec('✍️', '巷口的助教', p('🍍 作文值班室（國文街區的巷口）：鳳梨刀開了一門《文學的力量》，一共 12 講，一週一講。看完不用寫一句，按「📌 我記下了」就蓋章。週日還有「週日寫一段」：挑一個題目，先看材料、列素材，再到紙上寫一段，App 幫你計時；寫好勾一勾自我檢查、留一句話。素材本在 App 裡只有你自己看得到。每次寫的紀錄，想給家人看的話，可以一則一則選要給誰；家人只看得到日期、題目、開頭的寫法、你勾的項目和留的那一句，看不到素材。') + p('➗ 數學研究室（數學街區的巷口）：魏老的《再探數學的奧祕》，11/18 開第一講，之後大多是週三開一講。每講最後有一題挑戰題，提示和解答自己決定要不要看，看了也不會被記下來。家人看得到你上過哪幾講的課頁，看不到挑戰題。') + p('每講蓋章後，可以再試魏老給的兩題原題。答錯的題可以按「🍶 放進漂流瓶」：會算一題當天的挑戰題，過幾天會漂回來再練，' + GUARDIAN_ + '看得到。沒放進瓶子的題不會記下來，也不算在當天的挑戰題裡。'))} /* GUIDE_SYNC_v1 */
   ${sec('👋', '每天的招呼', p(`每天第一次打開小島，${esc(g.name)}會先跟你打招呼，可能會聊到今天星期幾、台北的天氣或節日。按下按鈕就會進到小島。`))}
   ${sec('📮', '島民的訊息和每日新聞', p('每天第一次打開小島，五位島民會各寫一則訊息給你，語氣跟你幫他設定的個性一樣。有的會跟你聊節氣、天氣和生活小事，有的會關心你；很久沒去找他，他會說想你。想讓他換個說話方式，到「⚙️ 更多 → 修改島嶼設定」改他的個性或說話方式。島民家裡的道謝和島上消息，也是島民每天照自己的口吻寫的。') +
     p('這些信和新聞都在首頁嚮導那張卡的「📰 回覧板」，點開就看得到；以前的信收在「我的家」的 📬 信箱。') +
