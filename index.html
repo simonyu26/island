@@ -752,12 +752,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.79.3';
+const APP_VERSION = '2.52.79.4';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.79.4', date: '2026-12-20', minor: true, items: ['🔧 存檔修正：有一筆資料存不進去時，不再卡住後面的勾選和計時；會跳出提示說明是哪裡沒存到。'] },
   { v: '2.52.79.3', date: '2026-12-21', fam: true, guide: ['島の屋台（素材與料理）'], items: ['🍱 家人自己的島：屋台做好的料理，可以送給島民或智慧島的老師了。點一道料理，再點要送的人，每位一天收一份。', '🏝️ 家人自己的島：從自己的島去看別人的島時，3D 小島有時打不開，已經修好了；關係圖裡用 🐢 當頭像的島民，也不會再顯示成空白圓圈。'] },
   { v: '2.52.79.2', date: '2026-12-21', fam: true, minor: true, items: ['📔 家人自己的島：「更多」最上面多了「絆の手帖」的入口，可以看你和島上每位島民的交情。'] },
   { v: '2.52.79.1', date: '2026-12-21', fam: true, guide: ['無'], items: ['↩️ 睡眠、身體測量，還有從「生活小紀錄」點進去的喝水頁，上面多了兩顆鈕：「← 回上一頁」回到剛剛那一頁，「回到小島 🏝️」直接回首頁。', '🏮 修好家人島屋台頁最下面多出一行奇怪文字的問題。'] },
@@ -1028,12 +1029,13 @@ async function call(fn, ...args) {
   } catch (e) {
     throw new Error('連不上小島伺服器，檢查一下網路再試一次');
   }
-  const j = await res.json();
+  let j;   // SYNC_ERR_v1：伺服器回的不是 JSON（逾時、額度頁）也算連線問題，會重送
+  try { j = await res.json(); } catch (e) { throw new Error('小島伺服器暫時沒回應，稍後再試'); }
   if (PERF && j && j.bv) { PERF.bv = String(j.bv).slice(0, 24); perfShow(); }   // BACKEND_VER_v1
   if (t0 != null && pfn === 'getWeather') { PERF.wx = performance.now() - t0; perfShow(); }   // PERF_PROBE_v1
   else if (t0 != null) { PERF.gs = performance.now() - t0; PERF.n = (PERF.n || 0) + 1; perfShow(); }
   if (j.error === 'unauthorized') { store.del('islandToken'); showPair('配對碼不對或已經更換，請重新輸入'); throw new Error('需要重新配對'); }
-  if (j.error) throw new Error(j.error);
+  if (j.error) { const er = new Error(j.error); er.app = true; throw er; }   // SYNC_ERR_v1：後端拒絕（資料問題），重送也不會過
   if (j.result && j.result.weeks) store.set('islandCache', JSON.stringify(j.result));
   return j.result;
 }
@@ -8289,22 +8291,36 @@ async function doFlush() {
   const jobs = Object.entries(pending);
   if (!jobs.length) return;
   jobs.forEach(([k]) => delete pending[k]);
-  let sent = 0;   // MILK_FIX_v1：送成功的不再重送
+  let sent = 0, st = null, bad = 0;   // MILK_FIX_v1：送成功的不再重送
   try {
-    let st = null;
-    for (const [, j] of jobs) { st = await call(j.fn, ...j.args); sent++; }
-    const mine = S.save;
-    S = st;
-    Object.keys(pending).forEach(k => S.save[k] = mine[k]);   // 送出後又改的部分，以畫面上的為準
-    D = derive(S);
-    setSync(Object.keys(pending).length ? '同步中…' : '✓ 已存到試算表');
-    softRender();
+    for (const [k, j] of jobs) {
+      try { st = await call(j.fn, ...j.args); }
+      catch (e) {
+        if (!e.app) throw e;
+        // SYNC_ERR_v1：後端拒絕的這一筆不再重送、不擋後面的；原因記下來並告訴她
+        bad++; syncErrLog(k, j.fn, e.message); toast('有一筆沒存到：' + e.message);
+      }
+      sent++;
+    }
   } catch (e) {
     jobs.slice(sent).forEach(([k, j]) => { if (!pending[k]) pending[k] = j; });
-    setSync('⚠️ 還沒存到，稍後重試');
+    if (st) syncApply(st);
+    setSync('⚠️ 還沒存到（' + Object.keys(pending).length + ' 筆），稍後重試');
     clearTimeout(syncTimer); syncTimer = setTimeout(() => flush().catch(() => {}), 8000);
     throw e;
   }
+  if (st) syncApply(st);
+  setSync(Object.keys(pending).length ? '同步中…' : bad ? '⚠️ 有 ' + bad + ' 筆沒存到，原因見上方提示' : '✓ 已存到試算表');
+  softRender();
+}
+function syncApply(st) {
+  const mine = S.save;
+  S = st;
+  Object.keys(pending).forEach(k => S.save[k] = mine[k]);   // 送出後又改的部分，以畫面上的為準
+  D = derive(S);
+}
+function syncErrLog(key, fn, msg) {   // SYNC_ERR_v1：最近 20 筆後端拒絕的紀錄，只存在這支手機
+  try { const a = JSON.parse(localStorage.getItem('syncErr') || '[]'); a.push({ key, fn, msg: String(msg).slice(0, 200), at: new Date().toISOString() }); localStorage.setItem('syncErr', JSON.stringify(a.slice(-20))); } catch (e) {}
 }
 function setSync(t) { syncState = t; document.querySelectorAll('.syncState').forEach(el => el.textContent = t); }
 let syncState = '';
