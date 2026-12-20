@@ -217,6 +217,7 @@
 
   let renderer, scene, camera, controls, clock, ctx, container;
   let root, buildLayer, linkLayer, plates = {}, anchors = {}, popping = [];
+  let plateLayer = null, plateOff = '';   // FAM3D_REMOUNT_v1：地板、錨點照哪一組 layout.off 建的
   let running = false, signature = '', weekIdx = null;
   // 家人島（做法 B）：ctx.layout 決定靜態版面；沒傳就是她的島，和以前完全一樣
   const LY = () => (ctx && ctx.layout) || {};
@@ -655,6 +656,30 @@
     return out;
   }
 
+  // FAM3D_REMOUNT_v1：地板、頭像錨點、台座、小巷分隔線；每次 mount 發現 layout.off 和上次建的不同就重建（家人互訪：自己的島和別人的島開的區不一樣）
+  function buildPlates() {
+    if (plateLayer) { const old = new Set(Object.keys(plates).map(k => plates[k])); popping = popping.filter(q => !old.has(q.m)); root.remove(plateLayer); drop(plateLayer); }
+    plateLayer = new THREE.Group(); root.add(plateLayer);
+    plates = {}; anchors = {};
+    SUBJECTS.forEach((s, i) => {
+      const c = districtPos(i);
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.75, 0.3, 6), std(isOff(s) ? P1C.suna_84_2 : PLATE[s]));
+      plate.position.set(c.x, 0.2, c.z); if (!isOff(s)) plate.userData.subject = s; plateLayer.add(plate); plates[s] = plate;
+      if (isOff(s)) return;   // 家人島還沒用到的區：只有一塊空地
+      if (laneOf(s) && !famLanes()) {           // 三條小巷的分隔線
+        for (let k = 0; k < 3; k++) {
+          const a = -Math.PI / 2 + k * (Math.PI * 2 / 3) + Math.PI / 3;
+          const line = new THREE.Mesh(bx(2.5, 0.04, 0.08), std(P1C.white_100));
+          line.position.set(c.x + Math.cos(a) * 2.25, 0.37, c.z + Math.sin(a) * 2.25); line.rotation.y = -a; plateLayer.add(line);
+        }
+      }
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.5, 12), std(P1C.kinari_97_5));
+      ped.position.set(c.x, 0.6, c.z); ped.userData.subject = s; plateLayer.add(ped);
+      anchors[s] = new THREE.Vector3(c.x, 2.0, c.z);
+    });
+    plateOff = JSON.stringify(LY().off || []);
+  }
+
   function buildStatic() {
     scene = new THREE.Scene();
     scene.background = new THREE.Color(P1C.umi_91);
@@ -680,23 +705,7 @@
     const grass = new THREE.Mesh(new THREE.CylinderGeometry(13, 13.4, 0.5, 40), grassMat); grass.position.y = -0.05; root.add(grass);
     floatBg = null;
 
-    plates = {}; anchors = {};
-    SUBJECTS.forEach((s, i) => {
-      const c = districtPos(i);
-      const plate = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.75, 0.3, 6), std(isOff(s) ? P1C.suna_84_2 : PLATE[s]));
-      plate.position.set(c.x, 0.2, c.z); if (!isOff(s)) plate.userData.subject = s; root.add(plate); plates[s] = plate;
-      if (isOff(s)) return;   // 家人島還沒用到的區：只有一塊空地
-      if (laneOf(s) && !famLanes()) {           // 三條小巷的分隔線
-        for (let k = 0; k < 3; k++) {
-          const a = -Math.PI / 2 + k * (Math.PI * 2 / 3) + Math.PI / 3;
-          const line = new THREE.Mesh(bx(2.5, 0.04, 0.08), std(P1C.white_100));
-          line.position.set(c.x + Math.cos(a) * 2.25, 0.37, c.z + Math.sin(a) * 2.25); line.rotation.y = -a; root.add(line);
-        }
-      }
-      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 0.5, 12), std(P1C.kinari_97_5));
-      ped.position.set(c.x, 0.6, c.z); ped.userData.subject = s; root.add(ped);
-      anchors[s] = new THREE.Vector3(c.x, 2.0, c.z);
-    });
+    buildPlates();   // FAM3D_REMOUNT_v1
 
     // 樹（固定亂數，每次都長在同樣的位置）
     const rand = rng(20270515);
@@ -2798,6 +2807,7 @@ function isletTreeAt(it, k, placeAt) {   // 小島 it（slot、style、key）第
       buildStatic();
       if (window.FpsGuard) guard = FpsGuard.create({ renderer, hasShadow: HQ, shadows: on => { shadowOn = on; sun.castShadow = HQ && on; shadowDirty = true; } });
     }
+    if (plateOff !== JSON.stringify(LY().off || [])) { buildPlates(); clearLayer(buildLayer); signature = ''; selected = null; }   // FAM3D_REMOUNT_v1：換了一座開的區不同的島
     setEnvironment(envNow);
     if (ctx.season && ctx.season !== seasonNow) setSeason(ctx.season);
     if (ctx.mainIsle && !mainIsle) buildMainIsle();
@@ -2842,5 +2852,5 @@ function isletTreeAt(it, k, placeAt) {   // 小島 it（slot、style、key）第
   // 12/10 搬建物的介面（PLACE_PICK_v1）：placeAnchor(key, arg) 回傳那個地方的錨點 group；只改它的 position／rotation.y，改完呼叫 placesMoved()
   function placeAnchor(key, arg) { const t = tags.find(x => x.key === key && (arg == null || x.arg === arg)); return t ? t.anchor : null; }
   function placesMoved() { scene.updateMatrixWorld(true); tagDirty = true; placeDeclutter.mark(); }
-  window.Island3D = { __cam(x, y, z, tx, ty, tz) { controls.enableDamping = false; camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); camera.updateMatrixWorld(); renderer.render(scene, camera); }, __isle: (s, x, z) => isleXZ(ISLET_A[s], x, z), HQ, walkPos: (s, t) => walkPos(s, t), walkState, carryState, mount, tagsAt, flying: () => !!flyAnim, placeAnchor, placesMoved, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
+  window.Island3D = { __plates: () => ({ off: plateOff, anchors: Object.keys(anchors), plates: Object.keys(plates), color: Object.keys(plates).reduce((o, k) => { o[k] = plates[k].material.color.getHexString(); return o; }, {}), layers: root.children.filter(c => c === plateLayer).length }), __cam(x, y, z, tx, ty, tz) { controls.enableDamping = false; camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); camera.updateMatrixWorld(); renderer.render(scene, camera); }, __isle: (s, x, z) => isleXZ(ISLET_A[s], x, z), HQ, walkPos: (s, t) => walkPos(s, t), walkState, carryState, mount, tagsAt, flying: () => !!flyAnim, placeAnchor, placesMoved, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
 })();
