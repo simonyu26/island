@@ -31,7 +31,7 @@
   const core = { FIELDS, points, csv };
   if (typeof module !== 'undefined' && module.exports) { module.exports = core; return; }
 
-  const CSS = `.bdy-grid{display:flex;flex-wrap:wrap;gap:8px}.bdy-grid>div{width:94px}.bdy-grid input{width:100%;height:44px}`;
+  const CSS = `.bdy-grid{display:flex;flex-wrap:wrap;gap:8px}.bdy-grid>div{width:94px}.bdy-grid input{width:100%;height:44px}/* BODY_FIX_A_v1：選項三態自己帶（睡眠頁才有的 .slp-ch 沒先載入時，選項會是預設的深色） */.slp-chips{display:flex;flex-wrap:wrap;gap:8px}.slp-ch{white-space:nowrap;min-height:44px;padding:0 10px;border-radius:12px;background:var(--washi,#fffdf8);color:var(--ink);border:1px solid var(--line-strong,#5f5a55);font-weight:400}.slp-ch.on{background:var(--plum-light);color:var(--plum);border:2px solid var(--plum);font-weight:700}.slp-ch.on::before{content:"✓ "}`;
   function injectCss() { if (document.getElementById('bdy-css')) return; const s = document.createElement('style'); s.id = 'bdy-css'; s.textContent = CSS; document.head.appendChild(s); }
   const fields = () => ((S.save.bodyCfg && S.save.bodyCfg.fields) || ['w']).filter(f => NAME[f]);
   let draft = {}, view = null, picking = false;
@@ -53,7 +53,7 @@
       const vs = pts.map(p => p.v), lo = Math.floor(Math.min(...vs) - 1), hi = Math.ceil(Math.max(...vs) + 1);
       const line = root.SleepMod && SleepMod.core.svgLine;
       h += fs.length > 1   // 美術 12/10：只有一項時不做選擇鈕，改小標題；圖與鈕之間留 8px
-        ? `<label style="font-weight:700;color:var(--ink)">變化</label><div class="slp-chips" style="margin-bottom:8px">${fs.map(f => `<button class="slp-ch${f === view ? ' on' : ''}" style="flex:1" onclick="BodyMod.view('${f}')">${NAME[f]}</button>`).join('')}</div>`
+        ? `<label style="font-weight:700;color:var(--ink)">變化</label><div class="slp-chips" style="margin-bottom:8px">${fs.map(f => `<button class="slp-ch${f === view ? ' on' : ''}" onclick="BodyMod.view('${f}')">${NAME[f]}</button>`).join('')}</div>`
         : `<label style="font-weight:700;color:var(--ink);margin-bottom:8px">變化：${NAME[view]}</label>`;
       h += `${line ? line(pts, { lo, hi, step: Math.max(1, Math.ceil((hi - lo) / 3)), dots: pts.length <= 40, h: 140 }) : ''}<div class="muted">只跟自己的過去比。</div>`;
     }
