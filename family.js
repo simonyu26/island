@@ -518,7 +518,7 @@
   // ---------- 島の屋台（爸爸 10/28：姐姐開島時就有）：她的屋台，換成家人的字；素材照她的規則，不能買、不能賣 ----------
   KEEP_PLACE.push('yatai'); OWN_TABS.push('yatai');
   if (OWN_FNS.indexOf('saveCraft') < 0) OWN_FNS.push('saveCraft');
-  PLACES.yatai = Object.assign({}, PLACES.yatai, { about: ['每完成一個項目，那個方向的島民會塞一個素材給你（每個方向一天最多 3 個）', '某個方向這週排的項目全部做完，會拿到稀有素材', '料理大多要兩三個方向的素材，湊齊了按「做」就好', '拿到新的素材，我就教你一道用得到它的料理', '某個方向當天用專心計時（補記也算）加起來滿 30 分鐘，那個方向的島民也會塞一個素材給你（一天一個）。和完成項目拿到的合起來算，每個方向一天最多 3 個。'] });   // FAM_MATTIME_v1
+  PLACES.yatai = Object.assign({}, PLACES.yatai, { about: ['每完成一個項目，那個方向的島民會塞一個素材給你（每個方向一天最多 3 個）', '某個方向這週排的項目全部做完，會拿到稀有素材。除了那個方向的稀有素材，還會多拿到 1 個別的稀有素材', '料理大多要兩三個方向的素材，湊齊了按「做」就好', '拿到新的素材，我就教你一道用得到它的料理', '某個方向當天用專心計時（補記也算）加起來滿 30 分鐘，那個方向的島民也會塞一個素材給你（一天一個）。和完成項目拿到的合起來算，每個方向一天最多 3 個。'] });   // FAM_MATTIME_v1
   window.matStreet = m => { const s = MATS[m].s; return s === '智' ? '智慧島的老師' : resident(s).name + '（' + SUBJECT_NAME[s] + '）'; };
   function yataiSay() {
     const ready = DISHES.filter(canCook), n = Object.values(D.mats.have).reduce((a, x) => a + x, 0);
@@ -558,7 +558,7 @@
         ${placeIntro('yatai')}
         ${kp && local.get('islandMet:yatai') ? `<div class="row" style="margin-top:8px;flex-wrap:nowrap"><span style="font-size:28px">${kpPic(kp)}</span><div class="speech grow" style="font-size:14px"><b>${esc(kp.name)}</b>${kp.role ? '（' + esc(kp.role) + '）' : ''}：${esc(yataiSay())}</div></div>` : ''}</div>
       <div class="card"><h3>🧺 你的竹籃</h3>${basket || '<div class="muted">還空空的。在首頁把今天的項目勾「完成」，那個方向的島民就會塞素材給你（每個方向一天最多 3 個）。</div>'}
-        <div class="muted" style="margin-top:8px;font-size:13px">某個方向這週排的項目全部做完，會拿到稀有素材。${wisdomOn() ? '智慧島每上完一講，老師會送一樣珍品。' : ''}</div></div>
+        <div class="muted" style="margin-top:8px;font-size:13px">某個方向這週排的項目全部做完，會拿到稀有素材。除了那個方向的稀有素材，還會多拿到 1 個別的稀有素材。${wisdomOn() ? '智慧島每上完一講，老師會送一樣珍品。' : ''}</div></div>
       ${S.b1Ok ? swapHtml() : ''}   <!-- FAM_SWAP_v1：換素材（index.html 的 swapHtml、swapNow；和買素材、收購同一個開關 FAM_B1） -->
       <div class="card"><h3>📜 食譜</h3>${menu}</div>
       ${done.length || draft.thanks ? `<div class="card"><h3>🍱 做好的料理</h3>${giftHtml(done, b1On())}</div>` : ''}   <!-- YATAI_GIFT_FAM_v1 -->
