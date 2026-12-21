@@ -1860,11 +1860,14 @@
   // ---------- P3A1_JW 語言模組 P3a-1：街區選單＋日文單字巷（N1 單字書卡冊） ----------
   const JW_PER = 10, JW_PAGE = 50, JW_MAX = 1852, JW_FLUSH = 20, JW_WAIT = 3000;
   let p3a1Ready = false;
+  /* N3_BOOK_v1 */ const jwCache3 = {}; let jwLv = 'N1', jw3Max = 0, jw3Range = { k: 'all' };   // N3_BOOK_v1：N1／N3 兩本書各自的快取；N3 的編號上限由後端回傳（還沒收的批不算）
+  try { const ca = window.MOD_TABLE.modules.core.api; ['n3Cards', 'n3Mark'].forEach(n => { if (ca.indexOf(n) < 0) ca.push(n); }); } catch (e) { /* 模組表不在就略過：N3 叫不到，N1 照舊 */ }   // 模組表（mods.js）的 core 列加兩個新函式，不用改 mods.js
+  const jwMaxOf = () => jwLv === 'N3' ? jw3Max : JW_MAX, jwKey = () => jwLv === 'N3' ? 'lcards:ja3' : 'lcards:ja', jwC = () => jwLv === 'N3' ? jwCache3 : jwCache;
   const jwCache = {};   // 書裡編號 → { no, forms: [...] }（只在這次開 App 的記憶體，不存手機）
   let jwPending = {}, jwTimer = null, jwLoaded = false, jwErr = '';
   function p3a1Open() {
     if (p3a1Ready || !langCanOn()) return; p3a1Ready = true;
-    ['n1Cards', 'langGet', 'langSet', 'langMark', 'langStreet', 'enCards', 'rdGet', 'rdSite', 'rdLog', 'rdClass', 'gramGet', 'gramCards', 'gramMark', 'newsGet', 'newsAnswer']   /* P3B1_NW */    /* P3A2_EW */ /* JA_GRAM_GM */ .forEach(f => { if (OWN_FNS.indexOf(f) < 0) OWN_FNS.push(f); });
+    ['n1Cards', 'n3Cards', 'n3Mark', /* N3_BOOK_v1 */ 'langGet', 'langSet', 'langMark', 'langStreet', 'enCards', 'rdGet', 'rdSite', 'rdLog', 'rdClass', 'gramGet', 'gramCards', 'gramMark', 'newsGet', 'newsAnswer']   /* P3B1_NW */    /* P3A2_EW */ /* JA_GRAM_GM */ .forEach(f => { if (OWN_FNS.indexOf(f) < 0) OWN_FNS.push(f); });
   }
   // 這條街區練哪一種語言：本人選的（lsl）優先；名字寫了日文／英文就照名字；都看不出來回 ''
   function famLangOfDir(d) {
@@ -1890,28 +1893,42 @@
       .jwlane.off{border-style:dashed;opacity:.6}</style>
       <div class="jwlanes"><button class="jwlane" style="cursor:pointer;font:inherit;color:inherit" onclick="${lang === 'en' ? 'ewGo()' : 'jwGo()'}"><div>🔤</div><div>單字巷</div></button><button class="jwlane" style="cursor:pointer;font:inherit;color:inherit" onclick="rdGo('${lang}')"><div>📃</div><div>閱讀巷</div></button>${lang === 'ja' ? `<button class="jwlane" style="cursor:pointer;font:inherit;color:inherit" onclick="gmGo()"><div>🧱</div><div>文法巷</div></button>` : off(['🧱', '文法巷'])}${off(['🎧', '聽力巷'])}</div>`;
   }
-  const jwMarks = () => Object.assign({}, (S.save && S.save['lcards:ja']) || {}, jwPending);
-  function jwRange() { const r = (S.save && S.save['lrange:ja']) || { k: 'all' }; return r && r.k ? r : { k: 'all' }; }
+  const jwMarks = () => Object.assign({}, (S.save && S.save[jwKey()]) || {}, jwPending);
+  function jwRange() { if (jwLv === 'N3') return jw3Range; const r = (S.save && S.save['lrange:ja']) || { k: 'all' }; return r && r.k ? r : { k: 'all' }; }
   function jwDeck() {
     const r = jwRange(), m = jwMarks(), out = [];
-    if (r.k === 'seg') { for (let n = Math.max(1, r.a || 1); n <= Math.min(JW_MAX, r.b || 50); n++) out.push(n); return out; }
-    for (let n = 1; n <= JW_MAX; n++) { const v = m[String(n)]; if (r.k === 'again' ? v === 'a' : r.k === 'unseen' ? !v : true) out.push(n); }
+    if (r.k === 'seg') { for (let n = Math.max(1, r.a || 1); n <= Math.min(jwMaxOf(), r.b || 50); n++) out.push(n); return out; }
+    for (let n = 1; n <= jwMaxOf(); n++) { const v = m[String(n)]; if (r.k === 'again' ? v === 'a' : r.k === 'unseen' ? !v : true) out.push(n); }
     return out;
   }
   window.jwGo = async function () {
-    go('words'); draft = { jw: { p: 0, ready: false } }; render(); window.scrollTo(0, 0);
+    go('words'); draft = { jw: { p: 0, ready: false } }; try { jwLv = localStorage.getItem('jwLv') === 'N3' ? 'N3' : 'N1'; } catch (e) { jwLv = 'N1'; } render(); window.scrollTo(0, 0);
     try {
       const g = await call('langGet', 'ja'); S.save['lcards:ja'] = g.cards; S.save['lrange:ja'] = g.range; S.save['llv:ja'] = { v: g.lv }; if (g.lsl) S.save.lsl = g.lsl;
       jwErr = '';
     } catch (e) { jwErr = '拿不到你的紀錄：' + (e.message || e); }
+    if (jwLv === 'N3') await jwN3Init();
     jwLoaded = true; await jwLoad();
+  };
+  async function jwN3Init() {   // N3_BOOK_v1：拿 N3 的標記和目前有內容的最大編號
+    try { const r = await call('n3Cards', 1, 1); S.save['lcards:ja3'] = r.marks || {}; jw3Max = r.max || 0; jwErr = ''; }
+    catch (e) { jw3Max = 0; jwErr = 'N3 單字書載入失敗：' + (e.message || e); }
+  }
+  window.jwSetLv = async function (lv) {
+    if (lv === jwLv || !draft || !draft.jw) return;
+    await jwFlush(); if (Object.keys(jwPending).length) return toast('上一本的標記還沒存好，請稍後再切換');
+    jwLv = lv === 'N3' ? 'N3' : 'N1'; try { localStorage.setItem('jwLv', jwLv); } catch (e) {}
+    draft.jw = { p: 0, ready: false }; jwErr = ''; render(); window.scrollTo(0, 0);
+    if (jwLv === 'N3') await jwN3Init();
+    await jwLoad();
   };
   async function jwLoad() {
     if (!draft || !draft.jw) return;
     const deck = jwDeck(), p = draft.jw.p || 0, nos = deck.slice(p * JW_PER, p * JW_PER + JW_PER), need = {};
-    nos.forEach(n => { if (!jwCache[n]) need[Math.floor((n - 1) / JW_PAGE) * JW_PAGE + 1] = 1; });
+    nos.forEach(n => { if (!jwC()[n]) need[Math.floor((n - 1) / JW_PAGE) * JW_PAGE + 1] = 1; });
     try {
-      for (const st of Object.keys(need)) { const r = await call('n1Cards', 'ja', Number(st), JW_PAGE); (r.cards || []).forEach(c => { jwCache[c.no] = c; }); }
+      const lv0 = jwLv;
+      for (const st of Object.keys(need)) { const r = lv0 === 'N3' ? await call('n3Cards', Number(st), JW_PAGE) : await call('n1Cards', 'ja', Number(st), JW_PAGE); (r.cards || []).forEach(c => { (lv0 === 'N3' ? jwCache3 : jwCache)[c.no] = c; }); if (lv0 === 'N3' && r.max) jw3Max = r.max; }
       jwErr = '';
     } catch (e) { jwErr = '卡片載入失敗：' + (e.message || e); }
     if (draft && draft.jw) { draft.jw.ready = true; render(); }
@@ -1921,10 +1938,11 @@
     const o = { k: k };
     if (k === 'seg') {
       const a = Number((document.getElementById('jwA') || {}).value), b = Number((document.getElementById('jwB') || {}).value);
-      o.a = a >= 1 && a <= JW_MAX ? Math.floor(a) : 1; o.b = b >= o.a && b <= JW_MAX ? Math.floor(b) : Math.min(JW_MAX, o.a + 49);
+      o.a = a >= 1 && a <= jwMaxOf() ? Math.floor(a) : 1; o.b = b >= o.a && b <= jwMaxOf() ? Math.floor(b) : Math.min(jwMaxOf(), o.a + 49);
     }
     await jwFlush();
-    try { S = await call('langSet', 'ja', { range: o }); D = derive(S); } catch (e) { return toast('沒有存到：' + (e.message || e)); }
+    if (jwLv === 'N3') jw3Range = o;   // N3：範圍只記在這次開啟的畫面，不存後端
+    else try { S = await call('langSet', 'ja', { range: o }); D = derive(S); } catch (e) { return toast('沒有存到：' + (e.message || e)); }
     draft.jw.p = 0; draft.jw.ready = false; render(); jwLoad();
   };
   window.jwFlip = function (n) { const el = document.getElementById('jwc' + n); if (el) el.classList.toggle('fl'); };
@@ -1932,7 +1950,7 @@
     if (ev && ev.stopPropagation) ev.stopPropagation();
     const m = jwMarks(), cur = m[String(n)], next = cur === v ? null : v;   // 再按一次同一顆就取消
     jwPending[String(n)] = next;
-    if (next) (S.save['lcards:ja'] = S.save['lcards:ja'] || {})[String(n)] = next; else if (S.save['lcards:ja']) delete S.save['lcards:ja'][String(n)];
+    if (next) (S.save[jwKey()] = S.save[jwKey()] || {})[String(n)] = next; else if (S.save[jwKey()]) delete S.save[jwKey()][String(n)];
     const el = document.getElementById('jwc' + n);
     if (el) { el.classList.toggle('mk', next === 'k'); el.classList.toggle('ma', next === 'a'); el.querySelectorAll('[data-v]').forEach(b => { b.classList.toggle('on', b.dataset.v === next); b.setAttribute('aria-pressed', String(b.dataset.v === next)); }); }
     const cn = document.getElementById('jwCnt'), mm = jwMarks(); if (cn) cn.textContent = '記得了 ' + Object.keys(mm).filter(k => mm[k] === 'k').length + ' 張・再看一次 ' + Object.keys(mm).filter(k => mm[k] === 'a').length + ' 張';
@@ -1940,7 +1958,7 @@
   };
   async function jwFlush() {
     clearTimeout(jwTimer); const batch = jwPending; if (!Object.keys(batch).length) return; jwPending = {};
-    try { await call('langMark', 'ja', batch); } catch (e) { Object.keys(batch).forEach(k => { if (!(k in jwPending)) jwPending[k] = batch[k]; }); toast('這幾張的標記沒有存到，稍後會再試：' + (e.message || e)); clearTimeout(jwTimer); jwTimer = setTimeout(jwFlush, 15000); }
+    try { if (jwLv === 'N3') await call('n3Mark', batch); else await call('langMark', 'ja', batch); } catch (e) { Object.keys(batch).forEach(k => { if (!(k in jwPending)) jwPending[k] = batch[k]; }); toast('這幾張的標記沒有存到，稍後會再試：' + (e.message || e)); clearTimeout(jwTimer); jwTimer = setTimeout(jwFlush, 15000); }
   }
   window.jwBack = async function () { await jwFlush(); draft = {}; go('home'); window.scrollTo(0, 0); };
   window.jwToWords = async function () { await jwFlush(); draft = {}; render(); window.scrollTo(0, 0); };
@@ -1948,7 +1966,7 @@
     const f = c.forms || [], v = m[String(c.no)], first = f[0] || {};
     const hi = (ex, x) => { const t = [x.w, x.base].find(y => y && ex.indexOf(y) >= 0); return t ? esc(ex).replace(esc(t), '<u>' + esc(t) + '</u>') : esc(ex); };
     return `<div class="jwc${v === 'k' ? ' mk' : ''}${v === 'a' ? ' ma' : ''}" id="jwc${c.no}" onclick="jwFlip(${c.no})" role="button" tabindex="0" aria-label="翻面">
-      <div class="fr"><div class="muted" style="font-size:12px">N1・No.${c.no}${first.page ? '・第 ' + first.page + ' 頁' : ''}</div>
+      <div class="fr"><div class="muted" style="font-size:12px">${esc(first.lv || jwLv)}・No.${c.no}${first.page ? '・第 ' + first.page + ' 頁' : ''}</div>
         ${f.map(x => `<div class="row" style="flex-wrap:nowrap;gap:6px"><div class="grow" lang="ja"><span style="font-size:22px">${esc(x.w)}</span> <span class="muted">${esc(x.r)}</span></div><span onclick="event.stopPropagation()">${sayBtn(x.r || x.w, 'ja-n1')}</span></div>`).join('')}
         <div class="muted" style="font-size:12px;margin-top:4px">點一下看字義和例句</div></div>
       <div class="bk">${f.map(x => `<div style="margin-top:6px"><b lang="ja">${esc(x.w)}</b>　${esc(x.mean)}
@@ -1961,7 +1979,7 @@
     const rb = (k, t) => `<button class="jwb${r.k === k ? ' on' : ''}" style="padding:6px 12px;min-height:44px" aria-pressed="${r.k === k}" onclick="jwRangeSet('${k}')"><span class="ck">✓ </span>${t}</button>`;
     const body = !draft.jw.ready ? '<div class="loading">卡片載入中…</div>'
       : !nos.length ? `<div class="muted" style="padding:10px 0">${r.k === 'again' ? '沒有標「再看一次」的字。' : r.k === 'unseen' ? '每一張都標過了。' : '這個範圍沒有字。'}</div>`
-      : nos.map(n => jwCache[n] ? jwCardHtml(jwCache[n], m) : '').join('');
+      : nos.map(n => jwC()[n] ? jwCardHtml(jwC()[n], m) : '').join('');
     return `<style>.jwc{border:2px solid var(--plum-light,#e6c6d4);border-radius:14px;padding:12px;margin:10px 0;background:#fff;cursor:pointer}
       .jwc .bk{display:none}.jwc.fl .fr{display:none}.jwc.fl .bk{display:block}
       .jwc.mk{border-color:#2f5a3a;background:#e5efe0}.jwc.ma{border-style:dashed;background:#f7f1e5}
@@ -1969,10 +1987,11 @@
       .jwb.on{background:var(--plum-light,#ead1dc);border:2px solid var(--plum,#741b47)}
       .jwb .ck{display:none}.jwb.on .ck{display:inline}.jwb.on .ic{display:none}
       .jwoff{background:#f7f1e5;color:#5f5a55;border:1px dashed #d8d4ce;border-radius:12px;padding:8px 14px;min-height:44px;font:inherit}</style>
-      <div class="card"><h2>🔤 日文單字巷</h2><div class="muted">N1 單字書，一共 ${JW_MAX} 個編號。點卡片翻面，記得就按「記得了」，想再看就按「再看一次」。</div>
+      <div class="card"><h2>🔤 日文單字巷</h2><div class="row" style="gap:6px;margin-bottom:6px">${['N1', 'N3'].map(l => `<button class="jwb${jwLv === l ? ' on' : ''}" style="padding:6px 14px;min-height:44px" aria-pressed="${jwLv === l}" onclick="jwSetLv('${l}')"><span class="ck">✓ </span>${l}</button>`).join('')}</div>
+        <div class="muted">${jwLv === 'N3' ? `N3 單字書，全書 1393 個編號，目前先放了前 ${jw3Max} 個，其餘會陸續加入。` : `N1 單字書，一共 ${JW_MAX} 個編號。`}點卡片翻面，記得就按「記得了」，想再看就按「再看一次」。</div>
         <div class="muted" style="margin-top:4px" id="jwCnt">記得了 ${known} 張・再看一次 ${again} 張</div>
         <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${rb('all', '全部')}${rb('seg', '挑一段編號')}${rb('again', '再看一次的字')}${rb('unseen', '新的字')}</div>
-        ${r.k === 'seg' ? `<div class="row" style="gap:6px;margin-top:6px;align-items:center">No.<input id="jwA" type="number" min="1" max="${JW_MAX}" value="${r.a || 1}" style="width:80px"> ～ <input id="jwB" type="number" min="1" max="${JW_MAX}" value="${r.b || 50}" style="width:80px"><button class="ghost" onclick="jwRangeSet('seg')">套用</button></div>` : ''}
+        ${r.k === 'seg' ? `<div class="row" style="gap:6px;margin-top:6px;align-items:center">No.<input id="jwA" type="number" min="1" max="${jwMaxOf()}" value="${r.a || 1}" style="width:80px"> ～ <input id="jwB" type="number" min="1" max="${jwMaxOf()}" value="${r.b || 50}" style="width:80px"><button class="ghost" onclick="jwRangeSet('seg')">套用</button></div>` : ''}
         ${jwErr ? `<div class="muted" style="color:var(--c-plum-39);margin-top:6px">${esc(jwErr)}</div>` : ''}</div>
       ${body}
       <div class="row" style="gap:8px">${p <= 0 ? '<button class="jwoff" disabled aria-disabled="true">上一頁</button>' : '<button class="ghost" onclick="jwPage(-1)">上一頁</button>'}<span class="muted grow" style="text-align:center;align-self:center">${deck.length ? (p + 1) + '／' + total : '0'}</span>${p >= total - 1 ? '<button class="jwoff" disabled aria-disabled="true">下一頁</button>' : '<button class="ghost" onclick="jwPage(1)">下一頁</button>'}</div>
