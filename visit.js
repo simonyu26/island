@@ -134,7 +134,7 @@
         <div class="grow"><b>${esc(g.name)}</b><div class="speech">${esc(V.welcome || '歡迎來到我的小島！')}</div></div></div>
         <label>你的暱稱（只存在這支手機，用來寫在紀念明信片上）</label>
         <input id="nick" maxlength="12" placeholder="例如：小美" value="${esc(p.nick || '')}">
-        <button style="width:100%;margin-top:12px" id="board">🪧 登島拜訪</button>
+        <button style="width:100%;margin-top:12px" id="board">🎟️ 登島拜訪</button>
         <div class="muted" style="margin-top:8px">這是島主確認過、願意分享的樣子。你可以自由逛，但不會改到任何東西。</div></div>`;
     document.getElementById('board').onclick = () => {
       const q = prog(); q.nick = document.getElementById('nick').value.trim().slice(0, 12); saveProg(q);
@@ -167,7 +167,7 @@
   function renderPassport() {
     const box = document.getElementById('passport'); if (!box) return;
     const got = prog().stamps || [], done = got.length === STAMPS.length;
-    box.innerHTML = `<div class="row"><h3 class="grow" style="margin:0">🎫 登島集章</h3><span class="muted">${got.length} / ${STAMPS.length}</span></div>
+    box.innerHTML = `<div class="row"><h3 class="grow" style="margin:0">🎟️ 登島集章</h3><span class="muted">${got.length} / ${STAMPS.length}</span></div>
       <div class="muted">逛過一個地方就蓋一個章，點章可以直接過去。</div>
       <div class="stamps">${STAMPS.map(st => `<div class="stamp ${got.includes(st.key) ? 'on' : ''}" data-go="${st.key}">
         <span>${st.ic ? esc(st.ic) : av(resident(st.key).emoji, resident(st.key).name, 34)}</span>${esc(st.name)}</div>`).join('')}</div>

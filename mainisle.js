@@ -663,7 +663,7 @@
   const finD = d => { const p = d.split('-'); return (+p[1]) + '/' + (+p[2]); };
   // 美術 11/12：一個畫面只有一顆實心鈕；選中的分頁是淡紫底＋2px 紫框＋✓；不能按的一律 off（生成色底、鼠灰字、虛線框，字對比 ≥ 4.5:1），不用透明度
   const FIN_OFF = 'background:#f7f1e5;color:#5f5a55;border:1px dashed #d8d4ce;opacity:1';
-  const finBtn = (t, on, dis, kind) => `<button class="${kind === 1 && !dis ? '' : 'ghost'}" style="min-height:44px;white-space:nowrap;padding:0 8px;${kind === 'sel' || kind === 0 ? 'font-size:14px;' : ''}${dis ? FIN_OFF : kind === 'sel' ? 'border:2px solid var(--plum)' : ''}"${dis ? ' disabled' : ''} onclick="${on}">${kind === 'sel' ? '✓ ' : ''}${t}</button>`;
+  const finBtn = (t, on, dis, kind) => `<button class="${(kind === 1 || kind === 'sel') && !dis ? '' : 'ghost'}" style="min-height:44px;white-space:nowrap;padding:0 8px;${kind === 'sel' || kind === 0 ? 'font-size:14px;' : ''}${dis ? FIN_OFF : ''}"${dis ? ' disabled' : ''}${kind === 'sel' ? ' aria-current="page"' : ''} onclick="${on}">${t}</button>`;   // ICON_OFF_v1 第九節：分頁選中＝實心＋aria-current
   const finNarrow = () => (window.innerWidth || 400) <= 360;   // 美術 11/12：≤360 寬時分頁拿掉圖示、三顆按鈕字 14px
   const finRow = (n, html) => { if (n === 3 && finNarrow()) html = html.replace(/style="min-height:44px;/g, 'style="min-height:44px;font-size:14px;'); return `<div style="display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));gap:8px;margin-top:8px">${html}</div>`; };
   const finIn = (id, ph) => `<input id="${id}" type="number" inputmode="numeric" min="1" step="1" placeholder="${ph}" style="width:100%;min-height:44px;margin-top:8px">`;
