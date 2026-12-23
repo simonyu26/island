@@ -115,6 +115,7 @@
       <div class="hud">
         <div><b>${D.xp}</b><span class="muted">經驗值</span></div>
         <div class="tap" onclick="go('shop')" role="button" aria-label="商店與兌換"><b>${D.coins}</b><span class="muted">🪙 島幣${D.coinParts.canEx ? `<span class="pill" style="margin-left:4px">可換 ${D.coinParts.canEx}</span>` : ''}</span></div>
+        <div class="tap" onclick="openGarden()" role="button" aria-label="植木屋" style="min-height:44px"><b>${D.green}</b><span class="muted">🌱 綠點</span></div><!-- FAM_GREEN_CELL_v1 -->
       </div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="row" style="margin-top:4px"><span class="muted grow">距離 Lv.${D.level + 1} 還差 ${D.lvNext - D.xp} 經驗值</span><button type="button" class="wxtag" id="envChip" onclick="openWeatherCard()">${envTagHtml()}</button></div>
@@ -146,7 +147,7 @@
         ...(shopOn() ? { book: { name: '書店', sub: null }, onBook: () => openFamBooks() } : {}),   // FAM_SHOP_v1
         garden: gardenCtx(), onGarden: openGarden, onPlant: id => openGarden(id),   // 2b-1：種樹、衛星小島
         islets: islets().map(x => { const k = keeperOf(x.key); return { key: x.key, slot: x.slot, style: x.style, name: isletName(x), ic: ISLET_STYLES[x.style].ic, keeper: k ? (avText(k.emoji) ? k.emoji + ' ' : '') + k.name : '' }; }), onIslet: openIsle,
-        grade: () => null, mainIsle: mainOpen() ? { a: -0.5 } : null, onMainIsle: () => go('mainisle'), onSelect: showInfo3D
+        grade: () => null, mainIsle: mainOpen() ? { a: -0.5 } : null, onMainIsle: () => go('mainisle'), onSelect: sl => { showInfo3D(sl); if (typeof mapScroll_ === 'function') mapScroll_('i3dInfo'); } /* FAM_MAPSCROLL_v1 */
       });
       if (replay.idx != null) Island3D.setWeek(replay.idx, false);
       updateEnv();
