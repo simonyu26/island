@@ -215,7 +215,7 @@
         : '<div class="muted">排好一週的計畫、週末按「確認這週」後，這裡會開始記錄每週達成率。</div>'}</div>
     <div class="card"><h3>📊 紀錄</h3><div>有紀錄的週數：${D.recordedWeeks}</div></div>
     <div class="card"><div class="row"><button class="ghost" onclick="go('guide')">❓ 玩法說明</button>
-      <button class="ghost" onclick="famOwnSwitch(false)">🎈 ${esc(herGo())}</button>${campBookOn() && campLatest() ? `<button class="ghost" onclick="go('campbook')">📷 合宿紀念冊</button>` : ''}</div>
+      <button class="ghost" onclick="openPort()">🎈 去飛船碼頭</button><!-- FAM_BANNER_v1 -->${campBookOn() && campLatest() ? `<button class="ghost" onclick="go('campbook')">📷 合宿紀念冊</button>` : ''}</div>
       <div class="muted" style="margin-top:8px">版本 v${APP_VERSION}</div></div>
     ${card('daylog', `<div class="card"><button class="ghost" style="width:100%" onclick="go('day')">🧾 這一天做了什麼</button><div class="muted" style="margin-top:6px">選一天，看那天做了哪些事。</div></div>`)}
     ${modLinksCard()}
@@ -453,7 +453,7 @@
   function after(t) {
     const app = document.getElementById('app');
     app.insertAdjacentHTML('afterbegin', (t === 'day' ? '<div data-card="daylog" style="display:contents">' : '') + `<div class="card" style="background:var(--c-fukamidori-41);color:#fff"><div class="row"><b class="grow">🏝️ ${esc(S.who.name)}的島</b>
-      <button style="background:transparent;color:#fff;border:1px solid #fff;padding:6px 12px" onclick="famOwnSwitch(false)">🎈 ${esc(herGo())}</button></div></div>` + (t === 'day' ? '</div>' : ''));
+      <button style="background:transparent;color:#fff;border:1px solid #fff;padding:6px 12px" onclick="openPort()">🎈 去飛船碼頭</button><!-- FAM_BANNER_v1 --></div></div>` + (t === 'day' ? '</div>' : ''));
     const rm = el => el && el.remove();
     // 家人島沒有的卡片（日めくり的分享按鈕、跨科連結、燈塔的話、學習顧問、管理員上傳圖片）由 Index.html 的 card() 照 OWN_CARDS 不畫；這裡只剩管理員介紹裡講到它們的那幾行
     app.querySelectorAll('li').forEach(li => { if (/分享給家人|每天會寫一句話/.test(li.textContent)) rm(li); });   // 日めくり還不能分享；小島管理員每天的一句話要 AI（2c-2）
@@ -474,6 +474,7 @@
         <button class="ghost" style="width:100%;margin-top:8px" onclick="famAgreeAi()">我看過了，同意</button>
         <div class="muted" style="font-size:12px;margin-top:6px">先不同意也可以寫，老師會用事先寫好的一句話回你。</div></div>`);
     }
+    if (ownMode()) { const w0 = document.createTreeWalker(app, NodeFilter.SHOW_TEXT); for (let n; (n = w0.nextNode());) [['讀書計時', '專心計時'], ['讀書計畫', '本週計畫']].forEach(([x, y]) => { if (n.nodeValue.indexOf(x) >= 0) n.nodeValue = n.nodeValue.split(x).join(y); }); }   /* FAM_WEEKPLAN_v1 文案 370 */
     if (b1On()) { const w = document.createTreeWalker(app, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) [['讀書計時', '專心計時'], ['讀書計畫', '我的計畫']].forEach(([x, y]) => { if (n.nodeValue.indexOf(x) >= 0) n.nodeValue = n.nodeValue.split(x).join(y); }); }   // B1（文案審查 10/28）：家人島的計時叫專心計時，首頁、音樂廳同一包一起改
     if (t === 'home') visitRefresh();
     commonAfter();   // FAM_COMMON_v1
