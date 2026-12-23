@@ -540,6 +540,15 @@
     } catch (err) { toast('沒送成：' + (err.message || err)); }
     giftBusy = false; render();
   };
+  { const guideS0 = window.viewGuide;   // GUIDE_SLEEP_v1：家人島的睡眠、身體測量（文案 382；身體測量四句同 v2.52.79.6），模組有開才列，放在「🏃 運動」後面
+    window.viewGuide = function () {
+      const h = guideS0.apply(this, arguments), P = t => `<p style="line-height:1.7">${t}</p>`, has = id => MOD_LINKS.some(l => l.id === id);
+      const c = (has('sleep') ? `<div class="card"><h3>💤 睡眠</h3>${P('在「運動健康」的「生活小紀錄」點「睡眠」，記上床和起床的時間，馬上看得到睡了多久。')}${P('上床時間如果選成下午 12:00 到 4:59，會當成凌晨，例如下午 12:30 會當成凌晨 12:30。')}${P('「睡眠的變化」的圖可以選 2 週、1 個月、3 個月，或「自訂…」自己選從哪一天到哪一天，最長 12 個月。時數、綜合、睡眠分數、要留意，四個指標都有 7 天平均線，也能匯出 CSV 檔。')}${P('睡眠的紀錄在 App 裡只有你自己看得到。')}</div>` : '')
+        + (has('body') ? `<div class="card"><h3>📏 身體測量</h3>${P('在運動健康頁的「生活小紀錄」點「身體測量」，記體重、血壓這些數字，想量的時候再記就好。要記哪幾項、排什麼順序，按「⚙️ 項目」調整，也可以自己加最多 3 項。')}${P('忘了記也可以補記最近 14 天，記過的日子點「最近的紀錄」可以改或刪。')}${P('記身體測量的那一天有 +' + (typeof BODY_GREEN === 'number' ? BODY_GREEN : 10) + ' 🌱 綠點，一天算一次，補記的也算。')}${P('只跟自己的過去比，不排名，在 App 裡只有你自己看得到。')}</div>` : '');
+      if (!c) return h;
+      const i = h.indexOf('<div class="card"><h3>🪙 島幣</h3>');
+      return i < 0 ? h + c : h.slice(0, i) + c + h.slice(i);
+    }; }
   const guideY0 = window.viewGuide;   // YATAI_GIFT_FAM_v1：玩法說明的屋台段（文案審查 374）
   window.viewGuide = function () {
     const h = guideY0.apply(this, arguments), i = h.lastIndexOf('<div class="row">');
