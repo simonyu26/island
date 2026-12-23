@@ -5597,8 +5597,9 @@ function wearShopCard() {
   const rows = WEARS.filter(w => w.price).map(w => { const short = D.coins < w.price;
     return `<div class="wrow">${wearImg(w)}<div class="wname"><b>${esc(w.n)}</b><div class="muted" style="font-size:12px">${esc(w.d)}</div><span class="pill" style="margin-top:2px">🪙 ${w.price}</span></div>
       ${isFamily() ? '' : short || wearBusy ? `<button class="ghost off" disabled>${short ? '還差 🪙 ' + (w.price - D.coins) : '買'}</button>` : `<button onclick="buyWear('${w.id}')">買</button>`}</div>`; }).join('');
-  return `<div class="card"><div class="row"><h3 class="grow" style="margin:0">👕 衣物店</h3><span class="muted">你有 🪙 ${D.coins}</span></div>${rows}
-    <div class="muted" style="margin-top:8px;font-size:13px">有些衣物要在 <a href="#" onclick="go('yatai');return false">🪡 手作工房做 ›</a></div></div>`;
+  /* WEARSHOP_FOLD_v1 */
+  return `<details class="card" style="padding:12px 14px"><summary class="row" style="cursor:pointer;list-style:none"><h3 class="grow" style="margin:0">👕 衣物店 ›</h3><span class="muted">你有 🪙 ${D.coins}</span></summary>${rows}
+    <div class="muted" style="margin-top:8px;font-size:13px">有些衣物要在 <a href="#" onclick="go('yatai');return false">🪡 手作工房做 ›</a></div></details>`;
 }
 async function buyWear(id) {
   const w = wearOf(id); if (!w || !w.price || D.coins < w.price || wearBusy || isFamily()) return;
