@@ -2138,7 +2138,7 @@
   window.rdSave = async function () {
     const l = draft.rd.lang, t = Number((document.getElementById('rdMin') || {}).value), n = (document.getElementById('rdTitle') || {}).value || '', u = (document.getElementById('rdUrl') || {}).value || '';
     if (!(t >= 1 && t <= 600)) return toast('讀了幾分鐘？請填 1 到 600');
-    try { const r = await call('rdLog', l, { t: t, n: n, u: u }); rdData[l].log = (rdData[l].log || []).concat([r.rec]).slice(-30); rdData[l].nLog = r.n; } catch (e) { return toast('沒有記到：' + (e.message || e)); }
+    try { const r = await call('rdLog', l, { t: t, n: n, u: u, k: ((document.getElementById('rdKind') || {}).value) || undefined }); rdData[l].log = (rdData[l].log || []).concat([r.rec]).slice(-30); rdData[l].nLog = r.n; } catch (e) { return toast('沒有記到：' + (e.message || e)); }
     draft.rd.min = ''; toast('記下了：讀了 ' + t + ' 分鐘'); render(); rdStartTick();
   };
   window.rdClass = async function () {
@@ -2182,6 +2182,101 @@
     if (langCanOn() && draft && draft.ew) return ewView();
     if (langCanOn() && draft && draft.rd) return rdView();
     return viewWordsEw0.apply(this, arguments);
+  };
+  /* KOTONOHA_TREE_v1：言の葉の木＋押し葉帳（只有本人在自己的島看得到；資料來自記一篇、記一堂課） */
+  const KT_COL = { n: '#3d6694', s: '#9a3567', b: '#c98a1e', c: '#4f8a5b' }, KT_NAME = { n: '新聞', s: '小說', b: 'BL', c: '課程' };
+  const KT_SH = {
+    n: '<path d="M0 0 C8 -7 22 -6 32 0 C22 6 8 7 0 0 Z"/>',
+    s: '<path d="M0 0 C0 -13 24 -13 24 0 C24 13 0 13 0 0 Z"/>',
+    b: '<ellipse cx="14" cy="0" rx="14" ry="5.2"/><ellipse cx="9" cy="0" rx="9" ry="4.6" transform="rotate(-48)"/><ellipse cx="9" cy="0" rx="9" ry="4.6" transform="rotate(48)"/>',
+    c: '<path d="M0 0 C6 -11 20 -11 26 0 C20 11 6 11 0 0 Z"/><path d="M2 0 L24 0" stroke="#fff" stroke-width="1.6" fill="none"/>'
+  };
+  const KT_SEASON = {
+    spring: { name: '春', sky: '#ecd0de', ground: '#cfe6c4', canopy: '#f8e8ef', br: '#8a5a3c' },
+    summer: { name: '夏', sky: '#d8eef2', ground: '#c6e6b8', canopy: '#8cc56c', br: '#8a5a3c' },
+    autumn: { name: '秋', sky: '#f7ead7', ground: '#e8e0c4', canopy: '#f0c27a', br: '#8a5a3c' },
+    winter: { name: '冬', sky: '#aebfd2', ground: '#e6ecf3', canopy: null, br: '#4e3322' }
+  };
+  const ktSeasonOf = m => m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
+  // 葉子位置：全部落在三根枝條（左、右、上）上，離枝條 ≤ 9px（葉長 ≥ 24，美術 12/22 要求 ≤ 0.6 倍葉長）；依序先長在枝尖、再往樹幹方向
+  const KT_SLOT = [[103,102,-114],[226,102,8],[167,54,-50],[102,113,-115],[217,96,9],[157,58,-50],[112,104,-116],[218,110,9],[169,64,-50],[109,120,-117],[206,98,9],[153,67,-50],[118,113,-117],[206,110,9],[163,72,-50],[120,120,-117],[199,107,9],[157,76,-51],[129,112,-118],[200,120,9],[169,82,-51],[125,130,-117],[188,106,9],[151,85,-52],[136,119,-117],[190,121,8],[165,90,-53],[135,132,-116],[181,113,8],[153,94,-54]];
+  const ktScale = n => n <= 10 ? 1 : n <= 30 ? 1 - 0.25 * (n - 10) / 20 : 0.7;   // 美術 12/22：≤10 片 1.0、11～30 片線性縮到 0.75、30 片以上 0.7
+  const ktLeaf = (x, y, r, k, sc) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc || 1})" fill="${KT_COL[k]}" stroke="#fff" stroke-opacity=".6" stroke-width="1">${KT_SH[k]}</g>`;
+  const ktToday = () => (S && S.today) || new Date().toISOString().slice(0, 10);
+  // 這種語言的全部葉子（依記錄日期排序；同一天記一篇在前、記一堂課在後）
+  const ktAll = l => {
+    const d = rdData[l] || {}, out = [];
+    (d.log || []).forEach((x, i) => out.push({ d: String(x.d || ''), k: x.k === 's' || x.k === 'b' ? x.k : 'n', old: !(x.k === 'n' || x.k === 's' || x.k === 'b'), t: x.n || '一篇文章', m: x.t || 0, o: i }));
+    (d.cls || []).forEach((x, i) => out.push({ d: String(x.d || ''), k: 'c', t: x.c || '一堂課', m: x.m || 0, o: 1000 + i }));
+    return out.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.d)).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.o - b.o);
+  };
+  const ktMonthList = l => { const all = ktAll(l), cur = ktToday().slice(0, 7), past = {}; all.forEach(x => { const ym = x.d.slice(0, 7); if (ym < cur) (past[ym] = past[ym] || []).push(x); }); return { now: all.filter(x => x.d.slice(0, 7) === cur).slice(-30), past: past }; };
+  function ktTreeSvg(season, leaves, sel) {
+    const S0 = KT_SEASON[season], br = S0.br;
+    let g = `<rect width="320" height="220" fill="${S0.sky}"/><rect x="0" y="196" width="320" height="24" rx="8" fill="${S0.ground}"/>`;
+    g += `<path d="M160 200 C158 168 162 148 160 116" stroke="${br}" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+    g += `<path d="M160 140 C140 126 120 118 100 106" stroke="${br}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M161 130 C182 118 200 110 224 98" stroke="${br}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M160 118 C158 96 160 76 162 54" stroke="${br}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    if (S0.canopy) g += `<ellipse cx="160" cy="84" rx="${season === 'spring' ? 74 : 96}" ry="${season === 'spring' ? 46 : 58}" fill="${S0.canopy}" opacity="${season === 'summer' ? .55 : season === 'spring' ? .85 : .4}"/>`;
+    if (season === 'spring') for (let i = 0; i < 16; i++) g += `<circle cx="${92 + (i % 8) * 10 + (i > 7 ? 5 : 0)}" cy="${64 + Math.floor(i / 8) * 18 + (i % 3) * 8}" r="6" fill="#e58aa8"/>`;
+    if (season === 'autumn') for (let i = 0; i < 4; i++) g += `<ellipse cx="${60 + i * 62}" cy="${208 + (i % 2) * 2}" rx="9" ry="4" fill="${['#e8b25a', '#d98a3d'][i % 2]}"/>`;
+    if (season === 'winter') g += '<ellipse cx="160" cy="205" rx="64" ry="8" fill="#fff"/><ellipse cx="86" cy="208" rx="26" ry="6" fill="#fff"/><ellipse cx="238" cy="208" rx="26" ry="6" fill="#fff"/>';
+    const sc = ktScale(leaves.length);
+    leaves.forEach((x, i) => { const p = KT_SLOT[i]; g += ktLeaf(p[0], p[1], p[2], x.k, sc); });
+    if (typeof sel === 'number' && leaves[sel]) { const p = KT_SLOT[sel]; g += `<circle cx="${p[0] + 10 * sc}" cy="${p[1]}" r="${19 * sc}" fill="none" stroke="#741b47" stroke-width="3"/>`; }
+    return g;
+  }
+  window.ktTap = function (ev) {
+    const svg = ev.currentTarget, r = svg.getBoundingClientRect(), L = ktMonthList((draft.rd || {}).lang).now;
+    if (!r.width) return;
+    const x = (ev.clientX - r.left) * 320 / r.width, y = (ev.clientY - r.top) * 220 / r.height;
+    let best = -1, bd = 1e9;
+    L.forEach((_, i) => { const p = KT_SLOT[i], d = Math.hypot(x - (p[0] + 10 * ktScale(L.length)), y - p[1]); if (d < bd) { bd = d; best = i; } });
+    draft.rd.leaf = (best >= 0 && bd <= 24 * 1.0) ? (draft.rd.leaf === best ? undefined : best) : undefined; render();
+  };
+  window.ktPick = function (i) { draft.rd.leaf = draft.rd.leaf === i ? undefined : i; render(); };
+  window.ktClose = function () { draft.rd.leaf = undefined; render(); };
+  window.ktAlbum = function (on) { draft.rd.ob = !!on; render(); window.scrollTo(0, 0); };
+  const ktCss = '<style>.ktleg{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin-top:8px}.ktleg svg{width:32px;height:20px;vertical-align:-5px;margin-right:3px}.ktit{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--plum-light,#ead1dc);font-size:15px}.ktit:last-child{border:none}.ktit .ktdot{width:16px;height:12px;flex:none}.ktit small{color:var(--muted,#6e5f68);font-size:12px;display:block}.ktse{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.ktse figure{margin:0;text-align:center;font-size:12px;color:var(--muted,#6e5f68)}.ktse figure.now{color:#2f5a3a;font-weight:700}.ktse svg,.ktsv{width:100%;height:auto;display:block;border-radius:8px}.ktpop{border:2px solid #741b47;background:#ead1dc;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}.ktal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ktpg{background:#f7f1e5;border-radius:10px;padding:8px 6px;text-align:center;font-size:13px}.ktpg svg{width:100%;height:auto;display:block}.ktdt{border-radius:12px;background:#f7f1e5;margin-top:10px}.ktdt summary{list-style:none;cursor:pointer;padding:12px 14px;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px}.ktdt summary::-webkit-details-marker{display:none}.ktdt .in{padding:0 14px 12px}</style>';
+  const ktLegend = () => '<div class="ktleg">' + ['n', 's', 'b', 'c'].map(k => `<span><svg viewBox="-2 -14 36 28" fill="${KT_COL[k]}">${KT_SH[k]}</svg>${KT_NAME[k]}</span>`).join('') + '</div>';
+  const ktDot = k => `<svg class="ktdot" viewBox="-2 -14 36 28" fill="${KT_COL[k]}" aria-hidden="true">${KT_SH[k]}</svg>`;   // 清單小圖：和圖例同一個葉形（美術 12/22）
+  const ktKn = x => x.old ? '文章' : KT_NAME[x.k];   // 沒分類的舊紀錄顯示「文章」（葉形用新聞的）
+  const ktMd = d => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
+  const ktItems = L => L.map(x => `<div class="ktit">${ktDot(x.k)}<span>${esc(x.t)}<small>${ktKn(x)}・${ktMd(x.d)}${x.m ? '・' + x.m + ' 分鐘' : ''}</small></span></div>`).join('');
+  function ktCard(l) {
+    const M = ktMonthList(l), now = M.now, mo = Number(ktToday().slice(5, 7)), cur = ktSeasonOf(mo), sel = draft.rd.leaf, leaf = typeof sel === 'number' ? now[sel] : null;
+    const label = KT_SEASON[cur].name + '天的樹' + (now.length ? '，這個月長了葉子' : '，這個月沒有葉子');
+    return ktCss + `<div class="card"><h3>🌳 言の葉の木</h3>
+      <svg class="ktsv" viewBox="0 0 320 220" role="img" aria-label="${label}" onclick="ktTap(event)">${ktTreeSvg(cur, now, sel)}</svg>
+      ${leaf ? `<div class="ktpop" role="status"><b>✓ ${esc(leaf.t)}</b><div class="muted" style="margin-top:2px">${ktKn(leaf)}・${ktMd(leaf.d)} 記的${leaf.m ? '・' + leaf.m + ' 分鐘' : ''}</div></div><div class="row" style="margin-top:10px"><button class="ghost" style="min-height:44px" onclick="ktClose()">收起來</button></div>` : ''}
+      ${ktLegend()}
+      <div class="muted" style="margin-top:8px">${now.length ? '每記一篇文章或一堂課，就長一片葉子。' : '記一篇文章或一堂課，就會長出第一片葉子。'}樹會跟著月份換季節，月初葉子落下，收進押し葉帳。</div>
+      <div class="row" style="margin-top:8px"><button class="ghost" style="min-height:44px" onclick="ktAlbum(true)">🍀 押し葉帳</button></div>
+      ${now.length ? `<details class="ktdt" ${draft.rd.tl ? 'open' : ''} ontoggle="draft.rd.tl = this.open"><summary><span class="gmar">▸</span>葉子列表（這個月）</summary><div class="in">${now.map((x, i) => `<div class="ktit" onclick="ktPick(${i})" style="cursor:pointer">${ktDot(x.k)}<span>${esc(x.t)}<small>${ktKn(x)}・${ktMd(x.d)}${x.m ? '・' + x.m + ' 分鐘' : ''}</small></span></div>`).join('')}</div></details>` : ''}
+      <div class="ktse">${['spring', 'summer', 'autumn', 'winter'].map(k => `<figure class="${k === cur ? 'now' : ''}"><svg viewBox="0 0 320 220" aria-hidden="true">${ktTreeSvg(k, now.slice(0, 9))}</svg>${KT_SEASON[k].name}${k === cur ? '（現在）' : ''}</figure>`).join('')}</div>
+    </div>`;
+  }
+  function ktAlbumView(l) {
+    const M = ktMonthList(l), yms = Object.keys(M.past).sort().reverse(), cy = ktToday().slice(0, 4);
+    const lab = ym => (ym.slice(0, 4) === cy ? '' : ym.slice(0, 4) + ' 年 ') + Number(ym.slice(5, 7)) + ' 月';
+    const pg = ym => { const L = M.past[ym].slice(-15); return `<div class="ktpg"><svg viewBox="0 0 80 64" aria-hidden="true">${L.map((x, i) => ktLeaf(8 + (i % 5) * 14, 12 + Math.floor(i / 5) * 16, (i * 47) % 90 - 45, x.k, 0.42)).join('')}</svg>${lab(ym)}</div>`; };
+    return P3A2_CSS + ktCss + `<div class="card"><h2>🍀 押し葉帳</h2>
+      <div class="muted" style="margin-bottom:10px">月初落下的葉子，會收在這裡。不比多少，翻翻看就好。</div>
+      <div class="muted" style="font-size:12px;margin:-4px 0 10px">這棵樹和押し葉帳，在 App 裡只有你自己看得到。</div>
+      ${yms.length ? `<div class="ktal">${yms.map(pg).join('')}</div>${yms.map((ym, i) => `<details class="ktdt" ${i === 0 ? 'open' : ''}><summary><span class="gmar">▸</span><b>${lab(ym)}</b>　收了這些葉子</summary><div class="in">${ktItems(M.past[ym])}</div></details>`).join('')}` : '<div class="muted">這裡沒有葉子。月初的時候，上個月落下的葉子會收在這裡。</div>'}
+      ${ktLegend()}</div>
+      <div class="row" style="margin-top:8px"><button class="ghost grow" style="min-height:44px" onclick="ktAlbum(false)">回到閱讀巷</button></div>`;
+  };
+  const rdViewKt0 = window.rdView;
+  window.rdView = function () {
+    const h = rdViewKt0.apply(this, arguments);
+    if (!draft || !draft.rd || !draft.rd.ready || (typeof isFamily === 'function' && isFamily())) return h;
+    const l = draft.rd.lang;
+    if (draft.rd.ob) return ktAlbumView(l);
+    const B = '<div class="card"><h3 style="margin-top:14px">記一篇</h3>', j = h.indexOf(B), at = j < 0 ? -1 : h.indexOf('<div class="card"><details', j);   // 樹放在「記一篇」那張卡之後（美術 12/13：常用動作不要被推到下面）
+    const SB = '<button style="min-height:44px;margin-top:10px;width:100%" onclick="rdSave()">';
+    let h2 = at < 0 ? h : h.slice(0, at) + ktCard(l) + h.slice(at);
+    if (h2.indexOf(SB) >= 0 && h2.indexOf('id="rdKind"') < 0) h2 = h2.replace(SB, '<label class="muted" style="font-size:13px;display:block;margin-top:6px">這一篇是哪一種（可以不選）<select class="rdin" id="rdKind"><option value="">不分類</option><option value="n">新聞</option><option value="s">小說</option><option value="b">BL</option></select></label>' + SB);
+    return h2;
   };
   // ---------- JA_GRAM_GM 日文文法巷 ----------
   const GM_FLUSH = 20, GM_WAIT = 3000, GM_PAGE = 40;
