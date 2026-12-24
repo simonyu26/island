@@ -115,6 +115,7 @@
       <div class="hud">
         <div><b>${D.xp}</b><span class="muted">經驗值</span></div>
         <div class="tap" onclick="go('shop')" role="button" aria-label="商店與兌換"><b>${D.coins}</b><span class="muted">🪙 島幣${D.coinParts.canEx ? `<span class="pill" style="margin-left:4px">可換 ${D.coinParts.canEx}</span>` : ''}</span></div>
+        <div class="tap" onclick="openGarden()" role="button" aria-label="植木屋" style="min-height:44px"><b>${D.green}</b><span class="muted">🌱 綠點</span></div><!-- FAM_GREEN_CELL_v1 -->
       </div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="row" style="margin-top:4px"><span class="muted grow">距離 Lv.${D.level + 1} 還差 ${D.lvNext - D.xp} 經驗值</span><button type="button" class="wxtag" id="envChip" onclick="openWeatherCard()">${envTagHtml()}</button></div>
@@ -146,7 +147,7 @@
         ...(shopOn() ? { book: { name: '書店', sub: null }, onBook: () => openFamBooks() } : {}),   // FAM_SHOP_v1
         garden: gardenCtx(), onGarden: openGarden, onPlant: id => openGarden(id),   // 2b-1：種樹、衛星小島
         islets: islets().map(x => { const k = keeperOf(x.key); return { key: x.key, slot: x.slot, style: x.style, name: isletName(x), ic: ISLET_STYLES[x.style].ic, keeper: k ? (avText(k.emoji) ? k.emoji + ' ' : '') + k.name : '' }; }), onIslet: openIsle,
-        grade: () => null, mainIsle: mainOpen() ? { a: -0.5 } : null, onMainIsle: () => go('mainisle'), onSelect: showInfo3D
+        grade: () => null, mainIsle: mainOpen() ? { a: -0.5 } : null, onMainIsle: () => go('mainisle'), onSelect: sl => { showInfo3D(sl); if (typeof mapScroll_ === 'function') mapScroll_('i3dInfo'); } /* FAM_MAPSCROLL_v1 */
       });
       if (replay.idx != null) Island3D.setWeek(replay.idx, false);
       updateEnv();
@@ -214,7 +215,7 @@
         : '<div class="muted">排好一週的計畫、週末按「確認這週」後，這裡會開始記錄每週達成率。</div>'}</div>
     <div class="card"><h3>📊 紀錄</h3><div>有紀錄的週數：${D.recordedWeeks}</div></div>
     <div class="card"><div class="row"><button class="ghost" onclick="go('guide')">❓ 玩法說明</button>
-      <button class="ghost" onclick="famOwnSwitch(false)">🎈 ${esc(herGo())}</button>${campBookOn() && campLatest() ? `<button class="ghost" onclick="go('campbook')">📷 合宿紀念冊</button>` : ''}</div>
+      <button class="ghost" onclick="openPort()">🎈 去飛船碼頭</button><!-- FAM_BANNER_v1 -->${campBookOn() && campLatest() ? `<button class="ghost" onclick="go('campbook')">📷 合宿紀念冊</button>` : ''}</div>
       <div class="muted" style="margin-top:8px">版本 v${APP_VERSION}</div></div>
     ${card('daylog', `<div class="card"><button class="ghost" style="width:100%" onclick="go('day')">🧾 這一天做了什麼</button><div class="muted" style="margin-top:6px">選一天，看那天做了哪些事。</div></div>`)}
     ${modLinksCard()}
@@ -234,7 +235,7 @@
     + '在聚會所貼的公告，家人走進聚會所都看得到；用乘船券來拜訪的訪客看不到，也不會推到任何人的首頁。'   // 2b-2（爸爸 10/27；文案審查 19）
     + '在主島的列島地圖上，其他家人看得到你的稱呼、有沒有開島和你選的島背景（海上、宇宙、天空），看不到島名和島上的任何東西。'; };
   function privacy() {
-    return `<div class="card"><h3>🔐 誰看得到什麼</h3><div class="muted" style="line-height:1.7">${WHO_()}${S.visitOk ? WHO_VISIT : ''}</div>
+    return `<div class="card"><h3>🔒 誰看得到什麼</h3><div class="muted" style="line-height:1.7">${WHO_()}${S.visitOk ? WHO_VISIT : ''}</div>
       <button class="ghost" style="width:100%;margin-top:10px" onclick="logoutPhone()">🚪 登出這支手機</button></div>`;
   }
 
@@ -376,7 +377,7 @@
         <input data-d="${i}.who.personality" value="${esc(d.who.personality)}" maxlength="60" placeholder="個性（選填），例如：嘴硬心軟" style="margin-top:4px">
         ${ldOpen() || isLd(d.who.emoji) ? `<div class="ldpick" data-dir="${i}">${ldGrid(d.who.emoji)}</div>` : ''}${famUpl(SLOT[d.slot], f, d)}${shopOn() ? laneSetup(d, i) : ''}
         <label>每週想做的項目</label>
-        ${d.items.map((it, j) => `<div class="row" style="margin-top:4px${it.off ? ';opacity:.5' : ''}"><input class="grow" data-i="${i}.${j}" value="${esc(it.name)}" maxlength="16" placeholder="例如：讀 20 頁">${shopOn() && (d.lanes || []).length >= 2 ? laneSel(d, i, j) : ''}
+        ${d.items.map((it, j) => `<div class="row${it.off ? ' off' : ''}" style="margin-top:4px"><input class="grow" data-i="${i}.${j}" value="${esc(it.name)}" maxlength="16" placeholder="例如：讀 20 頁">${shopOn() && (d.lanes || []).length >= 2 ? laneSel(d, i, j) : ''}
           ${it.row ? `<button type="button" class="ghost" data-off="${i}.${j}">${it.off ? '拿出來' : '收起來'}</button>` : `<button type="button" class="ghost" data-delitem="${i}.${j}">✕</button>`}</div>`).join('')}
         <button type="button" class="ghost" style="margin-top:6px" data-additem="${i}">＋ 項目</button></div>`).join('')}
       ${left ? `<div style="margin-top:12px"><div class="muted">加一個方向：</div><div class="row" style="gap:6px;margin-top:4px">
@@ -452,7 +453,7 @@
   function after(t) {
     const app = document.getElementById('app');
     app.insertAdjacentHTML('afterbegin', (t === 'day' ? '<div data-card="daylog" style="display:contents">' : '') + `<div class="card" style="background:var(--c-fukamidori-41);color:#fff"><div class="row"><b class="grow">🏝️ ${esc(S.who.name)}的島</b>
-      <button style="background:transparent;color:#fff;border:1px solid #fff;padding:6px 12px" onclick="famOwnSwitch(false)">🎈 ${esc(herGo())}</button></div></div>` + (t === 'day' ? '</div>' : ''));
+      <button style="background:transparent;color:#fff;border:1px solid #fff;padding:6px 12px" onclick="openPort()">🎈 去飛船碼頭</button><!-- FAM_BANNER_v1 --></div></div>` + (t === 'day' ? '</div>' : ''));
     const rm = el => el && el.remove();
     // 家人島沒有的卡片（日めくり的分享按鈕、跨科連結、燈塔的話、學習顧問、管理員上傳圖片）由 Index.html 的 card() 照 OWN_CARDS 不畫；這裡只剩管理員介紹裡講到它們的那幾行
     app.querySelectorAll('li').forEach(li => { if (/分享給家人|每天會寫一句話/.test(li.textContent)) rm(li); });   // 日めくり還不能分享；小島管理員每天的一句話要 AI（2c-2）
@@ -473,6 +474,7 @@
         <button class="ghost" style="width:100%;margin-top:8px" onclick="famAgreeAi()">我看過了，同意</button>
         <div class="muted" style="font-size:12px;margin-top:6px">先不同意也可以寫，老師會用事先寫好的一句話回你。</div></div>`);
     }
+    if (ownMode()) { const w0 = document.createTreeWalker(app, NodeFilter.SHOW_TEXT); for (let n; (n = w0.nextNode());) [['讀書計時', '專心計時'], ['讀書計畫', '本週計畫']].forEach(([x, y]) => { if (n.nodeValue.indexOf(x) >= 0) n.nodeValue = n.nodeValue.split(x).join(y); }); }   /* FAM_WEEKPLAN_v1 文案 370 */
     if (b1On()) { const w = document.createTreeWalker(app, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) [['讀書計時', '專心計時'], ['讀書計畫', '我的計畫']].forEach(([x, y]) => { if (n.nodeValue.indexOf(x) >= 0) n.nodeValue = n.nodeValue.split(x).join(y); }); }   // B1（文案審查 10/28）：家人島的計時叫專心計時，首頁、音樂廳同一包一起改
     if (t === 'home') visitRefresh();
     commonAfter();   // FAM_COMMON_v1
@@ -538,10 +540,19 @@
     } catch (err) { toast('沒送成：' + (err.message || err)); }
     giftBusy = false; render();
   };
+  { const guideS0 = window.viewGuide;   // GUIDE_SLEEP_v1：家人島的睡眠、身體測量（文案 382；身體測量四句同 v2.52.79.6），模組有開才列，放在「🏃 運動」後面
+    window.viewGuide = function () {
+      const h = guideS0.apply(this, arguments), P = t => `<p style="line-height:1.7">${t}</p>`, has = id => MOD_LINKS.some(l => l.id === id);
+      const c = (has('sleep') ? `<div class="card"><h3>💤 睡眠</h3>${P('在「運動健康」的「生活小紀錄」點「睡眠」，記上床和起床的時間，馬上看得到睡了多久。')}${P('上床時間如果選成下午 12:00 到 4:59，會當成凌晨，例如下午 12:30 會當成凌晨 12:30。')}${P('「睡眠的變化」的圖可以選 2 週、1 個月、3 個月，或「自訂…」自己選從哪一天到哪一天，最長 12 個月。時數、綜合、睡眠分數、要留意，四個指標都有 7 天平均線，也能匯出 CSV 檔。')}${P('睡眠的紀錄在 App 裡只有你自己看得到。')}</div>` : '')
+        + (has('body') ? `<div class="card"><h3>📏 身體測量</h3>${P('在運動健康頁的「生活小紀錄」點「身體測量」，記體重、血壓這些數字，想量的時候再記就好。要記哪幾項、排什麼順序，按「⚙️ 項目」調整，也可以自己加最多 3 項。')}${P('忘了記也可以補記最近 14 天，記過的日子點「最近的紀錄」可以改或刪。')}${P('記身體測量的那一天有 +' + (typeof BODY_GREEN === 'number' ? BODY_GREEN : 10) + ' 🌱 綠點，一天算一次，補記的也算。')}${P('只跟自己的過去比，不排名，在 App 裡只有你自己看得到。')}</div>` : '');
+      if (!c) return h;
+      const i = h.indexOf('<div class="card"><h3>🪙 島幣</h3>');
+      return i < 0 ? h + c : h.slice(0, i) + c + h.slice(i);
+    }; }
   const guideY0 = window.viewGuide;   // YATAI_GIFT_FAM_v1：玩法說明的屋台段（文案審查 374）
   window.viewGuide = function () {
     const h = guideY0.apply(this, arguments), i = h.lastIndexOf('<div class="row">');
-    const c = '<div class="card"><h3>🏮 島の屋台（素材與料理）</h3><p style="line-height:1.7">🍱 做好的料理可以送給島民或智慧島的老師：點一道料理，再點要送的人，每位一天收一份。送料理不會拿到島幣或經驗值，只會讓你們的交情變深。</p></div>';
+    const c = '<div class="card"><h3>🍢 島の屋台（素材與料理）</h3><p style="line-height:1.7">🍱 做好的料理可以送給島民或智慧島的老師：點一道料理，再點要送的人，每位一天收一份。送料理不會拿到島幣或經驗值，只會讓你們的交情變深。</p></div>';
     return i < 0 ? h + c : h.slice(0, i) + c + h.slice(i);
   };
   window.viewYatai = function () {
@@ -549,18 +560,18 @@
     const basket = SUBJECTS.concat(['智'], ['國', '英', '數', '自', '社'].filter(x => SUBJECTS.indexOf(x) < 0)).map(s => { const ms = Object.keys(MATS).filter(m => MATS[m].s === s && ((M.got[m] || 0) > 0 || (M.have[m] || 0) > 0));   /* FAM_SWAP_v1：買來的、換來的素材（包括這座島沒有的方向的素材）也要在竹籃看得到；本來只列做出來的，換素材卡有、竹籃卻寫空空的 */
       return ms.length ? `<div class="row" style="gap:6px;margin-top:6px;align-items:center"><span class="muted" style="width:56px">${s === '智' ? '智慧島' : SUBJECTS.indexOf(s) < 0 ? '其他' : esc(SUBJECT_NAME[s])}</span>${ms.map(m => `<span class="pill" ${MATS[m].rare ? 'style="border:1px solid var(--gold)"' : ''}>${matText(m)} ×${M.have[m]}</span>`).join('')}</div>` : ''; }).join('');
     const menu = DISHES.map(d => { const know = knowDish(d), ok = canCook(d), n = M.cooked[d.id] || 0;
-      if (!know) return `<div class="item" style="opacity:.55"><span class="avatar" style="filter:grayscale(1)">❔</span><div class="name"><b>？？？</b><div class="muted">拿到其中一種素材，店主就會教你</div></div></div>`;
+      if (!know) return `<div class="item off"><span class="avatar">❔</span><div class="name"><b>？？？</b><div class="muted">拿到其中一種素材，店主就會教你</div></div></div>`;
       return `<div class="item"><span class="avatar">${d.ic}</span><div class="name"><b>${d.n}</b>${d.rare ? ' <span class="pill" style="font-size:11px">稀有</span>' : ''}${n ? `<span class="muted">・做過 ${n} 次</span>` : ''}
-          <div class="muted" style="font-size:13px">${Object.keys(d.use).map(m => `<span style="${(M.have[m] || 0) >= d.use[m] ? '' : 'opacity:.45'}">${matText(m)}</span>`).join('＋')}</div></div>
+          <div class="muted" style="font-size:13px">${Object.keys(d.use).map(m => `<span style="${(M.have[m] || 0) >= d.use[m] ? '' : 'color:var(--c-nezumi-39)'}">${matText(m)}${(M.have[m] || 0) >= d.use[m] ? '' : '（還差 ' + (d.use[m] - (M.have[m] || 0)) + ' 個）'}</span>`).join('＋')}</div></div>
         <button class="${ok ? '' : 'ghost'}" style="padding:6px 12px" ${ok ? `onclick="cookDish('${d.id}')"` : 'disabled'}>做</button></div>`; }).join('');
     const done = DISHES.filter(d => M.left[d.id]);
-    return `<div class="card"><h2 style="margin:0">🏮 島の屋台</h2><div class="muted">碼頭邊的小攤子。用完成項目拿到的素材做料理。</div>
+    return `<div class="card"><h2 style="margin:0">🍢 島の屋台</h2><div class="muted">碼頭邊的小攤子。用完成項目拿到的素材做料理。</div>
         ${placeIntro('yatai')}
         ${kp && local.get('islandMet:yatai') ? `<div class="row" style="margin-top:8px;flex-wrap:nowrap"><span style="font-size:28px">${kpPic(kp)}</span><div class="speech grow" style="font-size:14px"><b>${esc(kp.name)}</b>${kp.role ? '（' + esc(kp.role) + '）' : ''}：${esc(yataiSay())}</div></div>` : ''}</div>
       <div class="card"><h3>🧺 你的竹籃</h3>${basket || '<div class="muted">還空空的。在首頁把今天的項目勾「完成」，那個方向的島民就會塞素材給你（每個方向一天最多 3 個）。</div>'}
         <div class="muted" style="margin-top:8px;font-size:13px">某個方向這週排的項目全部做完，會拿到稀有素材。除了那個方向的稀有素材，還會多拿到 1 個別的稀有素材。${wisdomOn() ? '智慧島每上完一講，老師會送一樣珍品。' : ''}</div></div>
       ${S.b1Ok ? swapHtml() : ''}   <!-- FAM_SWAP_v1：換素材（index.html 的 swapHtml、swapNow；和買素材、收購同一個開關 FAM_B1） -->
-      <div class="card"><h3>📜 食譜</h3>${menu}</div>
+      <div class="card"><h3>🍳 食譜</h3>${menu}</div>
       ${done.length || draft.thanks ? `<div class="card"><h3>🍱 做好的料理</h3>${giftHtml(done, b1On())}</div>` : ''}   <!-- YATAI_GIFT_FAM_v1 -->
       ${card('wearWork', wearWorkCard())}   <!-- WEARFAM_YATAI_v1 -->
       <div class="row"><button class="ghost grow" onclick="go('home')">回到我的島 🏝️</button>${kp ? `<button class="ghost" onclick="openKeeper('yatai')">${kpPic(kp)} 店主設定</button>` : ''}</div>`;
@@ -775,9 +786,9 @@
       <div class="row" style="margin-top:4px"><span class="muted">放在</span>${dsel('fbSlot')}<span class="muted">大約</span><input id="fbHours" type="number" min="0.5" max="20" step="0.5" value="4" style="width:70px"><span class="muted">小時</span></div>
       <input id="fbLand" maxlength="10" placeholder="讀完長出的地標（選填），例如：小書屋" style="margin-top:4px">
       <button style="width:100%;margin-top:8px" onclick="famBookAdd()">放上書架</button><div class="muted" style="font-size:12px;margin-top:6px">分類只是幫你整理書架，可以之後再改。</div></div>
-    <div class="card"><h3>🗂️ 從書單挑</h3><div class="row" style="gap:6px">${SHELF_CATS.map(([c, n]) => `<button type="button" class="${c === cat ? '' : 'ghost'}" style="padding:4px 10px;font-size:13px" onclick="draft.bcat='${c}';render()">${n}</button>`).join('')}</div>
+    <div class="card"><h3>📚 從書單挑</h3><div class="row" style="gap:6px">${SHELF_CATS.map(([c, n]) => `<button type="button" class="${c === cat ? '' : 'ghost'}" style="padding:4px 10px;font-size:13px" onclick="draft.bcat='${c}';render()">${n}</button>`).join('')}</div>
       <div class="row" style="margin-top:8px"><span class="muted">放在</span>${dsel('fbPickSlot')}</div>
-      ${BOOK_CATALOG.filter(b => b.cat === cat).map(b => `<div class="item"${on.has('fshelf:' + b.id) ? ' style="opacity:.45"' : ''}><span style="font-size:22px">${esc(b.ic)}</span>
+      ${BOOK_CATALOG.filter(b => b.cat === cat).map(b => `<div class="item${on.has('fshelf:' + b.id) ? ' off' : ''}"><span style="font-size:22px">${esc(b.ic)}</span>
         <div class="name grow">${esc(b.title)}<div class="muted" style="font-size:12px">${esc(b.author)}・大約 ${b.hours} 小時</div><div class="muted" style="font-size:12px">${esc(b.about)}</div></div>
         ${on.has('fshelf:' + b.id) ? '<span class="muted" style="font-size:12px">在書架上</span>' : `<button class="ghost" style="padding:4px 10px;font-size:13px" onclick="famShelfAdd('${b.id}')">放上書架</button>`}</div>`).join('')}</div>
     <div class="row"><button class="ghost grow" onclick="go('home')">回到小島 🏝️</button></div>`;
@@ -853,7 +864,7 @@
         <button style="width:100%;margin-top:10px" onclick="famShioriGate()">${pick.length ? '就這幾位' : '先都不要'}</button></div>`;
     }
     const box = shioriBox || { in: [], out: [], to: [] }, left = 60 - String(d.text || '').length;
-    let h = `<div class="card" id="shIn"><div class="row" style="align-items:baseline;flex-wrap:nowrap"><h3 class="grow" style="margin:0">📬 收到的書籤信</h3><button class="ghost" style="padding:2px 8px;font-size:12px;white-space:nowrap" onclick="famShioriGateEdit()">誰可以寄給我</button></div>
+    let h = `<div class="card" id="shIn"><div class="row" style="align-items:baseline;flex-wrap:nowrap"><h3 class="grow" style="margin:0">📑 收到的書籤信</h3><button class="ghost" style="padding:2px 8px;font-size:12px;white-space:nowrap" onclick="famShioriGateEdit()">誰可以寄給我</button></div>
       ${!shioriBox ? '<div class="muted" style="margin-top:6px">翻一下書架…</div>' : box.in.length ? box.in.map(shioriInRow).join('') : `<div class="muted" style="margin-top:6px">書籤信會收在這裡。${gate.length ? '' : '你目前沒有讓任何人寄。'}</div>`}</div>`;
     h += `<div class="card"><h3>📑 寫一張書籤信</h3>
       <div class="muted">寫一句話給家人，可以夾在書單的一本書裡送過去，也可以只寄書籤信。${kpn}會在對方下次進書店時轉交。在 App 裡只有你和收到的人看得到。</div>`;
@@ -1231,7 +1242,7 @@
     const t = langToday(), st = langStuck(), lan = t.all.filter(x => x.lantern).length;
     const step = x => x.lantern ? '老朋友回來打招呼' : '第 ' + ((x.rv.tries || []).filter(y => !y.friend).length + 1) + ' 次漂回' + (reviewStreak(x.rv) === LANTERN_AT - 1 ? '・答對就變燈籠' : '');
     return `<style>.lmk{display:inline-flex;width:18px;height:18px;border-radius:5px;color:#fff;font-weight:700;font-size:11px;align-items:center;justify-content:center;vertical-align:-3px;margin-right:4px}</style>
-      <div class="card" id="langBottles"><h3>🍶 今天漂回來的瓶子</h3>
+      <div class="card" id="langBottles"><h3>🌊 今天漂回來的瓶子</h3>
       ${t.list.length ? t.list.map((x, n) => `<div class="row" style="flex-wrap:nowrap;padding:8px 0;border-bottom:1px dashed var(--plum-light)"><div class="grow"><div style="font-size:16px"${x.b.lang === 'ja' ? ' lang="ja"' : ''}>${esc(x.b.word)}</div>
           <div class="muted">${langMark(x.b.lang)}${step(x)}</div></div><button${n ? ' class="ghost"' : ''} onclick="langGo('${x.id}')">練一下</button></div>`).join('')
         : `<div class="muted">${t.done ? '今天漂回來的都練完了，明天再來看看海灘。' : '今天沒有瓶子漂回來。單字練習答錯的字，過一天會漂回這裡。'}</div>`}
@@ -1347,7 +1358,7 @@
       ${agreed ? '' : consentCard()}
       ${show ? famWordQuiz(show) : ''}
       ${wordBusy ? '<div class="card"><div class="muted">✍️ 守燈人正在照你的單字出題…（大約 10～30 秒）</div></div>' : ''}
-      <div class="card"><h3>📚 我的單字卡</h3>
+      <div class="card"><h3>🔤 我的單字卡</h3>
         ${agreed && block && !t.open ? `<div style="margin-bottom:6px;color:var(--plum)">⏳ ${block}</div>` : ''}
         ${sets.length ? sets.map(setRow).join('') : '<div class="muted">單字卡會收在這裡。拍一張單字表，或直接打字，就能做一組。</div>'}
         <button class="${agreed && !(show && !show.done) ? '' : 'ghost'}" style="width:100%;margin-top:10px" onclick="famWordStart()">＋ 新的一組單字卡</button></div>
@@ -1475,7 +1486,7 @@
     return `<div class="card"><h2>🔤 ${w.id ? '修改單字卡' : '讀到 ' + w.items.length + ' 個字'}</h2>
         <div class="muted">${esc(lvName(w.lv))}・勾選要練的字；讀錯的地方直接改。一組最多 30 個字。</div>
         <label>這組叫什麼？</label><input maxlength="20" value="${esc(w.name)}" placeholder="${ja ? '例如：N4 第 3 課' : '例如：旅行用字'}" oninput="draft.wv.name=this.value"></div>
-      <div class="card">${w.items.length ? w.items.map((x, i) => `<div class="row" style="gap:6px;flex-wrap:nowrap;${x.use ? '' : 'opacity:.55'}">
+      <div class="card">${w.items.length ? w.items.map((x, i) => `<div class="row${x.use ? '' : ' off'}" style="gap:6px;flex-wrap:nowrap">
           <input type="checkbox" class="check" ${x.use ? 'checked' : ''} onchange="draft.wv.items[${i}].use=this.checked;render()">
           <input style="flex:3" maxlength="40" value="${esc(x.w)}" oninput="draft.wv.items[${i}].w=this.value">
           <input style="flex:2" maxlength="20" value="${esc(x.zh)}" placeholder="中文意思" oninput="draft.wv.items[${i}].zh=this.value"></div>`).join('')
@@ -1890,7 +1901,7 @@
       <div class="row" style="gap:8px;margin-top:6px"><button class="ghost grow" onclick="famLangPick(${d.slot},'ja')">日文</button><button class="ghost grow" onclick="famLangPick(${d.slot},'en')">英文</button></div></div>`;
     const off = n => `<div class="jwlane off" aria-disabled="true"><div>${n[0]}</div><div>${n[1]}</div><div class="muted" style="font-size:11px">準備中</div></div>`;
     return `<style>.jwlanes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}.jwlane{border:2px solid var(--plum-light,#e6c6d4);border-radius:12px;padding:10px 6px;text-align:center;background:#fff;min-height:44px}
-      .jwlane.off{border-style:dashed;opacity:.6}</style>
+      .jwlane.off{background:var(--c-kinari-95_13);color:var(--c-nezumi-39);border:1px dashed var(--c-gray-light-85);cursor:default}</style>
       <div class="jwlanes"><button class="jwlane" style="cursor:pointer;font:inherit;color:inherit" onclick="${lang === 'en' ? 'ewGo()' : 'jwGo()'}"><div>🔤</div><div>單字巷</div></button><button class="jwlane" style="cursor:pointer;font:inherit;color:inherit" onclick="rdGo('${lang}')"><div>📃</div><div>閱讀巷</div></button>${lang === 'ja' ? `<button class="jwlane" style="cursor:pointer;font:inherit;color:inherit" onclick="gmGo()"><div>🧱</div><div>文法巷</div></button>` : off(['🧱', '文法巷'])}${off(['🎧', '聽力巷'])}</div>`;
   }
   const jwMarks = () => Object.assign({}, (S.save && S.save[jwKey()]) || {}, jwPending);
@@ -2138,7 +2149,7 @@
   window.rdSave = async function () {
     const l = draft.rd.lang, t = Number((document.getElementById('rdMin') || {}).value), n = (document.getElementById('rdTitle') || {}).value || '', u = (document.getElementById('rdUrl') || {}).value || '';
     if (!(t >= 1 && t <= 600)) return toast('讀了幾分鐘？請填 1 到 600');
-    try { const r = await call('rdLog', l, { t: t, n: n, u: u }); rdData[l].log = (rdData[l].log || []).concat([r.rec]).slice(-30); rdData[l].nLog = r.n; } catch (e) { return toast('沒有記到：' + (e.message || e)); }
+    try { const r = await call('rdLog', l, { t: t, n: n, u: u, k: ((document.getElementById('rdKind') || {}).value) || undefined }); rdData[l].log = (rdData[l].log || []).concat([r.rec]).slice(-30); rdData[l].nLog = r.n; } catch (e) { return toast('沒有記到：' + (e.message || e)); }
     draft.rd.min = ''; toast('記下了：讀了 ' + t + ' 分鐘'); render(); rdStartTick();
   };
   window.rdClass = async function () {
@@ -2182,6 +2193,101 @@
     if (langCanOn() && draft && draft.ew) return ewView();
     if (langCanOn() && draft && draft.rd) return rdView();
     return viewWordsEw0.apply(this, arguments);
+  };
+  /* KOTONOHA_TREE_v1：言の葉の木＋押し葉帳（只有本人在自己的島看得到；資料來自記一篇、記一堂課） */
+  const KT_COL = { n: '#3d6694', s: '#9a3567', b: '#c98a1e', c: '#4f8a5b' }, KT_NAME = { n: '新聞', s: '小說', b: 'BL', c: '課程' };
+  const KT_SH = {
+    n: '<path d="M0 0 C8 -7 22 -6 32 0 C22 6 8 7 0 0 Z"/>',
+    s: '<path d="M0 0 C0 -13 24 -13 24 0 C24 13 0 13 0 0 Z"/>',
+    b: '<ellipse cx="14" cy="0" rx="14" ry="5.2"/><ellipse cx="9" cy="0" rx="9" ry="4.6" transform="rotate(-48)"/><ellipse cx="9" cy="0" rx="9" ry="4.6" transform="rotate(48)"/>',
+    c: '<path d="M0 0 C6 -11 20 -11 26 0 C20 11 6 11 0 0 Z"/><path d="M2 0 L24 0" stroke="#fff" stroke-width="1.6" fill="none"/>'
+  };
+  const KT_SEASON = {
+    spring: { name: '春', sky: '#ecd0de', ground: '#cfe6c4', canopy: '#f8e8ef', br: '#8a5a3c' },
+    summer: { name: '夏', sky: '#d8eef2', ground: '#c6e6b8', canopy: '#8cc56c', br: '#8a5a3c' },
+    autumn: { name: '秋', sky: '#f7ead7', ground: '#e8e0c4', canopy: '#f0c27a', br: '#8a5a3c' },
+    winter: { name: '冬', sky: '#aebfd2', ground: '#e6ecf3', canopy: null, br: '#4e3322' }
+  };
+  const ktSeasonOf = m => m >= 3 && m <= 5 ? 'spring' : m >= 6 && m <= 8 ? 'summer' : m >= 9 && m <= 11 ? 'autumn' : 'winter';
+  // 葉子位置：全部落在三根枝條（左、右、上）上，離枝條 ≤ 9px（葉長 ≥ 24，美術 12/22 要求 ≤ 0.6 倍葉長）；依序先長在枝尖、再往樹幹方向
+  const KT_SLOT = [[103,102,-114],[226,102,8],[167,54,-50],[102,113,-115],[217,96,9],[157,58,-50],[112,104,-116],[218,110,9],[169,64,-50],[109,120,-117],[206,98,9],[153,67,-50],[118,113,-117],[206,110,9],[163,72,-50],[120,120,-117],[199,107,9],[157,76,-51],[129,112,-118],[200,120,9],[169,82,-51],[125,130,-117],[188,106,9],[151,85,-52],[136,119,-117],[190,121,8],[165,90,-53],[135,132,-116],[181,113,8],[153,94,-54]];
+  const ktScale = n => n <= 10 ? 1 : n <= 30 ? 1 - 0.25 * (n - 10) / 20 : 0.7;   // 美術 12/22：≤10 片 1.0、11～30 片線性縮到 0.75、30 片以上 0.7
+  const ktLeaf = (x, y, r, k, sc) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${sc || 1})" fill="${KT_COL[k]}" stroke="#fff" stroke-opacity=".6" stroke-width="1">${KT_SH[k]}</g>`;
+  const ktToday = () => (S && S.today) || new Date().toISOString().slice(0, 10);
+  // 這種語言的全部葉子（依記錄日期排序；同一天記一篇在前、記一堂課在後）
+  const ktAll = l => {
+    const d = rdData[l] || {}, out = [];
+    (d.log || []).forEach((x, i) => out.push({ d: String(x.d || ''), k: x.k === 's' || x.k === 'b' ? x.k : 'n', old: !(x.k === 'n' || x.k === 's' || x.k === 'b'), t: x.n || '一篇文章', m: x.t || 0, o: i }));
+    (d.cls || []).forEach((x, i) => out.push({ d: String(x.d || ''), k: 'c', t: x.c || '一堂課', m: x.m || 0, o: 1000 + i }));
+    return out.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x.d)).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.o - b.o);
+  };
+  const ktMonthList = l => { const all = ktAll(l), cur = ktToday().slice(0, 7), past = {}; all.forEach(x => { const ym = x.d.slice(0, 7); if (ym < cur) (past[ym] = past[ym] || []).push(x); }); return { now: all.filter(x => x.d.slice(0, 7) === cur).slice(-30), past: past }; };
+  function ktTreeSvg(season, leaves, sel) {
+    const S0 = KT_SEASON[season], br = S0.br;
+    let g = `<rect width="320" height="220" fill="${S0.sky}"/><rect x="0" y="196" width="320" height="24" rx="8" fill="${S0.ground}"/>`;
+    g += `<path d="M160 200 C158 168 162 148 160 116" stroke="${br}" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+    g += `<path d="M160 140 C140 126 120 118 100 106" stroke="${br}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M161 130 C182 118 200 110 224 98" stroke="${br}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M160 118 C158 96 160 76 162 54" stroke="${br}" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+    if (S0.canopy) g += `<ellipse cx="160" cy="84" rx="${season === 'spring' ? 74 : 96}" ry="${season === 'spring' ? 46 : 58}" fill="${S0.canopy}" opacity="${season === 'summer' ? .55 : season === 'spring' ? .85 : .4}"/>`;
+    if (season === 'spring') for (let i = 0; i < 16; i++) g += `<circle cx="${92 + (i % 8) * 10 + (i > 7 ? 5 : 0)}" cy="${64 + Math.floor(i / 8) * 18 + (i % 3) * 8}" r="6" fill="#e58aa8"/>`;
+    if (season === 'autumn') for (let i = 0; i < 4; i++) g += `<ellipse cx="${60 + i * 62}" cy="${208 + (i % 2) * 2}" rx="9" ry="4" fill="${['#e8b25a', '#d98a3d'][i % 2]}"/>`;
+    if (season === 'winter') g += '<ellipse cx="160" cy="205" rx="64" ry="8" fill="#fff"/><ellipse cx="86" cy="208" rx="26" ry="6" fill="#fff"/><ellipse cx="238" cy="208" rx="26" ry="6" fill="#fff"/>';
+    const sc = ktScale(leaves.length);
+    leaves.forEach((x, i) => { const p = KT_SLOT[i]; g += ktLeaf(p[0], p[1], p[2], x.k, sc); });
+    if (typeof sel === 'number' && leaves[sel]) { const p = KT_SLOT[sel]; g += `<circle cx="${p[0] + 10 * sc}" cy="${p[1]}" r="${19 * sc}" fill="none" stroke="#741b47" stroke-width="3"/>`; }
+    return g;
+  }
+  window.ktTap = function (ev) {
+    const svg = ev.currentTarget, r = svg.getBoundingClientRect(), L = ktMonthList((draft.rd || {}).lang).now;
+    if (!r.width) return;
+    const x = (ev.clientX - r.left) * 320 / r.width, y = (ev.clientY - r.top) * 220 / r.height;
+    let best = -1, bd = 1e9;
+    L.forEach((_, i) => { const p = KT_SLOT[i], d = Math.hypot(x - (p[0] + 10 * ktScale(L.length)), y - p[1]); if (d < bd) { bd = d; best = i; } });
+    draft.rd.leaf = (best >= 0 && bd <= 24 * 1.0) ? (draft.rd.leaf === best ? undefined : best) : undefined; render();
+  };
+  window.ktPick = function (i) { draft.rd.leaf = draft.rd.leaf === i ? undefined : i; render(); };
+  window.ktClose = function () { draft.rd.leaf = undefined; render(); };
+  window.ktAlbum = function (on) { draft.rd.ob = !!on; render(); window.scrollTo(0, 0); };
+  const ktCss = '<style>.ktleg{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin-top:8px}.ktleg svg{width:32px;height:20px;vertical-align:-5px;margin-right:3px}.ktit{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--plum-light,#ead1dc);font-size:15px}.ktit:last-child{border:none}.ktit .ktdot{width:16px;height:12px;flex:none}.ktit small{color:var(--muted,#6e5f68);font-size:12px;display:block}.ktse{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.ktse figure{margin:0;text-align:center;font-size:12px;color:var(--muted,#6e5f68)}.ktse figure.now{color:#2f5a3a;font-weight:700}.ktse svg,.ktsv{width:100%;height:auto;display:block;border-radius:8px}.ktpop{border:2px solid #741b47;background:#ead1dc;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}.ktal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ktpg{background:#f7f1e5;border-radius:10px;padding:8px 6px;text-align:center;font-size:13px}.ktpg svg{width:100%;height:auto;display:block}.ktdt{border-radius:12px;background:#f7f1e5;margin-top:10px}.ktdt summary{list-style:none;cursor:pointer;padding:12px 14px;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px}.ktdt summary::-webkit-details-marker{display:none}.ktdt .in{padding:0 14px 12px}</style>';
+  const ktLegend = () => '<div class="ktleg">' + ['n', 's', 'b', 'c'].map(k => `<span><svg viewBox="-2 -14 36 28" fill="${KT_COL[k]}">${KT_SH[k]}</svg>${KT_NAME[k]}</span>`).join('') + '</div>';
+  const ktDot = k => `<svg class="ktdot" viewBox="-2 -14 36 28" fill="${KT_COL[k]}" aria-hidden="true">${KT_SH[k]}</svg>`;   // 清單小圖：和圖例同一個葉形（美術 12/22）
+  const ktKn = x => x.old ? '文章' : KT_NAME[x.k];   // 沒分類的舊紀錄顯示「文章」（葉形用新聞的）
+  const ktMd = d => Number(d.slice(5, 7)) + '/' + Number(d.slice(8, 10));
+  const ktItems = L => L.map(x => `<div class="ktit">${ktDot(x.k)}<span>${esc(x.t)}<small>${ktKn(x)}・${ktMd(x.d)}${x.m ? '・' + x.m + ' 分鐘' : ''}</small></span></div>`).join('');
+  function ktCard(l) {
+    const M = ktMonthList(l), now = M.now, mo = Number(ktToday().slice(5, 7)), cur = ktSeasonOf(mo), sel = draft.rd.leaf, leaf = typeof sel === 'number' ? now[sel] : null;
+    const label = KT_SEASON[cur].name + '天的樹' + (now.length ? '，這個月長了葉子' : '，這個月沒有葉子');
+    return ktCss + `<div class="card"><h3>🌳 言の葉の木</h3>
+      <svg class="ktsv" viewBox="0 0 320 220" role="img" aria-label="${label}" onclick="ktTap(event)">${ktTreeSvg(cur, now, sel)}</svg>
+      ${leaf ? `<div class="ktpop" role="status"><b>✓ ${esc(leaf.t)}</b><div class="muted" style="margin-top:2px">${ktKn(leaf)}・${ktMd(leaf.d)} 記的${leaf.m ? '・' + leaf.m + ' 分鐘' : ''}</div></div><div class="row" style="margin-top:10px"><button class="ghost" style="min-height:44px" onclick="ktClose()">收起來</button></div>` : ''}
+      ${ktLegend()}
+      <div class="muted" style="margin-top:8px">${now.length ? '每記一篇文章或一堂課，就長一片葉子。' : '記一篇文章或一堂課，就會長出第一片葉子。'}樹會跟著月份換季節，月初葉子落下，收進押し葉帳。</div>
+      <div class="row" style="margin-top:8px"><button class="ghost" style="min-height:44px" onclick="ktAlbum(true)">🍀 押し葉帳</button></div>
+      ${now.length ? `<details class="ktdt" ${draft.rd.tl ? 'open' : ''} ontoggle="draft.rd.tl = this.open"><summary><span class="gmar">▸</span>葉子列表（這個月）</summary><div class="in">${now.map((x, i) => `<div class="ktit" onclick="ktPick(${i})" style="cursor:pointer">${ktDot(x.k)}<span>${esc(x.t)}<small>${ktKn(x)}・${ktMd(x.d)}${x.m ? '・' + x.m + ' 分鐘' : ''}</small></span></div>`).join('')}</div></details>` : ''}
+      <div class="ktse">${['spring', 'summer', 'autumn', 'winter'].map(k => `<figure class="${k === cur ? 'now' : ''}"><svg viewBox="0 0 320 220" aria-hidden="true">${ktTreeSvg(k, now.slice(0, 9))}</svg>${KT_SEASON[k].name}${k === cur ? '（現在）' : ''}</figure>`).join('')}</div>
+    </div>`;
+  }
+  function ktAlbumView(l) {
+    const M = ktMonthList(l), yms = Object.keys(M.past).sort().reverse(), cy = ktToday().slice(0, 4);
+    const lab = ym => (ym.slice(0, 4) === cy ? '' : ym.slice(0, 4) + ' 年 ') + Number(ym.slice(5, 7)) + ' 月';
+    const pg = ym => { const L = M.past[ym].slice(-15); return `<div class="ktpg"><svg viewBox="0 0 80 64" aria-hidden="true">${L.map((x, i) => ktLeaf(8 + (i % 5) * 14, 12 + Math.floor(i / 5) * 16, (i * 47) % 90 - 45, x.k, 0.42)).join('')}</svg>${lab(ym)}</div>`; };
+    return P3A2_CSS + ktCss + `<div class="card"><h2>🍀 押し葉帳</h2>
+      <div class="muted" style="margin-bottom:10px">月初落下的葉子，會收在這裡。不比多少，翻翻看就好。</div>
+      <div class="muted" style="font-size:12px;margin:-4px 0 10px">這棵樹和押し葉帳，在 App 裡只有你自己看得到。</div>
+      ${yms.length ? `<div class="ktal">${yms.map(pg).join('')}</div>${yms.map((ym, i) => `<details class="ktdt" ${i === 0 ? 'open' : ''}><summary><span class="gmar">▸</span><b>${lab(ym)}</b>　收了這些葉子</summary><div class="in">${ktItems(M.past[ym])}</div></details>`).join('')}` : '<div class="muted">這裡沒有葉子。月初的時候，上個月落下的葉子會收在這裡。</div>'}
+      ${ktLegend()}</div>
+      <div class="row" style="margin-top:8px"><button class="ghost grow" style="min-height:44px" onclick="ktAlbum(false)">回到閱讀巷</button></div>`;
+  };
+  const rdViewKt0 = window.rdView;
+  window.rdView = function () {
+    const h = rdViewKt0.apply(this, arguments);
+    if (!draft || !draft.rd || !draft.rd.ready || (typeof isFamily === 'function' && isFamily())) return h;
+    const l = draft.rd.lang;
+    if (draft.rd.ob) return ktAlbumView(l);
+    const B = '<div class="card"><h3 style="margin-top:14px">記一篇</h3>', j = h.indexOf(B), at = j < 0 ? -1 : h.indexOf('<div class="card"><details', j);   // 樹放在「記一篇」那張卡之後（美術 12/13：常用動作不要被推到下面）
+    const SB = '<button style="min-height:44px;margin-top:10px;width:100%" onclick="rdSave()">';
+    let h2 = at < 0 ? h : h.slice(0, at) + ktCard(l) + h.slice(at);
+    if (h2.indexOf(SB) >= 0 && h2.indexOf('id="rdKind"') < 0) h2 = h2.replace(SB, '<label class="muted" style="font-size:13px;display:block;margin-top:6px">這一篇是哪一種（可以不選）<select class="rdin" id="rdKind"><option value="">不分類</option><option value="n">新聞</option><option value="s">小說</option><option value="b">BL</option></select></label>' + SB);
+    return h2;
   };
   // ---------- JA_GRAM_GM 日文文法巷 ----------
   const GM_FLUSH = 20, GM_WAIT = 3000, GM_PAGE = 40;
@@ -2452,7 +2558,7 @@
             <div style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(g.note)}</div><div class="who" style="line-height:1.4">—— ${who}</div></div></div>
         <div class="muted" style="margin-top:10px;font-size:13px">${giftMd(g.at)} ${g.kind === 'letter' ? '寄出' : '送出'}・只有你和${who}看得到這封</div>
         <div class="row" style="margin-top:10px"><button class="ghost grow" style="min-height:44px" onclick="giftGo('${esc(g.key)}')">${g.kind === 'letter' ? '去書店看' : '打開書'}</button></div></div>`; }).join('');
-    const oldB = old.filter(g => g.kind === 'book');   // 以前的書籤信在書店的「📬 收到的書籤信」，這裡只收書
+    const oldB = old.filter(g => g.kind === 'book');   // 以前的書籤信在書店的「📑 收到的書籤信」，這裡只收書
     const past = oldB.length ? `<div class="card"><details><summary style="cursor:pointer"><b>📚 以前收到的書（${oldB.length}）</b></summary>
         ${oldB.map(g => { const bk = giftBook(g); return `<button class="ghost" style="width:100%;margin-top:8px;text-align:left;min-height:44px" onclick="giftOpen('${g.key}')">${bk.ic} ${esc(bk.title)}<span class="muted" style="margin-left:6px;font-size:13px">${giftMd(g.at)}</span></button>`; }).join('')}</details></div>` : '';
     if (fresh.length) setTimeout(giftMarkSeen, 0);
