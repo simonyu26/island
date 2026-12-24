@@ -77,8 +77,9 @@
     seg(pts).forEach(c => { s += `<polyline points="${c.join(' ')}" fill="none" stroke="var(--plum)" stroke-width="2"/>`; });
     if (o.avg) seg(o.avg).forEach(c => { s += `<polyline points="${c.join(' ')}" fill="none" stroke="var(--fuji,#8a6fa8)" stroke-width="2.5" stroke-dasharray="5 3"/>`; });
     if (o.dots) pts.forEach((p, i) => { if (p.v != null) s += `<circle cx="${x(i).toFixed(1)}" cy="${y(p.v).toFixed(1)}" r="2.5" fill="var(--plum)"/>`; });
+    if (o.miss) pts.forEach((p, i) => { if (p.v == null) s += `<circle cx="${x(i).toFixed(1)}" cy="${H - B + 8}" r="4" fill="none" stroke="var(--muted,#5f5a55)" stroke-width="1.5"/>`; });   // SLEEP_HER_FULL_v1：沒記的日子空心圓點
     const lab = i => pts[i].ds.slice(5).replace(/^0/, '').replace('-0', '/').replace('-', '/');
-    (o.ends ? [[0, 'start'], [n - 1, 'end']] : [[0, 'start'], [n >> 1, 'middle'], [n - 1, 'end']]).forEach(([i, a]) => { s += `<text x="${x(i)}" y="${H - 4}" text-anchor="${a}" font-size="12" fill="var(--muted)">${lab(i)}</text>`; });
+    (o.nolab ? [] : o.ends ? [[0, 'start'], [n - 1, 'end']] : [[0, 'start'], [n >> 1, 'middle'], [n - 1, 'end']]).forEach(([i, a]) => { s += `<text x="${x(i)}" y="${H - 4}" text-anchor="${a}" font-size="12" fill="var(--muted)">${lab(i)}</text>`; });
     return `<svg class="slp-chart" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>`;
   }
   /** 匯出 CSV（手機端組，不加後端 API） */
@@ -144,7 +145,14 @@
 .rng-dt{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;margin-top:8px}.rng-dt span{font-size:14px}.rng-dt input{width:100%;height:44px;font-size:15px}`;
   function injectCss() { if (document.getElementById('slp-css')) return; const s = document.createElement('style'); s.id = 'slp-css'; s.textContent = CSS; document.head.appendChild(s); }
   const simple = () => !!root.SLEEP_SIMPLE && !(typeof ownMode === 'function' && ownMode());   // 家人島（ownMode）永遠是完整版；簡化版只給她的島（index.html 設旗標）
-  const cfg = () => Object.assign({}, DEF_CFG, (typeof S !== 'undefined' && S && S.save && S.save.sleepCfg) || {});   // S 是 index.html 的全域 let，不在 window 上
+  /** SLEEP_HER_FULL_v1：她的島是完整版、分數預設收起；index.html 設 SLEEP_HER（不再設 SLEEP_SIMPLE）。簡化版程式留著，家人島永遠是完整版。 */
+  const her = () => !!root.SLEEP_HER && !(typeof ownMode === 'function' && ownMode());
+  /** 她的版本預設（學習策略顧問 12/14，只套她的島）：時數 沒到 <7、達到 ≥8；上床 00:00 以後；7 天平均 <7。score：分數看不看（預設收起）。存的 sleepCfg 沒有 score 欄位＝舊簡化版存的（成人門檻），不採用。 */
+  const HER_DEF = { band: 'teen', base: 35, show: ['hrs', 'sum', 'net', 'warn'], score: false, items: { bed: { on: true, red: '00:00' }, hrs: { on: true, red: 7, green: 8 }, avg: { on: true, red: 7 }, q: { on: false, red: 2 } } };
+  const cfg = () => {
+    const st = (typeof S !== 'undefined' && S && S.save && S.save.sleepCfg) || {};
+    return her() ? Object.assign({}, JSON.parse(JSON.stringify(HER_DEF)), st.score === undefined ? {} : st) : Object.assign({}, DEF_CFG, st);   // SLEEP_HER_FULL_v1
+  };   // S 是 index.html 的全域 let，不在 window 上
   const LV = { r: '沒到', y: '要留意', g: '達到' };   // 文案 308：格子寫結果，不只寫顏色
   let draft = null, range = 30, metric = 'hrs', rcustom = null;   // BODY_B_v1：rcustom = { from, to }（自訂區間，只是畫面狀態，不存檔）
 
@@ -188,10 +196,51 @@
     return h + '</div>';
   }
 
+  // ---------- SLEEP_HER_FULL_v1：她的版本（美術樣稿 12/14、文案審查 340 定稿字）----------
+  /** 記錄卡：和簡化版一樣（上床、起床、品質選填、影響睡眠的事），拿掉「看更多」開關；分數另放在變化卡裡 */
+  function herCard() {
+    return simpleCard().replace(/<button class="slp-sw"[\s\S]*$/, '') + '</div>';
+  }
+  /** 變化卡：收起（預設）＝時數、7 天平均、淡灰底折線；打開＝加上達到／要留意／沒到。沒記的日子線斷開、不補零，用空心圓點標「未記錄」 */
+  function herTrend() {
+    const c = cfg(), hr = c.items.hrs, on = !!c.score;
+    const pts = series(S.save, today(), 14, 'hrs');
+    if (!pts.some(p => p.v != null)) return '';
+    const last = pts.slice().reverse().find(p => p.v != null), a7 = avg7(S.save, today());
+    const lvOf = v => v < hr.red ? 'r' : v >= hr.green ? 'g' : 'y';
+    const o = { lo: 4, hi: 10, step: 2, w: 270, h: 180, dots: true, miss: true, nolab: true,
+      bands: on ? [[4, hr.red, 'var(--warn-bg,#f8e3de)'], [hr.red, hr.green, 'var(--note-bg,#fff1c2)'], [hr.green, 10, 'var(--ok-bg,#e5efe0)']] : [[4, 10, 'var(--line-soft,#f4eef2)']] };
+    let h = `<div class="card slp-full"><h3 class="tf">💤 睡眠的變化</h3>
+<div class="slp-sub" style="margin-top:10px"><div class="slp-kv"><span>${on ? '' : (last.ds === today() ? '昨晚' : mdOf(last.ds) + ' ')}睡了</span><b>${hmOf(last.v)}</b></div>${a7 != null ? `<div class="muted">最近 7 天平均 ${hmOf(a7)}</div>` : ''}</div>
+<div id="slp-chart" style="margin-top:8px">${svgLine(pts, o)}</div>`;
+    if (pts.some(p => p.v == null)) h += `<div class="slp-leg"><span><svg width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="var(--muted,#5f5a55)" stroke-width="1.5"/></svg> 沒有記的日子不畫線，也不會當成 0 小時。</span></div>`;
+    if (!on) {
+      if (a7 != null) h += `<div class="slp-kv" style="margin-top:10px"><span>最近 7 天平均</span><b>${hmOf(a7)}</b></div>`;
+      return h + `<button class="ghost" style="width:100%;min-height:44px;margin-top:12px" onclick="SleepMod.score(true)">看分數</button>
+<div class="muted" style="margin-top:8px">分數和「達到／要留意／沒到」都收在裡面，想看再打開。</div></div>`;
+    }
+    h += `<div class="slp-leg"><span><span class="slp-pill slp-g">達到</span>${hr.green} 小時以上</span><span><span class="slp-pill slp-y">要留意</span>${hr.red}～${hr.green} 小時</span><span><span class="slp-pill slp-r">沒到</span>不到 ${hr.red} 小時</span></div>`;
+    const GR = 'display:grid;grid-template-columns:3.6em 1fr auto;align-items:center;gap:8px';
+    h += `<div class="slp-sub">` + pts.slice(-7).reverse().map(p => p.v == null
+      ? `<div class="slp-kv" style="${GR}"><span>${mdOf(p.ds)}</span><span></span><span class="muted">未記錄</span></div>`
+      : `<div class="slp-kv" style="${GR}"><span>${mdOf(p.ds)}</span><span><span class="slp-pill slp-${lvOf(p.v)}">${LV[lvOf(p.v)]}</span></span><b>${hmOf(p.v)}</b></div>` + (lvOf(p.v) === 'r' ? '<div class="muted" style="font-size:13px;margin:-2px 0 4px 4.6em">這天睡得比較短</div>' : '')).join('') + `</div>`;
+    return h + `<button class="ghost" style="width:100%;min-height:44px;margin-top:12px" onclick="SleepMod.cfgOpen()">⚙️ 分數怎麼算</button>
+<button class="ghost" style="width:100%;min-height:44px;margin-top:8px" onclick="SleepMod.score(false)">收起分數</button></div>`;
+  }
+  /** 「分數怎麼算」：只調時數的兩個數字（其他指標的門檻 她的版本不開放） */
+  function herCfgPage() {
+    const it = cfg().items.hrs, num = (f, v) => `<input inputmode="decimal" style="width:64px" value="${v}" onchange="SleepMod.cfgSet('hrs','${f}',this.value)">`;
+    return `<div class="card"><h3 class="tf">⚙️ 分數怎麼算</h3>
+<div class="muted">每天睡了幾小時，對照下面兩個數字，就會標「達到」「要留意」或「沒到」。數字可以自己改。</div>
+<div class="slp-sub"><div><span class="slp-pill slp-r">沒到</span> 不到 ${num('red', it.red)} 小時</div><div style="margin-top:8px"><span class="slp-pill slp-y">要留意</span> ${it.red}～${it.green} 小時</div><div style="margin-top:8px"><span class="slp-pill slp-g">達到</span> ${num('green', it.green)} 小時以上</div></div>
+<div style="margin-top:12px"><button style="width:100%" onclick="SleepMod.cfgSave()">存起來</button></div></div>`;
+  }
+
   /** 記錄卡（放在「我的家 → 健康」頁） */
   function card() {
     injectCss();
     if (simple()) return simpleCard();
+    if (her()) return herCard();   // SLEEP_HER_FULL_v1
     const d = getDraft(), saved = !!rec(S.save, today());
     let h = `<div class="card slp-full"><h3 class="tf">💤 昨晚的睡眠</h3>
 <div class="muted">起床後記一次就好。在 App 裡只有你自己看得到。</div>
@@ -228,6 +277,7 @@
   function trend() {
     const c = cfg();
     if (simple()) return simpleTrend();
+    if (her()) return herTrend();   // SLEEP_HER_FULL_v1
     const keys = c.show.length ? c.show : ['hrs']; if (!keys.includes(metric)) metric = keys[0];
     if (!Object.keys(S.save).some(k => /^sleep:\d{4}-\d{2}$/.test(k))) return '';
     const R = rangeFix(rcustom || range, today());   // BODY_B_v1
@@ -259,6 +309,7 @@ ${metric === 'hrs' && p7 != null ? `<div class="slp-kv"><span>再前 7 天平均
   /** 警訊設定頁 */
   function cfgPage() {
     injectCss();
+    if (her()) return herCfgPage();   // SLEEP_HER_FULL_v1
     const c = cfg(), it = c.items;
     const ck = (k, t) => `<label style="display:flex;align-items:center;gap:10px;min-height:44px;font-weight:700;color:var(--ink);font-size:14px"><input type="checkbox" style="width:22px;height:22px;accent-color:var(--plum)" ${it[k].on ? 'checked' : ''} onchange="SleepMod.cfgSet('${k}','on',this.checked)"> ${t}</label>`;
     const num = (k, f, v) => `<input inputmode="decimal" style="width:64px" value="${v}" onchange="SleepMod.cfgSet('${k}','${f}',this.value)">`;
@@ -280,6 +331,7 @@ ${ck('q', '睡眠品質')}<div>${pill('r')}${num('q', 'red', it.q.red)} 分以�
     card, trend, cfgPage,
     set(k, v) { if (k === 'bed') v = bedFix(v); const d = getDraft(); if (k === 'q' && v == null) delete d.q; else d[k] = k === 'q' ? Number(v) : v; render(); },
     more(on) { const c = Object.assign({}, cfg(), { more: !!on }); S.save.sleepCfg = c; queueSave('sleepCfg', 'saveSleepCfg', c); render(); },
+    score(on) { const c = Object.assign({}, cfg(), { score: !!on }); S.save.sleepCfg = c; queueSave('sleepCfg', 'saveSleepCfg', c); render(); },   // SLEEP_HER_FULL_v1：她的版本「看分數／收起分數」，記住她的選擇
     tag(t) { const d = getDraft(); d.tags = (d.tags || []).includes(t) ? d.tags.filter(x => x !== t) : (d.tags || []).concat(t); render(); },
     save() {
       const d = getDraft(), r = { bed: d.bed, wake: d.wake };
@@ -312,7 +364,7 @@ ${ck('q', '睡眠品質')}<div>${pill('r')}${num('q', 'red', it.q.red)} 分以�
   };
   // 掛點（P2 設計 §2b）：MOD_VIEWS 由 family.js 先建好，這裡只登記畫面；分頁、入口列由 family.js 照模組表的 tabs、link 產生
   // 完整版的 card() 已經接了 trend()，所以只有簡化版才在這裡接 trend()（12/10 美術 2：原本畫兩次）
-  /* BACK_WALK_v1 */ const viewSleep = () => { injectCss(); return `${window.subBackBar ? subBackBar('SleepMod.cfgClose();', true) : ''}` + (root.SLEEP_CFG_OPEN ? cfgPage() : simple() ? card() + trend() : card()) + `${window.subBackBar ? subBackBar('SleepMod.cfgClose();', false) : ''}`; };
+  /* BACK_WALK_v1 */ const viewSleep = () => { injectCss(); return `${window.subBackBar ? subBackBar('SleepMod.cfgClose();', true) : ''}` + (root.SLEEP_CFG_OPEN ? cfgPage() : (simple() || her()) ? card() + trend() : card()) + `${window.subBackBar ? subBackBar('SleepMod.cfgClose();', false) : ''}`; };
   api.page = viewSleep; api.cfgClose = () => { root.SLEEP_CFG_OPEN = false; cfgDraft = null; };
   if (root.MOD_VIEWS) root.MOD_VIEWS.sleep = viewSleep;
   root.SleepMod = Object.assign(api, { core });
