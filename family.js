@@ -771,7 +771,7 @@
     const kp = keeperOf('bookstore'), list = shelf(), dirs = liveDirs(), on = new Set(list.map(b => b.key));
     const dsel = id => `<select id="${id}">${dirs.map(d => `<option value="${d.slot}">${esc(d.ic)} ${esc(d.name)}</option>`).join('')}</select>`;
     const row = b => `<div class="item"><span style="font-size:22px">${esc(b.ic)}</span><div class="name grow">${esc(b.title)}<div class="muted" style="font-size:12px">${b.author ? esc(b.author) + '・' : ''}${b.d ? esc(b.d.ic) + ' ' + esc(b.d.name) : ''}${b.readAt ? '・' + esc(short(b.readAt)) + ' 讀完' : ''}</div>
-        ${b.readAt && b.d ? `<div class="bkland" onclick="go('home')">🏞️ ${esc(streetName(b.d.name))}裡長出了「${esc(b.land || '小書屋')}」<span class="muted">・回小島看看 ›</span></div>` : ''}</div>
+        ${b.readAt && b.d ? `<div class="bkland" onclick="go('home')">🏞️ ${esc(b.d.name)}那一區長出了「${esc(b.land || '小書屋')}」<span class="muted">・回小島看看 ›</span></div>` : ''}</div>
       <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">${fcTag(b)}<button class="${b.readAt ? 'ghost' : ''}" style="padding:4px 10px;font-size:13px" onclick="famBookRead('${b.key}', ${b.readAt ? 'false' : 'true'})">${b.readAt ? '↩️ 改回沒讀完' : '讀完了'}</button>
         <button class="ghost" style="padding:4px 10px;font-size:13px" onclick="famBookDel('${b.key}')">拿下來</button></div></div>`;
     const cat = draft.bcat || SHELF_CATS[0][0];
@@ -1927,7 +1927,7 @@
   }
   window.jwSetLv = async function (lv) {
     if (lv === jwLv || !draft || !draft.jw) return;
-    await jwFlush(); if (Object.keys(jwPending).length) return toast('上一本的標記還沒存好，請稍後再切換');
+    await jwFlush(); if (Object.keys(jwPending).length) return toast('上一本的標記正在存，等一下再切換。');
     jwLv = lv === 'N3' ? 'N3' : 'N1'; try { localStorage.setItem('jwLv', jwLv); } catch (e) {}
     draft.jw = { p: 0, ready: false }; jwErr = ''; render(); window.scrollTo(0, 0);
     if (jwLv === 'N3') await jwN3Init();
