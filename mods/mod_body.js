@@ -14,6 +14,11 @@
   const pad = n => String(n).padStart(2, '0');
   const isDs = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || ''));
   const addDays = (ds, n) => { const d = new Date(ds + 'T12:00:00'); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  function fixChips(sl) {   // BODY_SCROLL_v1：重畫後：先還原捲動位置，再把選中的那顆捲進可視範圍
+    const e = document.getElementById('bdy-fchips'); if (!e) return; if (sl != null) e.scrollLeft = sl;
+    const on = e.querySelector('.on'); if (!on) return; const l = on.offsetLeft - e.offsetLeft, r = l + on.offsetWidth;
+    if (l < e.scrollLeft) e.scrollLeft = Math.max(0, l - 8); else if (r > e.scrollLeft + e.clientWidth) e.scrollLeft = r - e.clientWidth + 8;
+  }
   const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
   const mdOf = ds => Number(ds.slice(5, 7)) + '/' + Number(ds.slice(8, 10));
   const WK = ['日', '一', '二', '三', '四', '五', '六'];
@@ -130,7 +135,7 @@
     if (!allDays(S.save).length) return '';
     const sm = root.SleepMod && SleepMod.core, R = rangeNow(), d = D[view];
     const pts = pointsRange(S.save, view, R.from, R.to), st = stats(S.save, view, R.from, R.to, S.today);
-    let h = `<div class="card"><h3 class="tf">📈 變化</h3>${fs.length > 1 ? `<div class="slp-chips" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px">${fs.map(f => `<button class="slp-ch${f === view ? ' on' : ''}" onclick="BodyMod.vf('${f}')">${esc(D[f].name)}</button>`).join('')}</div>` : `<div class="muted">${esc(d.name)}</div>`}`;
+    let h = `<div class="card"><h3 class="tf">📈 變化</h3>${fs.length > 1 ? `<div id="bdy-fchips" class="slp-chips" style="flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px">${fs.map(f => `<button class="slp-ch${f === view ? ' on' : ''}" onclick="BodyMod.vf('${f}')">${esc(D[f].name)}</button>`).join('')}</div>` : `<div class="muted">${esc(d.name)}</div>`}`;
     if (sm) h += sm.rangeHtml(rcustom || rng, [[30, '1 個月'], [90, '3 個月'], [180, '半年']], 'BodyMod.rv', S.today);
     if (pts.length >= 2 && sm) {
       const avg = movAvg(S.save, view, R.from, R.to), vs = pts.map(p => p.v).concat(avg.filter(a => a.v != null).map(a => a.v));
@@ -209,7 +214,7 @@
     logToggle() { logOpen = !logOpen; render(); },
     more() { logN += 10; render(); },
     nums() { numsOpen = !numsOpen; render(); },
-    vf(f) { view = f; render(); },
+    vf(f) { const e = document.getElementById('bdy-fchips'), sl = e ? e.scrollLeft : 0; view = f; render(); fixChips(sl); },
     rv(t, v) {   // 區間：r 選期間；rc 自訂；rf／rt 改自訂的「從」「到」（算法在 mod_sleep 的 rangeFix）
       const sm = SleepMod.core, T = S.today;
       if (t === 'r') { rng = v; rcustom = null; }
@@ -267,6 +272,6 @@
     }
   };
   // 掛點（P2 設計 §2b）：只登記畫面；分頁、入口列由 family.js 照模組表產生
-  /* BACK_WALK_v1 */ const viewBody = () => `${window.subBackBar ? subBackBar('', true) : ''}` + root.BodyMod.page() + `${window.subBackBar ? subBackBar('', false) : ''}`;
+  /* BACK_WALK_v1 */ const viewBody = () => `${window.subBackBar ? subBackBar('', true) : ''}` + (setTimeout(fixChips, 0), root.BodyMod.page()) + `${window.subBackBar ? subBackBar('', false) : ''}`;
   root.BodyMod.pageView = viewBody; if (root.MOD_VIEWS) root.MOD_VIEWS.body = viewBody;
 })(typeof window !== 'undefined' ? window : globalThis);
