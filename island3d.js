@@ -1275,7 +1275,9 @@
   // ---------- 植樹 ----------
   // 空地格：和 index.html 的 gardenSlot() 用同一個公式，改一邊就要改另一邊
   // 0–24 街與街之間的中線（由內往外）、25–34 外圈街道間兩側（Lv.5 開放）、35–39 外圈街道正前方（Lv.8 開放）
+  const GARDEN_NEW = [[9.64, 1.10], [8.60, 4.70], [7.33, -7.28], [-2.33, 9.00], [-7.98, 5.69], [-4.70, -9.28]];   // PLANT1000_v1 主島新格 1000～1005（index.html 和 island3d.js 各一份，要一樣）
   function gardenSlot(i) {
+    if (i >= 1000) { const q = GARDEN_NEW[i - 1000]; return q ? { x: q[0], z: q[1] } : null; }   // PLANT1000_v1
     if (i >= 40) { const s = Math.floor((i - 40) / 4), it = (ctx.islets || []).find(x => x.slot === s); return it ? isleTree(s, (i - 40) % 4, it.style) : null; }   // ISLET2_v1 小島
     const gap = j => -Math.PI / 2 + (j + 0.5) * (Math.PI * 2 / 5), dis = j => -Math.PI / 2 + j * (Math.PI * 2 / 5);
     let r, a;
@@ -1421,8 +1423,9 @@
     }
     (G.list || []).forEach(p => {
       const q = p.slot < 40 ? GARDEN_SLOTS[p.slot] : gardenSlot(p.slot); if (!q) return;
-      const m = plantMesh(p.k, ti, p.stage); if (p.slot >= 40) m.scale.setScalar(ISLET_TREE_S);   // 小島上的樹縮小，樹冠才不會超出沙灘
-      m.position.set(q.x, p.slot < 40 ? 0.2 : isleGround(p.slot), q.z); m.rotation.y = (p.slot * 1.7) % (Math.PI * 2);
+      const isle = p.slot >= 40 && p.slot < 1000;   // PLANT1000_v1 1000 以後是主島新格
+      const m = plantMesh(p.k, ti, p.stage); if (isle) m.scale.setScalar(ISLET_TREE_S);   // 小島上的樹縮小，樹冠才不會超出沙灘
+      m.position.set(q.x, isle ? isleGround(p.slot) : 0.2, q.z); m.rotation.y = (p.slot * 1.7) % (Math.PI * 2);
       m.userData.plant = p.id || String(p.slot);
       gardenLayer.add(m);
     });
