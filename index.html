@@ -761,12 +761,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.82';
+const APP_VERSION = '2.52.83';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.83', fam: [1], date: '2026-12-25', guide: '無', items: ['🌙 「睡眠」多了每天的睡眠時間和變化圖；分數和「達到／要留意／沒到」收在「看分數」裡，想看再打開。沒有記的日子不畫線，也不會當成 0 小時。', '🕘 補記時間不再限制一天 2 筆、120 分鐘，忘了按幾次都可以補。時間重疊、跨過半夜的，還是不能補。'] },   // SLEEP_HER_FULL_v1   // HANDLOG_FREE_CL_v1
   { v: '2.52.82', date: '2026-12-25', fam: true, guide: ['運動計時', '經驗值怎麼算'], items: ['⭐ 家人自己的島：運動計時每累積 20 分鐘，多 10 點經驗值，一天最多 50 點；12/22 起的運動計時，也會補算進來。'] },
   { v: '2.52.81', date: '2026-12-25', guide: ['無'], items: ['🧗 挑戰任務多了一顆「幫我挑一題」：難度由島上幫你挑，每次不一定一樣；想自己選的話，原本的三顆照舊。'] },
   { v: '2.52.80', date: '2026-12-24', fam: true, guide: ['言の葉の木', '睡眠', '身體測量'], items: ['🌳 家人自己的島：外語街區的閱讀巷多了「言の葉の木」，每記一篇文章或一堂課，就長一片葉子。月初落下的葉子，會收進「🍀 押し葉帳」。記一篇時，可以選這一篇是哪一種，也可以不選。', '📖 玩法說明多了「睡眠」一節：怎麼記、上床時間怎麼算、去哪裡看最近睡得怎麼樣。', '📖 家人自己的島：玩法說明補上了「身體測量」一節。'] },   // GUIDE_SLEEP_CL_v1
@@ -9139,8 +9140,8 @@ function mdtCheck(m, ms) {   // moveTick 每秒叫一次；過了提醒時間 3 
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && mdtWant && (moveActive() || {}).k === 'medit') mdtLockGet(); });
 /* ===== HANDLOG_v1 計時補登（11/5）：忘了按計時，可以補今天和前兩天，填開始、結束時間；綠點換算和計時一樣。
-   紀錄寫進同一個 focus:／move:日期，多一個 src:'hand'；後端（handCheck_）再擋一次天數、筆數、分鐘、重疊、跨午夜。 ===== */
-const HAND_DAYS = 2, HAND_N = 2, HAND_MAX = 120;
+   紀錄寫進同一個 focus:／move:日期，多一個 src:'hand'；後端（handCheck_）再擋一次天數、重疊、跨午夜。 ===== */
+const HAND_DAYS = 2;   // HANDLOG_FREE_v1（爸爸 12/23）：不限一天幾筆、合計幾分鐘；經驗值本來就有每天段數上限
 const HAND_CSS = `<style>.hl-opt{background:#fff;color:var(--ink);border:1px solid var(--c-gray-light-85);border-radius:10px;padding:8px 6px;font-weight:400;line-height:1.25;min-height:44px}
 .hl-opt small{display:block;font-size:11px;color:var(--muted)}.hl-opt[aria-checked="true"]{background:var(--plum-light);border:2px solid var(--plum);color:var(--plum);font-weight:700}
 .hl-opt[aria-checked="true"]::before{content:"✓ "}.hl-off{background:var(--c-kinari-95_13)!important;color:var(--c-nezumi-39)!important;border:1px dashed var(--c-gray-light-85)!important}
@@ -9164,13 +9165,9 @@ function handCalc(h) {
   if (end > Date.now() + 60000) { r.err = '這個時間還沒到喔，改一下結束的時間吧。'; r.bad = true; return r; }
   r.min = Math.floor((end - start) / 60000);
   const one = h.k === 'focus' ? FOCUS_MAX : MOVE_MAX;
-  if (r.min > one) { r.err = '一筆最多算 ' + one + ' 分鐘，可以分兩筆補。'; r.bad = true; return r; }
+  if (r.min > one) { r.err = '一筆最多算 ' + one + ' 分鐘，可以分成幾筆補。'; r.bad = true; return r; }
   const kindOf = x => h.k === 'focus' ? 'focus' : (x.k || 'move');
   const fl = (S.save['focus:' + date] || {}).list || [], ml = (S.save['move:' + date] || {}).list || [];
-  const mine = (h.k === 'focus' ? fl : ml).filter(x => x.src === 'hand' && kindOf(x) === h.k), used = mine.reduce((a, x) => a + (x.min || 0), 0);
-  if (mine.length >= HAND_N) { r.err = '這天的補記已經滿 ' + HAND_N + ' 筆了。'; return r; }
-  if (used >= HAND_MAX) { r.err = '這天的補記已經滿 ' + HAND_MAX + ' 分鐘了。'; return r; }
-  if (used + r.min > HAND_MAX) { r.err = '這天的補記最多再 ' + (HAND_MAX - used) + ' 分鐘喔。'; r.bad = true; return r; }
   const live = [focusActive(), moveActive()].filter(x => x && x.date === date).map(x => ({ start: x.segs ? x.segs[0].start : x.start, end: Date.now() }));
   const hit = fl.concat(ml, live).find(x => x.start < end && start < x.end);
   if (hit) { r.err = handRange(Math.max(hit.start, start), Math.min(hit.end, end)) + ' 這段已經' + (hit.src === 'hand' ? '補記過了' : '用計時記過了') + '，改一下開始或結束的時間吧。'; r.bad = true; }
@@ -9197,7 +9194,7 @@ function viewHand() {
       : `<div class="focus" style="margin-top:12px"><b>${r.min} 分鐘</b>${gain ? '・' + step.repeat(gain) + ' ' + ['', '一', '兩', '三', '四'][gain] + stepName + '，+' + gain * (h.k === 'focus' ? FOCUS_GREEN : MOVE_GREEN) + ' 綠點' : ''}</div>`}
     ${h.k === 'focus' && h.row && ok ? (lg === 2 ? '<div class="muted" style="margin-top:10px">✓ 這一項那天已經記過完成了</div>' : `<div class="hl-q" id="hlDoneQ">這一項讀完了嗎？</div><div class="hl-g3" role="radiogroup" aria-labelledby="hlDoneQ">${[[0, '還沒完'], [1, '部分'], [2, '讀完了']].map(([v, t]) => opt(h.done === v, t, `handSet('done',${v})`)).join('')}</div>`) : ''}
     <div class="row" style="margin-top:12px">${ok ? '<button class="grow" onclick="handSave()">存起來 ✨</button>' : '<button class="grow hl-off" aria-disabled="true" aria-describedby="hlWhy">存起來 ✨</button>'}<button class="ghost" onclick="handBack()">不補了</button></div>
-    <div class="muted" style="margin-top:8px">${h.k === 'move' ? '運動補記滿 ' + MOVE_STAMP + ' 分鐘，一樣會蓋那天的章。' : `可以補今天和前兩天。補記的會標「🕘 補記」；每種計時一天最多補 ${HAND_N} 筆、共 ${HAND_MAX} 分鐘。家人看得到的時間紀錄，也會標「🕘 補記」。`}</div></div>`;
+    <div class="muted" style="margin-top:8px">${h.k === 'move' ? '運動補記滿 ' + MOVE_STAMP + ' 分鐘，一樣會蓋那天的章。' : `可以補今天和前兩天。補記的會標「🕘 補記」。家人看得到的時間紀錄，也會標「🕘 補記」。`}</div></div>`;
 }
 function handBack() { const k = (draft.hand || {}).k; draft = {}; if (k === 'focus') focusOpen(); else moveBack(k); }
 function handSave() {
@@ -11171,7 +11168,7 @@ function seeSummary() {   // 文案 177：稱呼從她的設定來，不寫死
 }
 /* ===== SLEEP_SIMPLE_v1 睡眠（11/30 急件，她自己提出）：只有她自己的島；簡化版（上床、起床、品質選填），「看更多」她自己打開才有每週平均。
    程式在 mods/mod_sleep.js，第一次點「睡眠」才載入（不增加開啟速度）；資料 sleep:YYYY-MM、sleepCfg 都是 never，家人看不到；沒有獎勵、沒有連續天數、不進首頁おつとめ板。 ===== */
-window.SLEEP_SIMPLE = true; window.MOD_VIEWS = window.MOD_VIEWS || {};
+window.SLEEP_HER = true;   /* SLEEP_HER_FULL_v1（12/14）：她的睡眠改完整版、分數預設收起；不再設 SLEEP_SIMPLE */ window.MOD_VIEWS = window.MOD_VIEWS || {};
 let sleepFail = false;
 function sleepOn() { return !isFamily() && !ownMode() && !!(S && S.sleepOk); }
 function sleepRow() { return sleepOn() ? `<div class="srow"><button class="ghost" onclick="go('sleep')">💤 睡眠</button><div class="msub">記下上床和起床的時間，看看自己最近睡得怎麼樣。在 App 裡只有你自己看得到。</div></div>` : ''; }
