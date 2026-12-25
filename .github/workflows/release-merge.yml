@@ -1,0 +1,84 @@
+# 發版自動合併（R21）：兩個時點各合併對應標籤的 PR（依版號順序）：
+#   台北 06:00 合「核准上線-0600」；台北 11:30 合「核准上線-1130」（只在需要 11:30 發版的日子貼標籤，週五固定 11:30 跑）。
+# 已知行為：GitHub 排程可能晚到，06:00 實際可能到 06:15 內（11:30 同理），不是故障。
+# 每個時點只開「一個 PR」：每包一個 commit、標題用該時點最後一包的版號，PR 說明列各包版號與 md5（同一分支只能一個 PR；多 PR 都改 index.html／sw.js 會互相衝突）。
+# 不用 GitHub 內建自動合併（它一檢查過就合）；這支排程到時點才合。任一包失敗就停，後面的不合並留言通知。
+# 需要爸爸設：repo Settings → Secrets and variables → Actions → New repository secret，名稱 RELEASE_MERGE_TOKEN
+# （fine-grained token，只選 simonyu26/island，權限只開 Contents 讀寫、Pull requests 讀寫，期限 90 天；不用內建 GITHUB_TOKEN，
+#  因為它合併產生的 push 不會觸發 Pages 等後續流程）。
+name: release-merge
+on:
+  # 試跑期：排程先關著，手動 dry-run 核對過才打開（拿掉下面四行開頭的 #）
+  # schedule:
+  #   - cron: '0 22 * * *'     # 台北 06:00（UTC 前一天 22:00）
+  #   - cron: '30 3 * * 5'     # 週五台北 11:30（UTC 03:30）
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '只列出會合併哪些 PR，不實際合併'
+        type: boolean
+        default: true
+      label:
+        description: '要合併的標籤'
+        type: choice
+        options: ['核准上線-0600', '核准上線-1130']
+        default: '核准上線-0600'
+permissions:
+  contents: read
+concurrency:
+  group: release-merge
+  cancel-in-progress: false
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.RELEASE_MERGE_TOKEN }}
+      REPO: ${{ github.repository }}
+      LABEL: ${{ github.event_name == 'workflow_dispatch' && inputs.label || (github.event.schedule == '30 3 * * 5' && '核准上線-1130' || '核准上線-0600') }}
+      DRY: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+    steps:
+      - name: 依版號順序合併已核准的 PR
+        shell: bash
+        run: |
+          set -uo pipefail
+          [ -n "${GH_TOKEN:-}" ] || { echo "沒有設 RELEASE_MERGE_TOKEN"; exit 1; }
+          # 取有標籤的 open PR，標題格式 vX.Y.Z ...，依版號由小到大
+          gh api -X GET "repos/$REPO/pulls?state=open&base=main&per_page=100" \
+            --jq '[.[] | select(any(.labels[]; .name == env.LABEL))
+                   | {n: .number, t: .title, sha: .head.sha,
+                      v: ((.title | capture("v(?<v>[0-9]+\\.[0-9]+\\.[0-9]+)").v) // "0.0.0")}]
+                  | sort_by(.v | split(".") | map(tonumber)) | .[] | [.n, .v, .sha] | @tsv' > prs.tsv
+          if [ ! -s prs.tsv ]; then echo "沒有待合併的 PR"; exit 0; fi
+          cat prs.tsv
+          fail=0
+          while IFS=$'\t' read -r n v sha; do
+            [ "$fail" = 1 ] && { { [ "$DRY" = true ] && echo "[dry-run] 不留言"; } || gh api -X POST "repos/$REPO/issues/$n/comments" -f body="前一包合併失敗，這包 v$v 沒有合併，等工程顧問處理。（自動合併排程）" >/dev/null; continue; }
+            # 1. 核准之後有沒有再推過新 commit：標籤時間要晚於 head commit 時間
+            ltime=$(gh api "repos/$REPO/issues/$n/events?per_page=100" --jq '[.[] | select(.event=="labeled" and .label.name==env.LABEL)] | last | .created_at')
+            ctime=$(gh api "repos/$REPO/commits/$sha" --jq '.commit.committer.date')
+            if [[ "$ltime" < "$ctime" ]]; then
+              echo "PR #$n：核准標籤早於最後一個 commit，不合併"; fail=1
+              { [ "$DRY" = true ] && echo "[dry-run] 不留言"; } || gh api -X POST "repos/$REPO/issues/$n/comments" -f body="核准標籤之後又有新 commit（$ctime），需要爸爸重新核准，沒有合併。" >/dev/null; continue
+            fi
+            # 2. 檢查必須全部通過（沒有任何檢查視為通過）、可合併
+            bad=$(gh api "repos/$REPO/commits/$sha/check-runs" --jq '[.check_runs[] | select(.conclusion != "success" and .conclusion != "skipped" and .conclusion != "neutral")] | length')
+            st=$(gh api "repos/$REPO/commits/$sha/status" --jq '.state')
+            mg=null
+            for i in 1 2 3; do   # 剛更新時 mergeable 常回 null（還在計算），重試 3 次、間隔 10 秒
+              mg=$(gh api "repos/$REPO/pulls/$n" --jq '.mergeable'); [ "$mg" != null ] && break; sleep 10
+            done
+            if [ "$bad" != 0 ] || [ "$st" = failure ] || [ "$st" = error ] || [ "$mg" != true ]; then
+              echo "PR #$n：檢查未過或不可合併（check-runs 未過 $bad、status $st、mergeable $mg）"; fail=1
+              { [ "$DRY" = true ] && echo "[dry-run] 不留言"; } || gh api -X POST "repos/$REPO/issues/$n/comments" -f body="檢查未過或不可合併（未過 $bad、status $st、mergeable $mg），沒有合併，後面的包也停下。" >/dev/null; continue
+            fi
+            if [ "$DRY" = true ]; then echo "[dry-run] 會合併 PR #$n v$v"; continue; fi
+            # 3. 用 merge commit 合併（保留版號鏈）
+            if out=$(gh api -X PUT "repos/$REPO/pulls/$n/merge" -f merge_method=merge -f sha="$sha" 2>&1); then
+              echo "已合併 PR #$n v$v"
+              gh api -X POST "repos/$REPO/issues/$n/comments" -f body="已依排程合併 v$v。請工程顧問核對線上。（自動合併排程）" >/dev/null
+            else
+              echo "PR #$n 合併失敗：$out"; fail=1
+              gh api -X POST "repos/$REPO/issues/$n/comments" -f body="合併失敗：$out。後面的包停下，等工程顧問處理。" >/dev/null
+            fi
+          done < prs.tsv
+          [ "$fail" = 0 ]
