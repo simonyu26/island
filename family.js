@@ -2289,7 +2289,7 @@
     if (h2.indexOf(SB) >= 0 && h2.indexOf('id="rdKind"') < 0) h2 = h2.replace(SB, '<label class="muted" style="font-size:13px;display:block;margin-top:6px">這一篇是哪一種（可以不選）<select class="rdin" id="rdKind"><option value="">不分類</option><option value="n">新聞</option><option value="s">小說</option><option value="b">BL</option></select></label>' + SB);
     return h2;
   };
-  // ---------- JA_GRAM_GM 日文文法巷 ----------
+  // ---------- JA_GRAM_GM 日文文法巷 ---------- /* JA_GRAM_LV */
   const GM_FLUSH = 20, GM_WAIT = 3000, GM_PAGE = 40;
   const gmCache = {};   // 'N1:12' → 卡（只在這次開 App 的記憶體）
   let gmPending = {}, gmTimer = null, gmErr = '', gmInfo = { lvs: [], cur: '' };
@@ -2359,7 +2359,7 @@
           <div style="margin-top:6px"><b>接續</b>　<span lang="ja">${esc(c.conn)}</span></div>
           ${c.ex.map(e => `<div style="margin-top:14px"><div lang="ja" style="font-size:18px">${esc(e.ja)} ${sayBtn(e.ja, 'ja-n1')}</div><div class="muted" style="font-size:14px;margin-top:4px">${esc(e.zh)}</div></div>`).join('')}
           <details style="margin-top:10px"><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer"><span class="gmar">▸</span>講解影片</summary>
-            ${c.tryNo ? `<div class="muted" style="font-size:13px">出口日語《TRY! N1》講解影片清單的第 ${c.tryNo} 支</div>` : ''}
+            ${c.tryNo ? `<div class="muted" style="font-size:13px">出口日語《TRY! ${c.lv || lv}》講解影片清單的第 ${c.tryNo} 支</div>` : ''}
             <a class="rdsite" href="https://www.youtube.com/watch?v=${encodeURIComponent(c.v)}" target="_blank" rel="noopener noreferrer">出口日語的講解影片<div class="muted" style="font-size:12px">（會開新的分頁）</div></a></details></div>` : '';
       card = `<div class="card jwc${v === 'k' ? ' mk' : ''}${v === 'a' ? ' ma' : ''}" id="gmc" style="cursor:default">
         <div class="muted" style="font-size:12px">${esc(lv)}・第 ${no} 項</div>
@@ -2371,7 +2371,7 @@
     return P3A2_CSS + `<style>.gmar{display:inline-block;width:1em;transition:transform .15s}details[open]>summary .gmar{transform:rotate(90deg)}</style><div class="row" style="align-items:center"><h2 style="margin:0" class="grow">🧱 日文文法巷</h2><span class="muted" style="font-size:13px">${deck.length ? (i + 1) + '／' + deck.length : '0'}</span></div>
       ${card}
       <div class="row" style="gap:8px">${i <= 0 ? '<button class="jwoff" disabled aria-disabled="true">上一張</button>' : '<button class="ghost" style="min-height:44px" onclick="gmStep(-1)">上一張</button>'}<span class="grow"></span>${i >= deck.length - 1 ? '<button class="jwoff" disabled aria-disabled="true">下一張</button>' : '<button class="ghost" style="min-height:44px" onclick="gmStep(1)">下一張</button>'}</div>
-      <div class="card"><div class="muted">日文 N1 文法，現在有 120 項。項目名稱和影片連結照出口日語的文法一覽，接續、意思和例句是另外寫的，不是從書或影片抄來的。</div>
+      <div class="card"><div class="muted">${lv ? `日文 ${lv} 文法，共 ${gmMax(lv)} 項。` : '日文文法。'}項目名稱和影片連結照出口日語的文法一覽，接續、意思和例句是另外寫的，不是從書或影片抄來的。</div>
         <div class="muted" style="margin-top:4px" id="gmCnt">記得了 ${known} 張・再看一次 ${again} 張</div>
         <div class="muted" style="margin-top:4px;font-size:13px">你按了「記得了」或「再看一次」的卡，在 App 裡只有你自己看得到。</div>
         ${(gmInfo.lvs || []).length > 1 ? `<div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${gmInfo.lvs.map(lb).join('')}</div>` : ''}
