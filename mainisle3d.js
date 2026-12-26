@@ -11,65 +11,65 @@
   /* PALETTE1：3D 色常數（只換名不改色；第 2 期只改這裡的值） */
   const P1C = {
     ai_29: 0x24456a,
-    ai_39_2: 0x2f5f8a,
+    ai_39_2: 0x2b4a6f,
     beni_29: 0x7a2a1f,
-    beni_49: 0xc0504d,
-    cha_32: 0x5b4636,
-    cha_33_2: 0x5a4a42,
-    cream_89_3: 0xf1dfb0,
+    beni_49: 0xa33a2a,
+    cha_32: 0x4a3322,
+    cha_33_2: 0x5f5a55,
+    cream_89_3: 0xfff1c2,
     cream_96_2: 0xfff3c4,
-    daidai_80: 0xf2c14e,
-    gray_49: 0x857260,
+    daidai_80: 0xffb347,
+    gray_49: 0x8a8580,
     gray_59: 0xa08a6e,
-    gray_light_80: 0xc9c6bf,
+    gray_light_80: 0xd8d4ce,
     hinoki_73_3: 0xf2a07b,
     hinoki_84: 0xffc89a,
     ishi_73_3: 0xaab6c0,
     kaki_61: 0xe0782f,
     kaki_74: 0xff9f6a,
     kinari_97: 0xfff4e0,
-    kinari_97_5: 0xfdf6ec,
+    kinari_97_5: 0xf7f1e5,
     kon_15: 0x1b2440,
     kon_25: 0x2e3a59,
     matcha_47: 0x4f7a3e,
-    matcha_55: 0x5f8f5a,
+    matcha_55: 0x4f7a3e,
     matcha_59: 0x6f9a5b,
     mizu_55: 0x5d8aa6,
-    moegi_69_2: 0x76b955,
-    moegi_70_8: 0x79bd58,
-    moegi_72_3: 0x7fc25e,
-    moegi_74_3: 0x8cc56f,
-    moegi_75: 0x88c866,
-    moegi_75_3: 0x95c873,
-    moegi_77: 0x97cc75,
-    moegi_77_2: 0x92cf70,
-    moegi_79: 0x9bd27a,
+    moegi_69_2: 0x8cc56c,
+    moegi_70_8: 0x8cc56c,
+    moegi_72_3: 0x8cc56c,
+    moegi_74_3: 0x8cc56c,
+    moegi_75: 0x8cc56c,
+    moegi_75_3: 0x8cc56c,
+    moegi_77: 0x8cc56c,
+    moegi_77_2: 0x8cc56c,
+    moegi_79: 0x8cc56c,
     nezumi_37: 0x2f5d62,
-    shu_46: 0xc8372d,
+    shu_46: 0xc8452d,
     shu_48: 0xc8452d,
     sora_70_2: 0x6fb4d8,
     sumi_17_2: 0x2f2a26,
-    suna_82_3: 0xd9cbb4,
-    suna_83_4: 0xd8cfbf,
+    suna_82_3: 0xe9dcc4,
+    suna_83_4: 0xd8d4ce,
     suna_84: 0xf6c9a8,
-    suna_84_2: 0xd8d2c0,
-    suna_88_5: 0xe8dcc6,
-    tsuchi_47_3: 0x8a6a4a,
-    tsuchi_49: 0x9a6b43,
+    suna_84_2: 0xe9dcc4,
+    suna_88_5: 0xe9dcc4,
+    tsuchi_47_3: 0x9a6b4a,
+    tsuchi_49: 0x9a6b4a,
     umi_88_2: 0xcfe0f0,
-    umi_89_4: 0xcfe3ee,
+    umi_89_4: 0xcfe8f3,
     umi_91: 0xcfe8f3,
-    wakatake_57_2: 0x4f9a55,
-    wakatake_61: 0x55a650,
-    wakatake_64: 0x5fae58,
+    wakatake_57_2: 0x6fb36a,
+    wakatake_61: 0x6fb36a,
+    wakatake_64: 0x6fb36a,
     wakatake_67_3: 0x6fb36a,
-    wakatake_72: 0x7cc070,
-    wakatake_74: 0x86c47a,
+    wakatake_72: 0x6fb36a,
+    wakatake_74: 0x6fb36a,
     washi_99_2: 0xfffdf8,
     white_100: 0xffffff,
-    yamabuki_67: 0xc99a4a,
+    yamabuki_67: 0xd9a03a,
     yamabuki_70: 0xd9a03a,
-    yamabuki_80: 0xf2bf55
+    yamabuki_80: 0xd9a03a
   };
   // 台灣外形：經緯度關鍵點（順時針，從北端富貴角開始），Catmull-Rom 平滑成 120 點
   const TW = [[121.56, 25.30], [121.75, 25.15], [121.93, 25.02], [121.85, 24.85], [121.83, 24.60], [121.86, 24.50], [121.70, 24.20], [121.62, 23.98],
@@ -144,7 +144,7 @@
   // 顏色自己算在頂點上（不受光、不套色調映射、平滑）：上亮下暗只差一點；越往外越接近天色，外緣就是天色，看不到雲海的邊（不透明，工程顧問 10/29）
   // 雲色：總覽的雲只吃三成天色、其餘是紙米白；晚上比天空亮一階；雨天灰（美術 10/29）
   const FLOAT = { pebble: 0, puffs: 1, seaN: 9 };   // 三角形超過時照這個順序減：浮石、雲海片數、小島的浮雲留 1 朵（工程顧問 10/29）
-  const PAPER = P1C.washi_99_2, CLOUD_NIGHT = 0x56659c, CLOUD_WET = 0xa7b0b8;
+  const PAPER = P1C.washi_99_2, CLOUD_NIGHT = 0x56659c, CLOUD_WET = 0xa9a59c;
   let cloudSea = null, cloudBase = null, puffs = null, puffBase = null, lastCloud = null, lastSky = null, lodTrees = [], lodFar = false, mistOn = false;
   function buildCloudSea() {
     const r = rng(97), parts = [], one = new THREE.Color(1, 1, 1), dim = new THREE.Color(0.9, 0.9, 0.9);
@@ -193,7 +193,7 @@
     if (eb) g.translate(rx, top);
     g.fillStyle = opts.bg || 'rgba(255,255,255,0.92)';
     g.beginPath(); const r = 22; g.moveTo(2 + r, 2); g.arcTo(W - 2, 2, W - 2, H - 2, r); g.arcTo(W - 2, H - 2, 2, H - 2, r); g.arcTo(2, H - 2, 2, 2, r); g.arcTo(2, 2, W - 2, 2, r); g.fill();
-    g.fillStyle = opts.color || '#741b47'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = opts.color || '#5b3a6b'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = `700 44px ${font}`; g.fillText(text, (W - pad) / 2, sub ? 40 : H / 2);
     if (sub) { g.font = `500 32px ${font}`; g.fillStyle = '#8a6a7a'; g.fillText(sub, (W - pad) / 2, 88); }
     if (eb) { g.setTransform(1, 0, 0, 1, 0, 0); const b = opts.badge, sw = b.img.width / 2; g.drawImage(b.img, b.open ? sw : 0, 0, sw, b.img.height, rx + W - eb * 0.4, 0, eb, eb); }   // ISLE_QUEST_v1：名牌畫完再貼信封，蓋過外框；左半封著、右半打開
@@ -208,7 +208,7 @@
   const lampMat = () => M.lamp || (M.lamp = new THREE.MeshBasicMaterial({ color: new THREE.Color(P1C.yamabuki_80).multiplyScalar(glowK), toneMapped: false }));   // BUILD_v1：三棟共用的夜光
   function windows(g, n, w, y, z, h) { for (let i = 0; i < n; i++) g.add(box(0.16, h || 0.22, 0.04, glassMat, (i - (n - 1) / 2) * w, y, z)); }
   function exchange() {   // EXCHANGE3D_v1 交易所（大稻埕洋樓風，遠版 ≤144）：兩層街屋、山頭弧形、一樓亭仔腳柱列、二樓三扇窗
-    const g = new THREE.Group(), wash = mat('washStone', P1C.suna_83_4), col = mat('stone', 0xeee6d6);
+    const g = new THREE.Group(), wash = mat('washStone', P1C.suna_83_4), col = mat('stone', 0xf7f1e5);
     g.add(box(1.9, 1.25, 1.1, wash, 0, 0, -0.1));
     g.add(box(2.0, 0.1, 0.25, col, 0, 0.55, 0.52));   // 一樓騎樓上緣
     for (let i = 0; i < 4; i++) g.add(box(0.14, 0.55, 0.14, col, -0.75 + i * 0.5, 0, 0.58));   // 亭仔腳的柱子
@@ -221,8 +221,8 @@
     const g = new THREE.Group(), conc = mat('concrete', P1C.gray_light_80), gold = mat('crossGold', P1C.yamabuki_70);
     g.add(box(1.3, 1.45, 1.0, conc));
     const chap = box(0.75, 0.42, 0.65, conc, -0.15, 1.45, -0.1); g.add(chap);
-    const roof = box(0.85, 0.08, 0.78, mat('roofDark', 0x4a3b36), -0.15, 1.9, -0.1); roof.rotation.z = 0.22; g.add(roof);
-    g.add(box(0.32, 2.55, 0.32, mat('towerWhite', 0xe9e5dc), 0.62, 0, 0.36));   // 鐘樓（10/27 示意圖那座，比主體高一截）
+    const roof = box(0.85, 0.08, 0.78, mat('roofDark', 0x4a3322), -0.15, 1.9, -0.1); roof.rotation.z = 0.22; g.add(roof);
+    g.add(box(0.32, 2.55, 0.32, mat('towerWhite', 0xf7f1e5), 0.62, 0, 0.36));   // 鐘樓（10/27 示意圖那座，比主體高一截）
     [box(0.075, 0.55, 0.075, gold, 0.62, 2.55, 0.36), box(0.31, 0.08, 0.08, gold, 0.62, 2.88, 0.36)].forEach(c => { c.userData.tint = new THREE.Color(0.69, 0.46, 0.115); g.add(c); });   // 鐘樓頂的金十字架：放大 1.25、加粗 1.3、山吹（美術 10/31）；併進發光網格，晚上看得到；tint 照畫面實測：晚上（夜光最強）等於彩窗山吹格、不比彩窗亮，白天暗一階（美術 10/31 18:20、18:24）
     g.add(box(0.9, 0.5, 0.05, lampMat(), -0.12, 0.55, 0.51));   // 正面的彩繪玻璃窗帶（近版才分成 3×4 格）
     return g;
@@ -242,8 +242,8 @@
   }
   function port() {   // 飛船碼頭（主島浮在空中，10/27）：伸出島邊的木棧橋、碼頭小屋、一艘小飛船
     const g = new THREE.Group(), wood = mat('wood', P1C.tsuchi_49);
-    g.add(box(0.9, 0.7, 0.8, mat('hut', 0xf4ead8), 0, 0, 0));
-    const r = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.45, 4, 1), mat('roofBlue', 0x3f6fa8)); r.rotation.y = Math.PI / 4; r.position.y = 0.92; g.add(r);
+    g.add(box(0.9, 0.7, 0.8, mat('hut', 0xf7f1e5), 0, 0, 0));
+    const r = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.45, 4, 1), mat('roofBlue', 0x3f7fa8)); r.rotation.y = Math.PI / 4; r.position.y = 0.92; g.add(r);
     windows(g, 2, 0.35, 0.3, 0.41);
     const pier = box(0.45, 0.1, 2.6, wood, -1.0, -0.25, 1.0); pier.rotation.y = 0.6; g.add(pier);
     boat = new THREE.Group();
@@ -256,28 +256,28 @@
     return g;
   }
   function hall() {   // 玉山聚會所：木造大屋頂（草圖的三角形屋頂），門口一塊公告板
-    const g = new THREE.Group(), wood = mat('hallWood', 0xb07a4a);
+    const g = new THREE.Group(), wood = mat('hallWood', 0x9a6b4a);
     g.add(box(1.5, 0.6, 1.2, wood));
     const r = new THREE.Mesh(new THREE.ConeGeometry(1.15, 1.2, 4, 1), mat('hallRoof', P1C.cha_32)); r.rotation.y = Math.PI / 4; r.scale.set(1, 1, 0.85); r.position.y = 1.2; g.add(r);
-    g.add(box(0.5, 0.45, 0.05, mat('board', 0x6a8f5a), 0.95, 0.15, 0.7));
+    g.add(box(0.5, 0.45, 0.05, mat('board', 0x4f7a3e), 0.95, 0.15, 0.7));
     g.add(box(0.05, 0.45, 0.05, wood, 0.95, -0.15, 0.7));
     windows(g, 2, 0.6, 0.25, 0.61);
     return g;
   }
   const BUILD = { exchange, church, temple, port, hall };
   // 近版（BUILD_v1）：每棟一個細節網格＋一個發光網格；第一次需要時才建（工程顧問 10/29）
-  const PAL = { templeRed: P1C.shu_46, pillar: 0x9e2a22, plinth: P1C.suna_82_3, gold: P1C.daidai_80, door: P1C.beni_29, jade: 0x2f8a6a, ai: P1C.ai_39_2, concrete: P1C.gray_light_80, line: 0xb9b5ad, dark: 0x3d3a36,
-    washi: P1C.washi_99_2, wash: P1C.suna_83_4, washLine: 0xc4baa8, frame: P1C.nezumi_37, medal: 0xb8ad98,
+  const PAL = { templeRed: P1C.shu_46, pillar: 0xa33a2a, plinth: P1C.suna_82_3, gold: P1C.daidai_80, door: P1C.beni_29, jade: 0x2f8a6a, ai: P1C.ai_39_2, concrete: P1C.gray_light_80, line: 0xa9a59c, dark: 0x2f2a26,
+    washi: P1C.washi_99_2, wash: P1C.suna_83_4, washLine: 0xa9a59c, frame: P1C.nezumi_37, medal: 0xa9a59c,
     shu: P1C.shu_48, yamabuki: P1C.yamabuki_70, matcha: P1C.matcha_47, glassAi: P1C.ai_39_2, lamp: 0xffd98a, lampWarm: P1C.yamabuki_80 };   // 新顏色（美術 10/29；色票表 C.*）
-  Object.assign(PAL, { plankLine: 0x7a5233, rail: 0x8a5f3b, bollard: P1C.cha_33_2, rope: P1C.suna_82_3, sign: P1C.suna_88_5, hallBeam: 0x6b4a32, hallRoof: 0x6a5240 });   // NEAR2_v1：木色深一階、繫繩石階色、招牌淺紙色
+  Object.assign(PAL, { plankLine: 0x6b4a2b, rail: 0x9a6b4a, bollard: P1C.cha_33_2, rope: P1C.suna_82_3, sign: P1C.suna_88_5, hallBeam: 0x6b4a2b, hallRoof: 0x6b4a2b });   // NEAR2_v1：木色深一階、繫繩石階色、招牌淺紙色
   const NEAR_IN = 16, NEAR_OUT = 19; const NEAR_FAR = 22, NEAR_FAR_OUT = 21; const NEAR_BUDGET = 340, NEAR_SWAP = 2; let farOn = false;   // NEAR22_v1 鏡頭到視線中心 ≥22 就不換近版（比的時候留 0.01，正好 22 的浮點誤差不會漏）；拉回 21 以下才恢復照距離換
   // 教會彩繪玻璃（CHURCH_BACK_v1，美術 11/1）：四色降彩度，上到下 BGAB／ARBG／GBRA
-  const GLASS = { B: 0x3d5f8a, G: 0x6f8f6a, A: P1C.yamabuki_67, R: 0xa8584a }, GLASS_ROWS = ['BGAB', 'ARBG', 'GBRA'], GW = 0.21, GH = 0.15, GX = -0.12, GY = 0.66, GZ = 0.556, GIN = 0.07;
+  const GLASS = { B: 0x2b4a6f, G: 0x6f8f6a, A: P1C.yamabuki_67, R: 0xa8584a }, GLASS_ROWS = ['BGAB', 'ARBG', 'GBRA'], GW = 0.21, GH = 0.15, GX = -0.12, GY = 0.66, GZ = 0.556, GIN = 0.07;
   function glassCols(hex, night) {   // 一格四角 [左上, 右上, 左下, 右下]（sRGB 算完再轉線性）
     const mix = (c, h, t) => c.clone().lerp(new THREE.Color(h), t), base = new THREE.Color(hex);
     let q;
     if (!night) { const b = base.clone().multiplyScalar(0.7), top = mix(b, P1C.umi_89_4, 0.3), bot = b.clone().multiplyScalar(0.78); q = [mix(top, P1C.umi_89_4, 0.5), top, bot, bot]; }   // 白天：外面看偏暗、上緣反天空、左上角斜向反光
-    else { const b = mix(base.clone().multiplyScalar(1.1), 0xffc070, 0.18), top = b.clone().multiplyScalar(0.85), bot = mix(b, 0xfff0c8, 0.15); q = [top, top, bot, bot]; }   // 晚上：裡面透出暖光（美術建議 ×1.35，畫面實測最亮那格比十字架亮兩成多，改 ×1.1）
+    else { const b = mix(base.clone().multiplyScalar(1.1), 0xffc070, 0.18), top = b.clone().multiplyScalar(0.85), bot = mix(b, 0xfff1c2, 0.15); q = [top, top, bot, bot]; }   // 晚上：裡面透出暖光（美術建議 ×1.35，畫面實測最亮那格比十字架亮兩成多，改 ×1.1）
     return q.map(c => new THREE.Color(Math.min(1, c.r), Math.min(1, c.g), Math.min(1, c.b)).convertSRGBToLinear());
   }
   function glassInit(n) {   // 發光網格前 72 個頂點是 12 格玻璃（PlaneGeometry 展開的順序：左上、左下、右上、左下、右下、右上）
@@ -446,7 +446,7 @@
     // 用原始外形每隔一點取一點（15 點），每層約 56 個三角形
     const HIDE = new THREE.MeshBasicMaterial({ visible: false });
     const P15 = TW.filter((q, i) => i % 2 === 0).map(q => xz(q[0], q[1]));
-    [[0.97, 0.8, -1.55, P1C.gray_59], [0.84, 0.75, -2.3, 0x958169], [0.68, 0.7, -3.0, P1C.gray_49]].forEach(([k, d, y, c], i) => {
+    [[0.97, 0.8, -1.55, P1C.gray_59], [0.84, 0.75, -2.3, 0x8a8580], [0.68, 0.7, -3.0, P1C.gray_49]].forEach(([k, d, y, c], i) => {
       const t = slab(P15, k, d, y, [HIDE, mat('tier' + i, c)]); t.position.z = -0.25 * i; ter.push(t);   // 上下兩面被上一層蓋住、鏡頭也看不到底面，只畫側面
     });
     const rootMat = mat('rockRoot', P1C.gray_49);
@@ -461,7 +461,7 @@
     const gside = slab(pts, 1.0, 0.5, -0.5, [HIDE, mat('grass', P1C.moegi_74_3)]);   // 浮空群島：草地只畫側面＋上面一片（底面永遠看不到，省約 118 個三角形）
     { const sh = new THREE.Shape(); pts.forEach((p, i) => { if (i) sh.lineTo(p.x, -p.z); else sh.moveTo(p.x, -p.z); }); const tg = new THREE.ShapeGeometry(sh, 1); tg.rotateX(-Math.PI / 2); root.add(bakeSame([gside, new THREE.Mesh(tg, M.grass)], M.grass)); }   // MAINMERGE_v1：側面＋上面 2 → 1
     // 中央山脈：沿脊線排幾座低多邊形山，玉山最高、山頂一點白
-    const rock = mat('mountain', P1C.matcha_59), snow = mat('snow', 0xf6f6f2);
+    const rock = mat('mountain', P1C.matcha_59), snow = mat('snow', 0xfffdf8);
     RIDGE.forEach(([lon, lat, h], i) => {
       const p = xz(lon, lat), m = new THREE.Mesh(new THREE.ConeGeometry(0.9 + h * 0.18, h, 6, 1), rock);
       m.position.set(p.x, h / 2, p.z); m.rotation.y = i; ter.push(m);
@@ -503,7 +503,7 @@
     const P = ctx.places || {};
     Object.keys(PLACE).forEach(k => {
       const p = P[k]; if (!p) return;
-      const sp = labelSprite((PLACE[k].ic ? PLACE[k].ic + ' ' : '') + p.name, p.sub || null, { scale: 1.5, color: p.closed ? '#6a6a6a' : '#741b47', badge: p.quest && ctx.badge ? { img: ctx.badge, open: p.quest === 'seen' } : null });   // ISLE_QUEST_v1：今天輪到的島民，名牌上方畫信封
+      const sp = labelSprite((PLACE[k].ic ? PLACE[k].ic + ' ' : '') + p.name, p.sub || null, { scale: 1.5, color: p.closed ? '#5f5a55' : '#5b3a6b', badge: p.quest && ctx.badge ? { img: ctx.badge, open: p.quest === 'seen' } : null });   // ISLE_QUEST_v1：今天輪到的島民，名牌上方畫信封
       // 教會名牌底邊在十字架頂（2.96）上面，不蓋住十字架（CHURCH_BACK_v1）
       sp.position.set(PLACE[k].x, (k === 'church' ? 3.25 + sp.scale.y / 2 : 2.6 + (sp.userData.lift || 0)) + (PLACE[k].top || 0), PLACE[k].z); sp.userData.place = k; labelLayer.add(sp);
     });
@@ -529,22 +529,22 @@
       // 浮空群島：岩底（倒圓錐 6 面、不封口，12 個三角形）和海島的小瀑布（朝預設鏡頭那側）都先收起來，最後各合成一個網格
       // 島下方照家人島 3D 的浮島造型（爸爸 10/29）：深的倒圓錐岩塊（8 面）＋深色尖端＋一顆小浮石，上亮下暗；一座 34 個三角形
       // 島下方和 island3d.js 的浮島同一套造型（爸爸 10/29；美術：總覽和進到島上要長得一樣）：倒圓錐 7 面 3 段（地層感）＋深色尖端（7 面、同一個轉角，上緣剛好貼在倒錐面上，接縫密合），
-      // 顏色上端 #a08a6e、下端 #857260；一座 56 個三角形。位置都用同一套規則（不隨機），對所有人一樣
+      // 顏色上端 #a08a6e、下端 #8a8580；一座 56 個三角形。位置都用同一套規則（不隨機），對所有人一樣
       const rb = 2.75 * big, ry = up - 0.65, L = (dx, dz, k) => [x + dx * rb * k, z + dz * rb * k];
-      rocks.push({ geo: new THREE.ConeGeometry(rb, rb * 1.3, 7, 3, true).rotateX(Math.PI), m: at(x, ry - rb * 0.65, z, 1, 1, 1, 0.2), top: linC(P1C.gray_59), bot: linC(0x8f7b66) });
+      rocks.push({ geo: new THREE.ConeGeometry(rb, rb * 1.3, 7, 3, true).rotateX(Math.PI), m: at(x, ry - rb * 0.65, z, 1, 1, 1, 0.2), top: linC(P1C.gray_59), bot: linC(0x8a8580) });
       rocks.push({ geo: new THREE.ConeGeometry(rb * 0.36, rb * 0.818, 7, 1, true).rotateX(Math.PI), m: at(x, ry - rb * 1.241, z, 1, 1, 1, 0.2), top: linC(P1C.gray_49), bot: linC(P1C.gray_49) });
       if (FLOAT.pebble) { const [px, pz] = L(0.75, -0.65, 1.05); rocks.push({ geo: new THREE.OctahedronGeometry(0.3 * big, 0), m: at(px, ry - 1.7, pz, 1, 0.8, 1), top: linC(P1C.gray_59), bot: linC(P1C.gray_49) }); }   // 浮石：右後下方，不在島和鏡頭之間
       // 島緣的浮雲是主角（爸爸 10/29）：buildFloat 那種扁二十面體，左前一朵、右後一朵（FLOAT.puffs 決定幾朵），半截藏在岩塊後，不蓋名牌和房子
       [[-0.78, 0.62, 1.0], [0.8, -0.6, 0.85]].slice(0, FLOAT.puffs).forEach(([dx, dz, k]) => { const [px, pz] = L(dx, dz, 0.92); puffParts.push({ geo: new THREE.IcosahedronGeometry(rb * 0.42 * k, 0), m: at(px, ry - 0.5, pz, 1.6, 0.5, 1.2), top: one, bot: dim }); });
-      if (s.bg === 'sea') falls.push({ geo: (() => { const g = new THREE.PlaneGeometry(0.55, 2.1), q = g.attributes.position; for (let v = 0; v < q.count; v++) if (q.getY(v) > 0) q.setX(v, q.getX(v) * 1.35); return g; })(), m: at(x + 0.6 * big, up - 1.75, z + 2.62 * big, 1, 1, 1), top: linC(0xbfe6f5), bot: linC(0xf3f1ec) });   // 由上往下漸變成雲色，像散進雲裡（美術 10/29）
+      if (s.bg === 'sea') falls.push({ geo: (() => { const g = new THREE.PlaneGeometry(0.55, 2.1), q = g.attributes.position; for (let v = 0; v < q.count; v++) if (q.getY(v) > 0) q.setX(v, q.getX(v) * 1.35); return g; })(), m: at(x + 0.6 * big, up - 1.75, z + 2.62 * big, 1, 1, 1), top: linC(0xcfe8f3), bot: linC(0xf7f1e5) });   // 由上往下漸變成雲色，像散進雲裡（美術 10/29）
       if (s.bg === 'space') g.add(starRing(2.9 * big));   // 宇宙的島：一圈小星星照舊
       isleLayer.add(g);
-      const sp = labelSprite(s.name, s.sub || null, { scale: s.mine ? 1.6 : 1.4, color: s.open === false ? '#6a6a6a' : '#2f4a7a' });
+      const sp = labelSprite(s.name, s.sub || null, { scale: s.mine ? 1.6 : 1.4, color: s.open === false ? '#5f5a55' : '#2b4a6f' });
       sp.position.set(x, 1.8 + up, z); sp.userData.isle = s.key; isleLayer.add(sp);
     });
     [[120.25, 22.75, 1.0], [121.85, 24.95, 0.8]].forEach(([lon, lat, k]) => { const p = xz(lon, lat); puffParts.push({ geo: new THREE.IcosahedronGeometry(2.3 * k, 0), m: at(p.x * 1.02, LIFT - 1.3, p.z * 1.02, 1.6, 0.5, 1.2), top: one, bot: dim }); });   // 主島邊也兩朵（美術 10/29）
     if (puffParts.length) { const pg = merged(puffParts); puffBase = shadeOf(pg, false); puffs = new THREE.Mesh(pg, M.cloudSea); isleLayer.add(puffs); if (lastCloud) paint(puffs, puffBase, lastCloud, lastSky); } else puffs = null;
-    if (rocks.length) isleLayer.add(new THREE.Mesh(merged(rocks), mat('isleRockV', P1C.white_100, { vertexColors: true, emissive: 0x6a5646 })));   // 背光面也看得出土色（美術：暗是對的，但不要黑）
+    if (rocks.length) isleLayer.add(new THREE.Mesh(merged(rocks), mat('isleRockV', P1C.white_100, { vertexColors: true, emissive: 0x5f5a55 })));   // 背光面也看得出土色（美術：暗是對的，但不要黑）
     if (falls.length) isleLayer.add(new THREE.Mesh(merged(falls), M.fall || (M.fall = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false }))));
   }
 
@@ -561,12 +561,12 @@
   // 節氣：草地和樹的顏色跟著她島上的節氣走（顏色取自 island3d.js 的 SEASONS，只取草地和第一種葉子）
   const SEASON_GRASS = { 立春: [P1C.moegi_75_3, P1C.wakatake_67_3], 雨水: [P1C.moegi_77, P1C.wakatake_67_3], 驚蟄: [P1C.moegi_79, P1C.wakatake_74], 春分: [P1C.moegi_79, P1C.wakatake_74], 清明: [P1C.moegi_77_2, P1C.wakatake_74], 穀雨: [P1C.moegi_75, P1C.wakatake_72],
     立夏: [P1C.moegi_72_3, P1C.wakatake_64], 小滿: [P1C.moegi_72_3, P1C.wakatake_64], 芒種: [P1C.moegi_70_8, P1C.wakatake_61], 夏至: [P1C.moegi_70_8, P1C.wakatake_61], 小暑: [P1C.moegi_69_2, P1C.wakatake_57_2], 大暑: [P1C.moegi_69_2, P1C.wakatake_57_2],
-    立秋: [P1C.moegi_74_3, P1C.wakatake_57_2], 處暑: [0x95c26c, 0x6a9a4a], 白露: [0x9cc06c, 0x8a9a42], 秋分: [0xa3bd68, 0xb08a3a], 寒露: [0xa9b866, 0xc0783a], 霜降: [0xadb264, 0xc8643a],
+    立秋: [P1C.moegi_74_3, P1C.wakatake_57_2], 處暑: [0x8cc56c, 0x6fb36a], 白露: [0x8cc56c, 0x8a9a42], 秋分: [0x8cc56c, 0xb08a3a], 寒露: [0xa9b866, 0xb5603a], 霜降: [0xadb264, 0xb5603a],
     立冬: [0xa6b06a, 0x8a9a52], 小雪: [0x9fab6c, P1C.matcha_59], 大雪: [0x98a870, P1C.matcha_55], 冬至: [0x94a672, P1C.matcha_55], 小寒: [0x92a574, P1C.matcha_55], 大寒: [0x93a875, P1C.matcha_59] };
   function setSeason(term) {
     const c = SEASON_GRASS[term]; if (!c || !M.grass) return;
     lin(M.grass.color.setHex(c[0])); if (M.tree) lin(M.tree.color.setHex(c[1]));
-    if (M.snow) lin(M.snow.color.setHex(/小雪|大雪|冬至|小寒|大寒/.test(term) ? P1C.white_100 : 0xeef3f6));
+    if (M.snow) lin(M.snow.color.setHex(/小雪|大雪|冬至|小寒|大寒/.test(term) ? P1C.white_100 : 0xffffff));
   }
   // WEATHER_SYNC_v1：雨避開宇宙裡的島（每條線看上端，xz 在圈內的整條推到圈邊；記住原位置，重算不會越推越遠；只改既有的 position，不新建幾何）
   function rainAvoid(holes) {

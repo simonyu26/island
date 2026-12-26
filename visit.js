@@ -77,9 +77,9 @@
   // 島上有人用插畫時，emoji 頭像也放進同樣的圓底（美術 11/1 複審）；都沒用插畫時畫面不變
   function anyLd() { return /"ld:/.test(JSON.stringify([snap.guide, snap.residents, snap.roommates, snap.mate])); }
   function av(e, name, px) {
-    if (!/^ld:/.test(e || '')) return anyLd() ? `<span style="display:inline-flex;align-items:center;justify-content:center;width:${px}px;height:${px}px;border-radius:50%;background:#f3ead9;font-size:${Math.round(px * .6)}px;line-height:1;vertical-align:middle">${esc(e)}</span>` : esc(e);
-    if (!/^ld:(p(0[1-9]|[1-3]\d|40)|a(0[1-9]|1\d|2[0-3]))$/.test(e)) return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${px}px;height:${px}px;border-radius:50%;background:#f3ead9;color:#5f5a55;font-weight:700;font-size:${Math.round(px * .45)}px;vertical-align:middle">${esc(Array.from(String(name || ''))[0] || '🙂')}</span>`;
-    return `<span style="display:inline-flex;align-items:flex-end;justify-content:center;overflow:hidden;width:${px}px;height:${px}px;border-radius:50%;background:#f3ead9;vertical-align:middle"><img src="avatars/${e.slice(3)}.webp" alt="" loading="lazy" style="width:92%;height:auto;display:block"></span>`;
+    if (!/^ld:/.test(e || '')) return anyLd() ? `<span style="display:inline-flex;align-items:center;justify-content:center;width:${px}px;height:${px}px;border-radius:50%;background:#f7f1e5;font-size:${Math.round(px * .6)}px;line-height:1;vertical-align:middle">${esc(e)}</span>` : esc(e);
+    if (!/^ld:(p(0[1-9]|[1-3]\d|40)|a(0[1-9]|1\d|2[0-3]))$/.test(e)) return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${px}px;height:${px}px;border-radius:50%;background:#f7f1e5;color:#5f5a55;font-weight:700;font-size:${Math.round(px * .45)}px;vertical-align:middle">${esc(Array.from(String(name || ''))[0] || '🙂')}</span>`;
+    return `<span style="display:inline-flex;align-items:flex-end;justify-content:center;overflow:hidden;width:${px}px;height:${px}px;border-radius:50%;background:#f7f1e5;vertical-align:middle"><img src="avatars/${e.slice(3)}.webp" alt="" loading="lazy" style="width:92%;height:auto;display:block"></span>`;
   }
   function emoTxt(e, name) { return /^ld:/.test(e || '') ? (Array.from(String(name || ''))[0] || '🙂') : e; }
   function resident(s) {
@@ -275,7 +275,7 @@
       if (!window.FpsGuard) await loadScript('fpsguard.js').catch(() => {});   // 載不到就照原本的畫質
       if (!window.Room3D) await loadScript('room3d.js');
       el.innerHTML = '';
-      Room3D.mount(el, Object.assign({ wall: room.wall, accent: room.accent || '#741b47', night: phaseOf(taipeiHour()) === 'night', items: room.items || [], visitor: null }, room.style === 'wa' || room.style === 'bed' ? { style: room.style } : {}));
+      Room3D.mount(el, Object.assign({ wall: room.wall, accent: room.accent || '#5b3a6b', night: phaseOf(taipeiHour()) === 'night', items: room.items || [], visitor: null }, room.style === 'wa' || room.style === 'bed' ? { style: room.style } : {}));
     } catch (e) {
       const zone = z => (room.items || []).filter(f => (f.z || 'floor') === z).map(f => esc(f.ic)).join(' ');
       el.outerHTML = `<div class="room" style="background:linear-gradient(${esc(room.wall)} 50%, var(--c-hinoki-77) 50%);margin-top:10px">
@@ -289,25 +289,25 @@
     const g = cv.getContext('2d'), p = prog();
     const font = (px, w) => `${w || ''} ${px}px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif`;
     const emoji = px => `${px}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-    g.fillStyle = '#fffaf0'; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#b98a5e'; g.lineWidth = 10; g.strokeRect(24, 24, W - 48, H - 48);
+    g.fillStyle = '#fffdf8'; g.fillRect(0, 0, W, H);
+    g.strokeStyle = '#c9a273'; g.lineWidth = 10; g.strokeRect(24, 24, W - 48, H - 48);
     // 左半：海與小島
     g.fillStyle = '#cfe8f3'; g.fillRect(60, 60, 560, H - 120);
-    g.fillStyle = '#dff0d8'; g.beginPath(); g.ellipse(340, 470, 230, 120, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f7f1e5'; g.beginPath(); g.ellipse(340, 470, 230, 120, 0, 0, Math.PI * 2); g.fill();
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.font = emoji(64); SUBJECTS.forEach((s, i) => drawEmoji(g, emoTxt(resident(s).emoji, resident(s).name), 180 + i * 80, 450 + (i % 2) * 40));
     g.font = emoji(90); g.fillText('🏡', 340, 330);
     g.font = emoji(70); g.fillText('🎈', 520, 640);
     // 右半：文字
-    g.textAlign = 'left'; g.fillStyle = '#2f4a7a'; g.font = font(54, 'bold'); g.fillText(islandName(), 660, 140);
-    g.fillStyle = '#3a2a33'; g.font = font(30);
+    g.textAlign = 'left'; g.fillStyle = '#2b4a6f'; g.font = font(54, 'bold'); g.fillText(islandName(), 660, 140);
+    g.fillStyle = '#2f2a26'; g.font = font(30);
     g.fillText((p.nick || '一位旅人') + ' 到此一遊', 660, 230);
     g.fillText(new Date().toLocaleDateString('zh-TW'), 660, 285);
-    g.fillStyle = '#8a7480'; g.font = font(24);
+    g.fillStyle = '#5f5a55'; g.font = font(24);
     wrap(g, '「' + (V.welcome || '歡迎來到我的小島！') + '」', 660, 360, 480, 36, 5);
     // 郵戳
-    g.strokeStyle = '#c0392b'; g.lineWidth = 5; g.beginPath(); g.arc(1030, 640, 80, 0, Math.PI * 2); g.stroke();
-    g.fillStyle = '#c0392b'; g.textAlign = 'center'; g.font = font(26, 'bold'); g.fillText('登島紀念', 1030, 625);
+    g.strokeStyle = '#c8452d'; g.lineWidth = 5; g.beginPath(); g.arc(1030, 640, 80, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = '#c8452d'; g.textAlign = 'center'; g.font = font(26, 'bold'); g.fillText('登島紀念', 1030, 625);
     g.font = font(20); g.fillText('集章 ' + STAMPS.length + ' / ' + STAMPS.length, 1030, 662);
     const a = document.createElement('a'); a.href = cv.toDataURL('image/png'); a.download = islandName() + '_登島紀念.png'; a.click();
   }
