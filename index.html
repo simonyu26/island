@@ -761,12 +761,14 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.83';
+const APP_VERSION = '2.52.85';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.85', date: '2026-12-26', fam: true, guide: ['植木屋（種樹）'], items: ['🌳 島上靠外側、兩區中間的草地，多了 6 格種樹的空地，不看等級，到植木屋就能種。'] },   // PLANT1000_v1
+  { v: '2.52.84', date: '2026-12-26', guide: '無', items: ['⚡ 國文的快問快答多了新卡：字音 89 張、字形 93 張。以前練過的卡照原來的時間複習；新卡每組一天最多出 10 張，會慢慢加進來。'] },
   { v: '2.52.83', fam: [1], date: '2026-12-25', guide: '無', items: ['🌙 「睡眠」多了每天的睡眠時間和變化圖；分數和「達到／要留意／沒到」收在「看分數」裡，想看再打開。沒有記的日子不畫線，也不會當成 0 小時。', '🕘 補記時間不再限制一天 2 筆、120 分鐘，忘了按幾次都可以補。時間重疊、跨過半夜的，還是不能補。'] },   // SLEEP_HER_FULL_v1   // HANDLOG_FREE_CL_v1
   { v: '2.52.82', date: '2026-12-25', fam: true, guide: ['運動計時', '經驗值怎麼算'], items: ['⭐ 家人自己的島：運動計時每累積 20 分鐘，多 10 點經驗值，一天最多 50 點；12/22 起的運動計時，也會補算進來。'] },
   { v: '2.52.81', date: '2026-12-25', guide: ['無'], items: ['🧗 挑戰任務多了一顆「幫我挑一題」：難度由島上幫你挑，每次不一定一樣；想自己選的話，原本的三顆照舊。'] },
@@ -4983,7 +4985,10 @@ function termIdx() { return Math.max(0, TERM_ORDER.indexOf(solarTerm(S.today)));
 function inSeason(p) { const t = termIdx(), [a, b] = p.best; return a <= b ? t >= a && t <= b : t >= a || t <= b; }
 // 空地格：和 island3d.js 的 gardenSlot() 用同一個公式，改一邊就要改另一邊
 // 0–24 街與街之間的中線（由內往外）、25–34 外圈街道間兩側（Lv.5 開放）、35–39 外圈街道正前方（Lv.8 開放）
+const GARDEN_NEW = [[9.64, 1.10], [8.60, 4.70], [7.33, -7.28], [-2.33, 9.00], [-7.98, 5.69], [-4.70, -9.28]];   // PLANT1000_v1 主島新格 1000～1005（index.html 和 island3d.js 各一份，要一樣）
+const GARDEN_NEW_J = [1, 1, 0, 2, 3, 4];   // 在哪兩條街之間（和 slotName 的 j 一樣）
 function gardenSlot(i) {
+  if (i >= 1000) { const q = GARDEN_NEW[i - 1000]; return q ? { x: q[0], z: q[1] } : null; }   // PLANT1000_v1
   if (i >= 40) { const s = Math.floor((i - 40) / 4), x = islets().find(y => y.slot === s); return x ? isleTree(s, (i - 40) % 4, x.style) : null; }   // ISLET2_v1 小島
   const gap = j => -Math.PI / 2 + (j + 0.5) * (Math.PI * 2 / 5), dis = j => -Math.PI / 2 + j * (Math.PI * 2 / 5);
   let r, a;
@@ -4993,13 +4998,14 @@ function gardenSlot(i) {
   return { x: Math.cos(a) * r, z: Math.sin(a) * r };
 }
 function slotName(i) {
+  if (i >= 1000) { const j = GARDEN_NEW_J[i - 1000] || 0, a = SUBJECT_NAME[SUBJECTS[j]], b = SUBJECT_NAME[SUBJECTS[(j + 1) % 5]]; return a && b ? streetName(a) + '和' + streetName(b) + '之間的草地' : '島上靠外側的草地'; }   // PLANT1000_v1
   if (i >= 40) { const x = islets().find(y => y.slot === Math.floor((i - 40) / 4)); return (x ? isletName(x) : '小島') + '的沙灘'; }
   if (i >= 35) return streetName(SUBJECT_NAME[SUBJECTS[i - 35]]) + '前面的海邊';
   const j = (i < 25 ? i : i - 25) % 5;
   return streetName(SUBJECT_NAME[SUBJECTS[j]]) + '和' + streetName(SUBJECT_NAME[SUBJECTS[(j + 1) % 5]]) + '之間' + (i >= 25 ? '的海邊' : '');
 }
 // 已經蓋好的小島上的種樹格（小島蓋好就開放，不看等級）
-function isletSlots() { return islets().flatMap(x => [0, 1, 2, 3].map(k => 40 + x.slot * 4 + k)); }
+function isletSlots() { return islets().flatMap(x => [0, 1, 2, 3].map(k => 40 + x.slot * 4 + k)).concat(GARDEN_NEW.map((q, k) => 1000 + k)); }   // PLANT1000_v1 新格不看等級，一起算空地
 function slotCount() { return D.level >= 8 ? 40 : D.level >= 5 ? 35 : 25; }
 function gardenOf() { const g = S.save.garden || {}; return { list: (g.list || []).slice(), spent: g.spent || 0 }; }
 function plantStage(p) { const d = Math.round((parseD(S.today) - parseD(p.at)) / 86400000); return d >= 14 ? 2 : d >= 7 ? 1 : 0; }
@@ -5032,7 +5038,7 @@ function gardenMap() {
   const streets = SUBJECTS.map((s, i) => { const a = -Math.PI / 2 + i * (Math.PI * 2 / 5), x = Math.cos(a) * 7.2, z = Math.sin(a) * 7.2;
     return `<polygon points="${hex(x, z, 3.6)}" fill="${PLATE_C[s]}" opacity=".55"/><text x="${x}" y="${z + 0.5}" font-size="1.5" text-anchor="middle" fill="#3a2a33">${SUBJ_IC[s]}${esc(streetName(SUBJECT_NAME[s]))}</text>`; }).join('');
   const hut = { x: Math.cos(Math.PI / 10) * 3.2, z: Math.sin(Math.PI / 10) * 3.2 };
-  const slots = Array.from({ length: 40 }, (_, i) => slotDot(i, gardenSlot(i), used[i], picking, i >= n)).join('');
+  const slots = Array.from({ length: 40 }, (_, i) => slotDot(i, gardenSlot(i), used[i], picking, i >= n)).join('') + GARDEN_NEW.map((q, k) => slotDot(1000 + k, gardenSlot(1000 + k), used[1000 + k], picking, false)).join('');   // PLANT1000_v1
   return `<svg class="gmap" viewBox="-14.6 -14.6 29.2 29.2" role="img" aria-label="小島的空地地圖">
     <circle r="14.4" fill="#e6c98e"/><circle r="13" fill="#9bc87a"/>${streets}
     <circle r="1.6" fill="#ead1dc"/><text y=".5" font-size="1.4" text-anchor="middle">${houseIc()}</text>
@@ -11429,7 +11435,7 @@ function viewGuide() {
     p('有衛星小島的話，每座小島的沙灘上還有 4 格空地，小島蓋好就能種，不看等級；在植木屋地圖下面的「小島的沙灘」點空地格就行，本島和小島之間也可以移植。') +
     `<table><tr><th>種類</th><th>綠點</th><th>植物</th></tr>${['花草', '灌木', '樹', '名木'].map(k => `<tr><td>${k}</td><td>${PLANTS.find(p => p.kind === k).price}</td><td style="text-align:left">${PLANTS.filter(p => p.kind === k).map(p => p.ic + ' ' + p.name + (p.lv > 1 ? '（Lv.' + p.lv + '）' : '')).join('、')}</td></tr>`).join('')}</table>` +
     p('每種植物都有自己最好看的節氣，例如櫻花在驚蟄到清明開、楓樹在寒露到立冬變紅、鳳凰木在芒種到小暑開花（剛好是會考完、畢業的時候）。植木屋標著「當季」的，就是現在最漂亮的。') +
-    p('島上一開始有 25 格空地，島嶼升到 Lv.5 多 10 格、Lv.8 再多 5 格。主屋和它旁邊的小院子不能種，那是家裡的範圍。訪客，還有你選了看「島的樣子」的家人，登島時看得到你種的植物；小木牌只有你自己看得到。'))}
+    p('島上一開始有 25 格空地，島嶼升到 Lv.5 多 10 格、Lv.8 再多 5 格；另外，島上靠外側、兩區中間的草地還有 6 格，不看等級，一開始就能種。主屋和它旁邊的小院子不能種，那是家裡的範圍。訪客，還有你選了看「島的樣子」的家人，登島時看得到你種的植物；小木牌只有你自己看得到。'))}
   ${sec('⏳', '讀書計時（集中の砂時計）', p('開始讀書時，在「📝 讀書計畫」裡按項目旁邊的 ⏳，讀完按「⏹ 停止」。每專心 ' + FOCUS_GLASS + ' 分鐘集一顆砂時計，一顆 +' + FOCUS_GREEN + ' 🌱 綠點，讀多久都算。中間想喝水就按「☕ 休息一下」，休息的時間不算。') +
     p('綠點可以拿到碼頭旁的「🌱 植木屋」種樹，首頁上方也看得到你有幾綠點。') +
     p('砂時計只看<b>讀了多久</b>，給的是綠點；經驗值還是從完成的項目來，讀完一項要勾「讀完了」才算完成。一項分好幾次讀完，每次的時間都會算進砂時計，最後一次再勾讀完了；一次讀好幾項，就按「換下一項」，或停止時一起勾。完成的經驗值每一項每天只算一次，所以自己按「完成」或停止時勾「讀完了」，都是同一份，不會重複算。') +
