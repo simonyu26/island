@@ -461,7 +461,7 @@
       const scan = document.getElementById('scanFile'); if (scan && !scanOn()) { const card = scan.closest('.card'); rm(scan.closest('label')); if (card) card.querySelectorAll('.muted').forEach(m => { if (m.querySelector('[onclick*="abbr"]')) rm(m); }); }
       app.querySelectorAll(scanOn() ? '[onclick*="go(\'items\')"]' : '[onclick*="go(\'abbr\')"],[onclick*="go(\'items\')"]').forEach(rm);   // FAM_COMMON2_v1
     }
-    if (t === 'keeper' && b1On()) { const up = app.querySelector('#app input[type=file]'); if (up && up.closest('.row')) { const row = up.closest('.row'); row.classList.add('upl'); const im = row.querySelector('img.pic'); if (im) { im.style.cssText = 'width:56px;height:56px;border-radius:50%;border:3px solid #741b47;object-fit:cover'; im.insertAdjacentHTML('afterend', '<span class="pill">使用中</span>'); } row.insertAdjacentHTML('afterend', FAM_IMG_NOTE); } }   // 管理員頁也寫誰看得到（文案審查 45）
+    if (t === 'keeper' && b1On()) { const up = app.querySelector('#app input[type=file]'); if (up && up.closest('.row')) { const row = up.closest('.row'); row.classList.add('upl'); const im = row.querySelector('img.pic'); if (im) { im.style.cssText = 'width:56px;height:56px;border-radius:50%;border:3px solid #5b3a6b;object-fit:cover'; im.insertAdjacentHTML('afterend', '<span class="pill">使用中</span>'); } row.insertAdjacentHTML('afterend', FAM_IMG_NOTE); } }   // 管理員頁也寫誰看得到（文案審查 45）
     if (t === 'shop') {
       app.querySelectorAll('[onclick*="xqCard"]').forEach(b => rm(b.closest('.card')));
       const m = app.querySelector('.card h2 + .muted'); if (m && /挑戰任務/.test(m.textContent)) m.innerHTML = `你有 <b>${D.coins}</b> 枚島幣。經驗值可以換島幣，島幣換你自己訂的獎勵，商品在「更多 → 修改我的島」新增。`;
@@ -618,8 +618,8 @@
     const v = S.save.visit || {}, legacy = v.to === undefined || v.to === null, sel = Array.isArray(v.to) ? v.to : [];
     const list = ['her'].concat(Array.isArray(S.visitWho) ? S.visitWho : []).filter((n, i, a) => n !== S.who.name && a.indexOf(n) === i);
     const rows = list.map(n => { const on = sel.indexOf(n) >= 0, lb = visitWhoLabel(n);
-      return `<div class="row" style="align-items:center;gap:8px 12px;padding:6px 0;border-top:1px solid #f1e8ec"><div class="grow" style="min-width:0;font-weight:600;overflow-wrap:anywhere">${esc(lb)}</div>
-        <button type="button" role="switch" aria-checked="${on}" aria-label="${esc(lb)}：${on ? '可以' : '不用'}" onclick="famVisitTo('${esc(n)}')" style="flex:0 0 auto;min-height:44px;min-width:84px;padding:0 14px;border-radius:12px;white-space:nowrap;font-size:14px;${on ? 'background:var(--plum);border:2px solid var(--plum);color:#fff;font-weight:700' : 'background:#fff;color:#6e5f68;border:2px solid #8f7f88'}">${on ? '✓ 可以' : '不用'}</button></div>`; }).join('');
+      return `<div class="row" style="align-items:center;gap:8px 12px;padding:6px 0;border-top:1px solid #ece4f0"><div class="grow" style="min-width:0;font-weight:600;overflow-wrap:anywhere">${esc(lb)}</div>
+        <button type="button" role="switch" aria-checked="${on}" aria-label="${esc(lb)}：${on ? '可以' : '不用'}" onclick="famVisitTo('${esc(n)}')" style="flex:0 0 auto;min-height:44px;min-width:84px;padding:0 14px;border-radius:12px;white-space:nowrap;font-size:14px;${on ? 'background:var(--plum);border:2px solid var(--plum);color:#fff;font-weight:700' : 'background:#fff;color:#5f5a55;border:2px solid #5f5a55'}">${on ? '✓ 可以' : '不用'}</button></div>`; }).join('');
     return `<div id="famVisitPick" style="margin-top:12px"><h4 style="margin:0 0 4px;font-size:15px">誰可以來</h4>
       ${legacy ? '<div style="background:var(--sand);border-radius:10px;padding:8px 10px;margin:4px 0;line-height:1.6">你的島，現在所有家人都看得到。選了家人之後，就只有你選的家人看得到。</div>' : ''}
       <div class="muted" style="line-height:1.7">你選的家人，才看得到你的島。沒選的家人看不到，也不會收到通知。隨時可以改。</div>
@@ -752,7 +752,7 @@
   window.viewBookstore = () => shopOn() ? viewFamBooks() : viewBookstore0();
   // FAMSHOP_CAT_v1：書架分類（只有島主自己看得到：後端 SEE_DROP 剝 cat、快照和乘船券本來就不帶書）
   const FAM_BOOK_CATS = ['漫畫', '輕小說', '動漫', 'BL', '小說'];   // 和 FamShop.gs 的 FAM_BOOK_CATS 一樣（測試會比）
-  const FC_CSS = '.fcchips{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;margin:8px 0;padding-bottom:2px;-webkit-overflow-scrolling:touch}.fcchip{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;border:1px solid #d8d4ce;background:#fff;color:var(--ink);border-radius:999px;padding:0 12px;font-size:13px;cursor:pointer}.fcchip.on{background:var(--plum-light);border:2px solid var(--plum)}button.fctag{font-size:12px;border-radius:6px;padding:2px 6px;background:#f1f1f1;color:#555;white-space:nowrap;border:0;min-height:0;line-height:1.4}';
+  const FC_CSS = '.fcchips{display:flex;gap:6px;overflow-x:auto;white-space:nowrap;margin:8px 0;padding-bottom:2px;-webkit-overflow-scrolling:touch}.fcchip{flex:0 0 auto;display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box;border:1px solid #d8d4ce;background:#fff;color:var(--ink);border-radius:999px;padding:0 12px;font-size:13px;cursor:pointer}.fcchip.on{background:var(--plum-light);border:2px solid var(--plum)}button.fctag{font-size:12px;border-radius:6px;padding:2px 6px;background:#f7f1e5;color:#555;white-space:nowrap;border:0;min-height:0;line-height:1.4}';
   function fcCss() { if (!document.getElementById('famCatCss')) document.head.insertAdjacentHTML('beforeend', '<style id="famCatCss">' + FC_CSS + '</style>'); return ''; }
   const fcOf = b => b.cat || '';
   function fcChips(list) {   // draft.fcat：'' 全部、'none' 沒分類、其他＝分類名；沒有書的分類不畫
@@ -807,23 +807,23 @@
   const SHIORI_STYLES = [['indigo', '藍染', 's-ai'], ['ruled', '稿紙', 's-genko'], ['ticket', '車票', 's-kippu']];
   const SHIORI_EG = ['我讀這本時想到你', '這本陪我度過一段時間，想送給你', '這本很好笑，想跟你分享'];
   const SHIORI_CSS = `.shiori{position:relative;width:160px;height:250px;margin:34px auto 0;box-sizing:border-box;border-radius:6px;padding:32px 16px 34px;font-size:14px;line-height:1.85;text-align:left;color:#2f2a26;box-shadow:0 2px 6px #0002;word-break:break-all;white-space:pre-wrap}
-.shiori .hole{position:absolute;top:9px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#eaf4fa;box-shadow:inset 0 0 0 1.5px #0003}
+.shiori .hole{position:absolute;top:9px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#f7f1e5;box-shadow:inset 0 0 0 1.5px #0003}
 .shiori .cord{position:absolute;top:-32px;left:50%;width:2px;height:46px;margin-left:-1px;background:#c8452d;border-radius:1px}
 .shiori .from{position:absolute;left:16px;bottom:10px;font-size:12px;color:#5f5a55;white-space:nowrap}
 .shiori .from:before{content:"— "}
 .s-ai{background:#2b4a6f;padding:0;box-shadow:0 2px 6px #0003}
 .s-ai .pat{position:absolute;inset:0;border-radius:6px;opacity:.28;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='12'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1'%3E%3Ccircle cx='12' cy='12' r='11'/%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Ccircle cx='0' cy='12' r='11'/%3E%3Ccircle cx='24' cy='12' r='11'/%3E%3C/g%3E%3C/svg%3E")}
 .s-ai .in{position:absolute;inset:26px 10px 10px;background:#fffdf8;border-radius:3px;padding:8px 8px 28px;box-sizing:border-box}
-.s-ai .hole{background:#eaf4fa;box-shadow:inset 0 0 0 1.5px #fff8}
+.s-ai .hole{background:#f7f1e5;box-shadow:inset 0 0 0 1.5px #fff8}
 .s-ai .cord{background:#fffdf8}
 .s-ai .from{left:8px;bottom:6px}
 .s-genko{background:#fffdf8;border:1px solid #e3c9bd;background-image:repeating-linear-gradient(#0000 0 25px,#e9c0b4 25px 26px);background-position:0 31px;background-origin:padding-box;line-height:26px;padding-top:30px}
 .s-genko .from{left:auto;right:12px;bottom:10px;background:#c8452d;color:#fff;padding:2px 5px;border-radius:2px;font-weight:700;letter-spacing:1px}
 .s-genko .from:before{content:""}
-.s-kippu{background:#ece0c6;border-radius:4px;padding-top:58px;-webkit-mask:radial-gradient(circle 7px at 0 50px,#0000 98%,#000),radial-gradient(circle 7px at 100% 50px,#0000 98%,#000);-webkit-mask-composite:source-in;mask-composite:intersect}
-.s-kippu .head{position:absolute;left:0;right:0;top:20px;height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:12px;color:#2b4a6f;font-weight:700;border-bottom:2px dashed #b8a37d}
+.s-kippu{background:#e9dcc4;border-radius:4px;padding-top:58px;-webkit-mask:radial-gradient(circle 7px at 0 50px,#0000 98%,#000),radial-gradient(circle 7px at 100% 50px,#0000 98%,#000);-webkit-mask-composite:source-in;mask-composite:intersect}
+.s-kippu .head{position:absolute;left:0;right:0;top:20px;height:30px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;font-size:12px;color:#2b4a6f;font-weight:700;border-bottom:2px dashed #c9a273}
 .s-kippu .head b{font-size:14px;color:#2f2a26}
-.s-kippu .no{position:absolute;right:12px;bottom:8px;font:12px/1 ui-monospace,monospace;color:#8a7350}`;
+.s-kippu .no{position:absolute;right:12px;bottom:8px;font:12px/1 ui-monospace,monospace;color:#9a6b4a}`;
   let shioriBox = null, shioriBusy = false, shioriCssOn = false;   // shioriBox = { in: 收到的, out: 寄出的, to: 誰開放讓我寄 }，進書店時去拿一次
   window.shDraft = { to: '', book: '', style: 'indigo', text: '', gate: null, gateEdit: false, reply: {} };
   const shioriNames = () => Object.keys(HER_REL).filter(n => n !== S.who.name);
@@ -1237,7 +1237,7 @@
     Object.keys(S.save).filter(k => /^vw:\d+$/.test(k)).sort().forEach(k => ((S.save[k] && S.save[k].words) || []).forEach(w => { if ((w.n || 0) - (w.ok || 0) >= 2 && out.indexOf(w.w) < 0) out.push(w.w); }));
     return out.slice(0, 20);
   }
-  const langMark = l => l === 'ja' ? '<span class="lmk" style="background:var(--c-plum-39)">あ</span>' : '<span class="lmk" style="background:#3d6694">A</span>';
+  const langMark = l => l === 'ja' ? '<span class="lmk" style="background:var(--c-plum-39)">あ</span>' : '<span class="lmk" style="background:#3f7fa8">A</span>';
   window.famBottleCards = function () {
     const t = langToday(), st = langStuck(), lan = t.all.filter(x => x.lantern).length;
     const step = x => x.lantern ? '老朋友回來打招呼' : '第 ' + ((x.rv.tries || []).filter(y => !y.friend).length + 1) + ' 次漂回' + (reviewStreak(x.rv) === LANTERN_AT - 1 ? '・答對就變燈籠' : '');
@@ -1698,7 +1698,7 @@
   if (OWN_FNS.indexOf('savePorts') < 0) OWN_FNS.push('savePorts');
   const PORT_KIND = { exam: ['🖊️', '考試'], trip: ['🧳', '出遊'], event: ['🎪', '活動'], other: ['🗂️', '其他'] };   // 美術 11/1 定：📝 是讀書計畫、📌 是公告，不能用；🔸 實機太小，11/2 改 🗂️
   const PORT_MAX = 12, PORT_NAME_MAX = 20, PORT_MAP_MAX = 6;   // 海圖一次最多 6 個港：最近走過的 1 個＋接下來 5 個（爸爸 11/1）
-  const P_NEZ = '#5f5a55', P_HINOKI = '#c9a273', P_PLUM = '#7b2d5c', P_LINE = '#e8dcc6';
+  const P_NEZ = '#5f5a55', P_HINOKI = '#c9a273', P_PLUM = '#7b2d5c', P_LINE = '#e9dcc4';
   let portUi = '', portForm = null;   // 表單狀態不放 draft：換週（logGo 會重設 draft）要保留填到一半的字；存檔、取消、離開航海日誌分頁才清（工程顧問 11/2）
   function myPorts() { const l = S.save && S.save.ports; return Array.isArray(l) ? l.filter(x => x && x.date && x.name).slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0) : []; }
   const portMd = d => { const q = String(d).split('-'); return Number(q[1]) + '/' + Number(q[2]); };
@@ -1720,10 +1720,10 @@
     const pin = sv => String(sv).replace('width="16" height="16"', 'width="13.6" height="13.6"');
     const pt = ports.map((P, i) => { const first = n > 1 && i === 0, last = n > 1 && i === n - 1, alt = tall && i % 2 === 1, px = first ? 7.2 : last ? 23.2 : 15.2;
       return `<span style="position:absolute;top:0;${at(X(i))};width:44px;margin-left:${first ? -14 : last ? -30 : -22}px;padding-top:${alt ? 78 : 46}px;display:flex;flex-direction:column;align-items:${first ? 'flex-start' : last ? 'flex-end' : 'center'}">`
-        + (alt ? `<span style="position:absolute;top:34px;left:${px + 6.8}px;height:42px;border-left:1px dotted #a9c7dc"></span>` : '')   // 下排港名：從港口拉一條細點線到字（美術 11/1 選做）
+        + (alt ? `<span style="position:absolute;top:34px;left:${px + 6.8}px;height:42px;border-left:1px dotted #cfe8f3"></span>` : '')   // 下排港名：從港口拉一條細點線到字（美術 11/1 選做）
         + `<span style="position:absolute;top:15.2px;left:${px}px;line-height:0">${pin(past(P) ? PORT_PIN : PORT_RING)}</span>`
         + `<b style="font-size:12px;line-height:1.3;white-space:nowrap">${esc(shortName(P.name))}</b><small style="font-size:12px;line-height:1.3;color:${P_NEZ};white-space:nowrap">${portMd(P.date)}</small></span>`; }).join('');
-    return `<div aria-hidden="true" style="position:relative;height:${tall ? 116 : 84}px;margin-top:6px;border-radius:12px;overflow:hidden;border:1.5px solid ${P_HINOKI};background-color:#f6efe0;background-image:linear-gradient(#e3d7bf 1px,transparent 1px),linear-gradient(90deg,#e3d7bf 1px,transparent 1px);background-size:100% 36px,36px 100%">`
+    return `<div aria-hidden="true" style="position:relative;height:${tall ? 116 : 84}px;margin-top:6px;border-radius:12px;overflow:hidden;border:1.5px solid ${P_HINOKI};background-color:#f7f1e5;background-image:linear-gradient(#e9dcc4 1px,transparent 1px),linear-gradient(90deg,#e9dcc4 1px,transparent 1px);background-size:100% 36px,36px 100%">`
       + `<svg viewBox="0 0 100 44" preserveAspectRatio="none" style="position:absolute;top:0;left:18px;width:calc(100% - 36px);height:44px;overflow:visible">${seg}</svg>${wave}${pt}</div>`
       + `<span style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">${ports.map(P => esc(P.name) + ' ' + portMd(P.date) + (past(P) ? '，已到' : '')).join('；')}</span>`
       + (hid > 0 ? `<div class="muted" style="font-size:12px;margin-top:4px"><span style="white-space:nowrap;display:inline-block">海圖只畫最近的 ${PORT_MAP_MAX} 個港，</span><span style="white-space:nowrap;display:inline-block">其他 ${hid} 個在下面的清單裡。</span></div>` : '');
@@ -1732,11 +1732,11 @@
     const all = myPorts(), ui = portUi, f = portForm || {};
     const lnk = (t, on, extra, id) => `<button class="ghost"${id ? ` id="${id}"` : ''} style="background:none;border:0;color:${P_NEZ};font-size:14px;min-height:44px;min-width:44px;padding:0 8px;${extra || ''}" onclick="${on}">${t}</button>`;
     const rows = all.map((P, i) => { const K = PORT_KIND[P.kind] || PORT_KIND.other, asking = ui === 'del:' + i;
-      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 2px;min-height:44px;border-bottom:${asking ? 0 : '1px solid ' + P_LINE};${asking ? 'background:#fbf4f7' : ''}"><span style="font-size:20px;line-height:1">${K[0]}</span>`
+      return `<div style="display:flex;align-items:center;gap:10px;padding:8px 2px;min-height:44px;border-bottom:${asking ? 0 : '1px solid ' + P_LINE};${asking ? 'background:#ece4f0' : ''}"><span style="font-size:20px;line-height:1">${K[0]}</span>`
         + `<span style="flex:1;display:flex;flex-direction:column"><b>${esc(P.name)}</b><small style="font-size:12px;color:${P_NEZ}">${portMd(P.date)}・${K[1]}${P.share ? '・給家族看' : ''}</small></span>`
         + (asking ? '' : lnk('刪除', `famPortAsk(${i})`)) + '</div>'
-        + (asking ? `<div style="display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:14px;color:${P_NEZ};padding:0 2px 6px;border-bottom:1px solid ${P_LINE};background:#fbf4f7">要刪除「${esc(P.name)}」嗎？${lnk('刪除', `famPortDel(${i})`, `color:${P_PLUM};font-weight:700`, 'famPortDelGo')}${lnk('先不要', 'famPortAsk(-1)')}</div>` : ''); }).join('');
-    const empty = `<div style="opacity:.55">${typeof PORT_PIN !== 'undefined' ? `<div aria-hidden="true" style="position:relative;height:84px;margin-top:6px;border-radius:12px;overflow:hidden;border:1.5px solid ${P_HINOKI};background-color:#f6efe0;background-image:linear-gradient(#e3d7bf 1px,transparent 1px),linear-gradient(90deg,#e3d7bf 1px,transparent 1px);background-size:100% 36px,36px 100%"><span style="position:absolute;top:0;left:18px;width:44px;margin-left:-14px;padding-top:46px;display:flex;flex-direction:column;align-items:flex-start"><span style="position:absolute;top:15.2px;left:7.2px;line-height:0">${String(PORT_PIN).replace('width="16" height="16"', 'width="13.6" height="13.6"')}</span><b style="font-size:12px;line-height:1.3">出發</b></span></div>` : ''}</div>`
+        + (asking ? `<div style="display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:14px;color:${P_NEZ};padding:0 2px 6px;border-bottom:1px solid ${P_LINE};background:#ece4f0">要刪除「${esc(P.name)}」嗎？${lnk('刪除', `famPortDel(${i})`, `color:${P_PLUM};font-weight:700`, 'famPortDelGo')}${lnk('先不要', 'famPortAsk(-1)')}</div>` : ''); }).join('');
+    const empty = `<div style="opacity:.55">${typeof PORT_PIN !== 'undefined' ? `<div aria-hidden="true" style="position:relative;height:84px;margin-top:6px;border-radius:12px;overflow:hidden;border:1.5px solid ${P_HINOKI};background-color:#f7f1e5;background-image:linear-gradient(#e9dcc4 1px,transparent 1px),linear-gradient(90deg,#e9dcc4 1px,transparent 1px);background-size:100% 36px,36px 100%"><span style="position:absolute;top:0;left:18px;width:44px;margin-left:-14px;padding-top:46px;display:flex;flex-direction:column;align-items:flex-start"><span style="position:absolute;top:15.2px;left:7.2px;line-height:0">${String(PORT_PIN).replace('width="16" height="16"', 'width="13.6" height="13.6"')}</span><b style="font-size:12px;line-height:1.3">出發</b></span></div>` : ''}</div>`
       + `<div class="muted" style="font-size:12px;margin-top:6px">把考試、出遊的日子加進來，日子到了港口就會亮燈。</div>`;
     const note = `<div class="muted" style="font-size:12px;margin-top:6px">${['最多 12 筆，', '日期要在今天前後一年內。', '記下的航程，', '在 App 裡只有你自己看得到。'].map(x => `<span style="white-space:nowrap;display:inline-block">${x}</span>`).join('')}</div>`;
     const seg = Object.keys(PORT_KIND).map(k => { const on = (f.kind || 'exam') === k;
@@ -1813,7 +1813,7 @@
   }
   function ticketHtml(t) {
     const url = visitUrl(t.code);
-    return `<div class="famTicket" style="border:2px solid var(--c-hinoki-61_4);border-radius:12px;padding:12px;margin-top:10px;background:#fffaf0">
+    return `<div class="famTicket" style="border:2px solid var(--c-hinoki-61_4);border-radius:12px;padding:12px;margin-top:10px;background:#fffdf8">
       <div class="row"><b class="grow">${esc(t.note || '乘船券')}</b><span class="muted">到 ${short(t.expires)}・${t.views || 0} 人次</span></div>
       <div class="muted">快照 ${short((t.snapshot && t.snapshot.at) || t.created)}</div>
       <div class="row" style="margin-top:8px;flex-wrap:nowrap"><div class="qr" data-url="${esc(url)}" style="flex:0 0 auto"></div>
@@ -1900,7 +1900,7 @@
     if (!lang) return `<div style="margin-top:8px"><div class="muted" style="font-size:13px">這個街區要練哪一種語言？</div>
       <div class="row" style="gap:8px;margin-top:6px"><button class="ghost grow" onclick="famLangPick(${d.slot},'ja')">日文</button><button class="ghost grow" onclick="famLangPick(${d.slot},'en')">英文</button></div></div>`;
     const off = n => `<div class="jwlane off" aria-disabled="true"><div>${n[0]}</div><div>${n[1]}</div><div class="muted" style="font-size:11px">準備中</div></div>`;
-    return `<style>.jwlanes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}.jwlane{border:2px solid var(--plum-light,#e6c6d4);border-radius:12px;padding:10px 6px;text-align:center;background:#fff;min-height:44px}
+    return `<style>.jwlanes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:8px}.jwlane{border:2px solid var(--plum-light,#f2c6cf);border-radius:12px;padding:10px 6px;text-align:center;background:#fff;min-height:44px}
       .jwlane.off{background:var(--c-kinari-95_13);color:var(--c-nezumi-39);border:1px dashed var(--c-gray-light-85);cursor:default}</style>
       <div class="jwlanes"><button class="jwlane" style="cursor:pointer;font:inherit;color:inherit" onclick="${lang === 'en' ? 'ewGo()' : 'jwGo()'}"><div>🔤</div><div>單字巷</div></button><button class="jwlane" style="cursor:pointer;font:inherit;color:inherit" onclick="rdGo('${lang}')"><div>📃</div><div>閱讀巷</div></button>${lang === 'ja' ? `<button class="jwlane" style="cursor:pointer;font:inherit;color:inherit" onclick="gmGo()"><div>🧱</div><div>文法巷</div></button>` : off(['🧱', '文法巷'])}${off(['🎧', '聽力巷'])}</div>`;
   }
@@ -1991,11 +1991,11 @@
     const body = !draft.jw.ready ? '<div class="loading">卡片載入中…</div>'
       : !nos.length ? `<div class="muted" style="padding:10px 0">${r.k === 'again' ? '沒有標「再看一次」的字。' : r.k === 'unseen' ? '每一張都標過了。' : '這個範圍沒有字。'}</div>`
       : nos.map(n => jwC()[n] ? jwCardHtml(jwC()[n], m) : '').join('');
-    return `<style>.jwc{border:2px solid var(--plum-light,#e6c6d4);border-radius:14px;padding:12px;margin:10px 0;background:#fff;cursor:pointer}
+    return `<style>.jwc{border:2px solid var(--plum-light,#f2c6cf);border-radius:14px;padding:12px;margin:10px 0;background:#fff;cursor:pointer}
       .jwc .bk{display:none}.jwc.fl .fr{display:none}.jwc.fl .bk{display:block}
       .jwc.mk{border-color:#2f5a3a;background:#e5efe0}.jwc.ma{border-style:dashed;background:#f7f1e5}
       .jwb{background:#fff;color:inherit;border:1px solid #d8d4ce;border-radius:12px;padding:8px 10px;min-height:44px;font:inherit;cursor:pointer}
-      .jwb.on{background:var(--plum-light,#ead1dc);border:2px solid var(--plum,#741b47)}
+      .jwb.on{background:var(--plum-light,#ece4f0);border:2px solid var(--plum,#5b3a6b)}
       .jwb .ck{display:none}.jwb.on .ck{display:inline}.jwb.on .ic{display:none}
       .jwoff{background:#f7f1e5;color:#5f5a55;border:1px dashed #d8d4ce;border-radius:12px;padding:8px 14px;min-height:44px;font:inherit}</style>
       <div class="card"><h2>🔤 日文單字巷</h2><div class="row" style="gap:6px;margin-bottom:6px">${['N1', 'N3'].map(l => `<button class="jwb${jwLv === l ? ' on' : ''}" style="padding:6px 14px;min-height:44px" aria-pressed="${jwLv === l}" onclick="jwSetLv('${l}')"><span class="ck">✓ </span>${l}</button>`).join('')}</div>
@@ -2015,11 +2015,11 @@
   const EW_PER = 10, EW_PAGE = 50, EW_MAX = 6012, EW_FLUSH = 20, EW_WAIT = 3000;
   const ewCache = {};   // 編號 → 卡（只在這次開 App 的記憶體）
   let ewPending = {}, ewTimer = null, ewErr = '';
-  const P3A2_CSS = `<style>.jwc{border:2px solid var(--plum-light,#e6c6d4);border-radius:14px;padding:12px;margin:10px 0;background:#fff;cursor:pointer}
+  const P3A2_CSS = `<style>.jwc{border:2px solid var(--plum-light,#f2c6cf);border-radius:14px;padding:12px;margin:10px 0;background:#fff;cursor:pointer}
       .jwc .bk{display:none}.jwc.fl .fr{display:none}.jwc.fl .bk{display:block}
       .jwc.mk{border-color:#2f5a3a;background:#e5efe0}.jwc.ma{border-style:dashed;background:#f7f1e5}
       .jwb{background:#fff;color:inherit;border:1px solid #d8d4ce;border-radius:12px;padding:8px 10px;min-height:44px;font:inherit;cursor:pointer}
-      .jwb.on{background:var(--plum-light,#ead1dc);border:2px solid var(--plum,#741b47)}
+      .jwb.on{background:var(--plum-light,#ece4f0);border:2px solid var(--plum,#5b3a6b)}
       .jwb .ck{display:none}.jwb.on .ck{display:inline}.jwb.on .ic{display:none}
       .jwoff{background:#f7f1e5;color:#5f5a55;border:1px dashed #d8d4ce;border-radius:12px;padding:8px 14px;min-height:44px;font:inherit}
       .rdsite{display:block;width:100%;box-sizing:border-box;text-align:left;text-decoration:none;color:inherit;background:#fff;border:1px solid #d8d4ce;border-radius:12px;padding:10px 12px;min-height:44px;margin-top:8px;font:inherit}
@@ -2233,7 +2233,7 @@
     if (season === 'winter') g += '<ellipse cx="160" cy="205" rx="64" ry="8" fill="#fff"/><ellipse cx="86" cy="208" rx="26" ry="6" fill="#fff"/><ellipse cx="238" cy="208" rx="26" ry="6" fill="#fff"/>';
     const sc = ktScale(leaves.length);
     leaves.forEach((x, i) => { const p = KT_SLOT[i]; g += ktLeaf(p[0], p[1], p[2], x.k, sc); });
-    if (typeof sel === 'number' && leaves[sel]) { const p = KT_SLOT[sel]; g += `<circle cx="${p[0] + 10 * sc}" cy="${p[1]}" r="${19 * sc}" fill="none" stroke="#741b47" stroke-width="3"/>`; }
+    if (typeof sel === 'number' && leaves[sel]) { const p = KT_SLOT[sel]; g += `<circle cx="${p[0] + 10 * sc}" cy="${p[1]}" r="${19 * sc}" fill="none" stroke="#5b3a6b" stroke-width="3"/>`; }
     return g;
   }
   window.ktTap = function (ev) {
@@ -2247,7 +2247,7 @@
   window.ktPick = function (i) { draft.rd.leaf = draft.rd.leaf === i ? undefined : i; render(); };
   window.ktClose = function () { draft.rd.leaf = undefined; render(); };
   window.ktAlbum = function (on) { draft.rd.ob = !!on; render(); window.scrollTo(0, 0); };
-  const ktCss = '<style>.ktleg{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin-top:8px}.ktleg svg{width:32px;height:20px;vertical-align:-5px;margin-right:3px}.ktit{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--plum-light,#ead1dc);font-size:15px}.ktit:last-child{border:none}.ktit .ktdot{width:16px;height:12px;flex:none}.ktit small{color:var(--muted,#6e5f68);font-size:12px;display:block}.ktse{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.ktse figure{margin:0;text-align:center;font-size:12px;color:var(--muted,#6e5f68)}.ktse figure.now{color:#2f5a3a;font-weight:700}.ktse svg,.ktsv{width:100%;height:auto;display:block;border-radius:8px}.ktpop{border:2px solid #741b47;background:#ead1dc;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}.ktal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ktpg{background:#f7f1e5;border-radius:10px;padding:8px 6px;text-align:center;font-size:13px}.ktpg svg{width:100%;height:auto;display:block}.ktdt{border-radius:12px;background:#f7f1e5;margin-top:10px}.ktdt summary{list-style:none;cursor:pointer;padding:12px 14px;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px}.ktdt summary::-webkit-details-marker{display:none}.ktdt .in{padding:0 14px 12px}</style>';
+  const ktCss = '<style>.ktleg{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin-top:8px}.ktleg svg{width:32px;height:20px;vertical-align:-5px;margin-right:3px}.ktit{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--plum-light,#ece4f0);font-size:15px}.ktit:last-child{border:none}.ktit .ktdot{width:16px;height:12px;flex:none}.ktit small{color:var(--muted,#5f5a55);font-size:12px;display:block}.ktse{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.ktse figure{margin:0;text-align:center;font-size:12px;color:var(--muted,#5f5a55)}.ktse figure.now{color:#2f5a3a;font-weight:700}.ktse svg,.ktsv{width:100%;height:auto;display:block;border-radius:8px}.ktpop{border:2px solid #5b3a6b;background:#ece4f0;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px}.ktal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.ktpg{background:#f7f1e5;border-radius:10px;padding:8px 6px;text-align:center;font-size:13px}.ktpg svg{width:100%;height:auto;display:block}.ktdt{border-radius:12px;background:#f7f1e5;margin-top:10px}.ktdt summary{list-style:none;cursor:pointer;padding:12px 14px;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px}.ktdt summary::-webkit-details-marker{display:none}.ktdt .in{padding:0 14px 12px}</style>';
   const ktLegend = () => '<div class="ktleg">' + ['n', 's', 'b', 'c'].map(k => `<span><svg viewBox="-2 -14 36 28" fill="${KT_COL[k]}">${KT_SH[k]}</svg>${KT_NAME[k]}</span>`).join('') + '</div>';
   const ktDot = k => `<svg class="ktdot" viewBox="-2 -14 36 28" fill="${KT_COL[k]}" aria-hidden="true">${KT_SH[k]}</svg>`;   // 清單小圖：和圖例同一個葉形（美術 12/22）
   const ktKn = x => x.old ? '文章' : KT_NAME[x.k];   // 沒分類的舊紀錄顯示「文章」（葉形用新聞的）
@@ -2497,7 +2497,7 @@
   }
   function ltCard(lane) {
     const v = ltGet(lane), m = ltMsg[lane];
-    const css = '<style>.lt{background:var(--kinari,#f7f1e5);border-radius:14px;padding:14px;margin-bottom:14px}.lt .time{font-size:34px;font-weight:700;color:var(--plum,#741b47);font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0 10px}.lt .ltok{border:2px solid #2f5a3a;background:#e5efe0;border-radius:12px;padding:10px 12px;font-size:14px}.lt .ltwarn{border:1.5px dashed #5f5a55;background:#fffdf8;color:#5f5a55;border-radius:12px;padding:10px 12px;font-size:14px}.lt button{min-height:44px}</style>';
+    const css = '<style>.lt{background:var(--kinari,#f7f1e5);border-radius:14px;padding:14px;margin-bottom:14px}.lt .time{font-size:34px;font-weight:700;color:var(--plum,#5b3a6b);font-variant-numeric:tabular-nums;line-height:1.1;margin:4px 0 10px}.lt .ltok{border:2px solid #2f5a3a;background:#e5efe0;border-radius:12px;padding:10px 12px;font-size:14px}.lt .ltwarn{border:1.5px dashed #5f5a55;background:#fffdf8;color:#5f5a55;border-radius:12px;padding:10px 12px;font-size:14px}.lt button{min-height:44px}</style>';
     if (v) { ltEnsureTick(); return css + `<div class="lt"><h3>⏱️ 計時中</h3><div class="time" id="ltEl">${ltFmt(Math.min(LT_MAX * 60000, Math.max(0, Math.min(Date.now(), v.last + LT_IDLE) - v.s)))}</div><div class="muted" style="margin-bottom:8px">離開這個畫面超過 30 分鐘，會只計到你最後操作的時間。</div><div class="row"><button class="grow" onclick="ltStop('${lane}')">停止計時</button></div></div>`; }
     if (m) return css + `<div class="lt"><h3>⏱️ 計時</h3><div class="${m.k === 'ok' ? 'ltok' : 'ltwarn'}">${esc(m.t)}</div><div class="row" style="margin-top:10px"><button class="ghost grow" onclick="ltStart('${lane}')">再開始一次</button></div></div>`;
     return css + `<div class="lt"><h3>⏱️ 計時</h3><div class="muted" style="margin-bottom:8px">想記下這次練了多久，就按開始。</div><div class="row"><button class="grow" onclick="ltStart('${lane}')">開始計時</button></div></div>`;

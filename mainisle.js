@@ -47,7 +47,7 @@
     hello: ['算盤先幫你擦亮了。', '今天的數獨解完了，換你來考考我。', '帳記清楚，事情就順。', '今天想看哪一頁？阿嬤講給你聽。'] };
   KEEPER.temple.face = '👵'; KEEPER.church.face = '🧑'; KEEPER.temple.ic = KEEPER.church.ic = '';
   // KEEPER_FACE_v1 五位的插畫頭像（美術 11/1 定案、爸爸 11/1 選定）：圓底淡色是代表色混 82% 白；圖載不到退回 emoji
-  const KEEPER_IMG = { port: '#dee7f1', hall: '#dfe7dc', temple: '#f5ddd9', church: '#e9e5ef', exchange: '#f8eddb' };
+  const KEEPER_IMG = { port: '#cfe8f3', hall: '#e5efe0', temple: '#f8e3de', church: '#ece4f0', exchange: '#f7f1e5' };
   function kpFace(kp) {
     const k = Object.keys(KEEPER).find(x => KEEPER[x] === kp || (kp && KEEPER[x].name === kp.name)), fb = kp.face || kp.ic || '';
     if (!k || !KEEPER_IMG[k]) return fb;
@@ -186,7 +186,7 @@
       + `<b style="font-size:12px;line-height:1.3;white-space:nowrap">${esc(P.name)}</b><small style="font-size:12px;line-height:1.3;color:var(--c-nezumi-39);white-space:nowrap">${md(P.days[0])}</small></span>`).join('');
     const line = a => `<div style="margin-top:4px;font-size:12px;color:var(--c-nezumi-39)">${a.map(x => `<span style="white-space:nowrap">${x}</span>`).join('')}</div>`;
     return `<div style="margin-top:16px"><b>⚓ 今年的航程</b>`
-      + `<div aria-hidden="true" style="position:relative;height:84px;margin-top:6px;border-radius:12px;overflow:hidden;border:1.5px solid #c9a273;background-color:#f6efe0;background-image:linear-gradient(#e3d7bf 1px,transparent 1px),linear-gradient(90deg,#e3d7bf 1px,transparent 1px);background-size:100% 36px,36px 100%">`
+      + `<div aria-hidden="true" style="position:relative;height:84px;margin-top:6px;border-radius:12px;overflow:hidden;border:1.5px solid #c9a273;background-color:#f7f1e5;background-image:linear-gradient(#e9dcc4 1px,transparent 1px),linear-gradient(90deg,#e9dcc4 1px,transparent 1px);background-size:100% 36px,36px 100%">`
       + `<svg viewBox="0 0 100 44" preserveAspectRatio="none" style="position:absolute;top:0;left:18px;width:calc(100% - 36px);height:44px;overflow:visible">${seg}</svg>${wave}${ports}</div>`
       + `<span style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">${PORTS.map(P => esc(P.name) + ' ' + md(P.days[0]) + (past(P) ? '，已到' : '，還沒到')).join('；')}</span>`   // 圖是 aria-hidden：給螢幕閱讀器的港名和日期（工程顧問 11/1 03:11）
       + line(['從一模到會考，', '日子到了，', '港口的燈就亮起來。', '這裡只有日期，', '沒有成績。'])
@@ -226,7 +226,7 @@
   function quizHtml(b, c, q) {
     const st = quiz && quiz.key === b + ':' + c ? quiz : { picked: [] }, done = st.picked.indexOf(q.a) >= 0;
     const opt = (o, i) => { const tried = st.picked.indexOf(i) >= 0, right = done && i === q.a;
-      return `<button class="ghost" style="display:block;width:100%;min-height:44px;text-align:left;margin-top:6px;opacity:1;${right ? 'border:2px solid #5b3a6b;font-weight:700;' : done || tried ? 'background:#f7f1e5;color:#5f5a55;border:1px solid #d8d0c4;' : ''}"${done || tried ? ' disabled' : ''} onclick="mainQuiz('${b}',${c},${i})">${'ABC'.charAt(i)}. ${esc(o)}</button>`; };
+      return `<button class="ghost" style="display:block;width:100%;min-height:44px;text-align:left;margin-top:6px;opacity:1;${right ? 'border:2px solid #5b3a6b;font-weight:700;' : done || tried ? 'background:#f7f1e5;color:#5f5a55;border:1px solid #d8d4ce;' : ''}"${done || tried ? ' disabled' : ''} onclick="mainQuiz('${b}',${c},${i})">${'ABC'.charAt(i)}. ${esc(o)}</button>`; };
     const fb = done ? `<div style="margin-top:8px"><b>對了！</b>${esc(q.x)}</div>` : st.picked.length ? '<div class="muted" style="margin-top:8px">再想想看</div>' : '';   // 點錯不用紅色、不用 ✗、不扣東西（文案 74）
     return `<div id="miQuiz" style="margin-top:10px;padding:8px 10px;border-radius:12px;background:#fff"><b>你來選</b><div style="margin-top:4px">${esc(q.q)}</div>${q.o.map(opt).join('')}${fb}</div>`;
   }
@@ -288,7 +288,7 @@
     const o = document.getElementById('miCalcOut'); if (o) o.textContent = calcText();
   };
   function calcHtml() {
-    const box = (k, label, unit) => `<label style="display:flex;align-items:center;gap:6px;margin-top:6px"><span style="min-width:4.5em">${label}</span><input data-k="${k}" type="text" inputmode="decimal" value="${esc(calc[k])}" oninput="mainCalc(this)" style="flex:1;min-width:0;height:44px;box-sizing:border-box;font-size:16px;padding:0 10px;border-radius:10px;border:1px solid #c9d6e2"><span>${unit}</span></label>`;
+    const box = (k, label, unit) => `<label style="display:flex;align-items:center;gap:6px;margin-top:6px"><span style="min-width:4.5em">${label}</span><input data-k="${k}" type="text" inputmode="decimal" value="${esc(calc[k])}" oninput="mainCalc(this)" style="flex:1;min-width:0;height:44px;box-sizing:border-box;font-size:16px;padding:0 10px;border-radius:10px;border:1px solid #cfe8f3"><span>${unit}</span></label>`;
     return `<div id="miCalc" style="margin-top:10px;padding:8px 10px;border-radius:12px;background:#fff">
       <b>🧮 小算盤</b><div class="muted" style="font-size:12px">只在這裡算，不會存起來。</div>
       ${box('p', '本金', '元')}${box('r', '年利率', '%')}${box('y', '年數', '年')}
@@ -337,22 +337,22 @@
   function orderBody() {
     const Z = ordData.sets[ord.set], n = Z.items.length, full = ord.picked.length === n, ok = full && ord.picked.every((x, i) => x === i);
     if (ok) {
-      const row = x => `<div style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #d8d0c4">
-        <span style="flex:none;padding:2px 8px;border-radius:10px;background:#f3eadb;color:var(--c-nezumi-39);font-size:13px;font-weight:700">${esc(x.p)}</span>
+      const row = x => `<div style="display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #d8d4ce">
+        <span style="flex:none;padding:2px 8px;border-radius:10px;background:#f7f1e5;color:var(--c-nezumi-39);font-size:13px;font-weight:700">${esc(x.p)}</span>
         <div style="flex:1;min-width:0"><b>${esc(x.t)}</b><div>${ordTxt(x.e)}</div>${x.b === ord.b ? `<a class="tlink" href="javascript:void 0" onclick="mainBook('${x.b}',0,${x.c})">看第 ${x.c + 1} 張 →</a>` : `<div style="font-size:12px;color:var(--c-nezumi-39)">出自${ORD_BOOK[x.b]}第 ${x.c + 1} 張</div>`}</div></div>`;
       const more = ord.set !== 'mix' && OPEN.temple && OPEN.church ? `<button class="ghost" style="${ordBtn}" onclick="mainOrder('${ord.b}','mix')">再排一組：廟和教會一起</button>` : '';
       return `<div style="margin-top:6px"><b>排好了！</b>由早到晚是這樣：</div>${Z.items.map(row).join('')}
         ${Z.note ? `<div style="margin-top:8px">${esc(Z.note)}</div>` : ''}${more}
         <button class="ghost" style="${ordBtn}" onclick="mainOrder('${ord.b}','${ord.set}')">打散再排一次</button>`;
     }
-    const slot = (k) => { const i = ord.picked[k]; return i == null ? `<div style="${ordBtn};box-sizing:border-box;padding:10px 12px;border:1.5px dashed #c9bfae;border-radius:12px;color:#8a8278">${k + 1}.</div>`
+    const slot = (k) => { const i = ord.picked[k]; return i == null ? `<div style="${ordBtn};box-sizing:border-box;padding:10px 12px;border:1.5px dashed #d8d4ce;border-radius:12px;color:#8a8580">${k + 1}.</div>`
       : `<button class="ghost" style="${ordBtn}" aria-label="第 ${k + 1} 個：${esc(Z.items[i].e)}，點了拿回來" onclick="mainOrderPick(${i})">${k + 1}. ${ordTxt(Z.items[i].e)}</button>`; };
     const left = ord.pool.filter(i => ord.picked.indexOf(i) < 0);
     return `<div style="margin-top:4px">${ord.set === 'mix' ? '廟和教會的事放在一起。' : ''}照發生的先後，從最早的開始點。</div>
       <div class="muted" style="font-size:12px">想換的話，點上面排好的就能拿回來。</div>
       ${Array.from({ length: n }, (_, k) => slot(k)).join('')}
       ${left.length ? `<div class="muted" style="margin-top:10px">還沒排的</div>${left.map(i => `<button style="${ordBtn}" onclick="mainOrderPick(${i})">${ordTxt(Z.items[i].e)}</button>`).join('')}` : ''}
-      ${full ? '<div id="miOrderTry" role="status" style="margin-top:10px;padding:8px 10px;border-radius:12px;background:var(--c-kinari-95_13);color:#3d3833"><b style="white-space:nowrap;display:inline-block">💭 再想想看。</b><span style="white-space:nowrap;display:inline-block">也可以回去翻翻卡片。</span></div>' : ''}`;
+      ${full ? '<div id="miOrderTry" role="status" style="margin-top:10px;padding:8px 10px;border-radius:12px;background:var(--c-kinari-95_13);color:#2f2a26"><b style="white-space:nowrap;display:inline-block">💭 再想想看。</b><span style="white-space:nowrap;display:inline-block">也可以回去翻翻卡片。</span></div>' : ''}`;
   }
   function orderHtml() {
     const t = ord.set === 'mix' ? '🧩 排排看先後・廟和教會一起' : '🧩 排排看先後';
@@ -626,7 +626,7 @@
     const rows = W.items.map(x => {
       const d = DISHES.filter(y => y.id === x.dish)[0]; if (!d) return '';
       const have = (D.mats && D.mats.left && D.mats.left[x.dish]) || 0, can = have > 0 && x.price <= left && !wbBusy;
-      return `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #efe3cf;min-width:0"><span style="font-size:22px">${d.ic}</span>
+      return `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid #e9dcc4;min-width:0"><span style="font-size:22px">${d.ic}</span>
         <span style="flex:1;min-width:0;font-size:15px;line-height:1.3">${esc(d.n)}${have ? '<span class="muted" style="font-size:12px"> ×' + have + '</span>' : ''}<br><span class="muted" style="font-size:12px">平常 ${DISH_PRICE[x.dish]}</span></span>
         <b style="font-size:16px;white-space:nowrap">🪙 ${x.price}</b>
         ${have ? `<button class="ghost" style="min-height:44px;padding:0 14px;white-space:nowrap" ${can ? '' : 'disabled'} onclick="wbSell('${x.dish}')">賣一個</button>` : '<button disabled style="min-height:44px;padding:0 14px;white-space:nowrap;background:var(--c-kinari-95_13);color:#5f5a55;border:1px dashed #d8d4ce;border-radius:12px">手邊沒有</button>'}</div>`;
@@ -634,7 +634,7 @@
     const none = W.items.every(x => !((D.mats && D.mats.left && D.mats.left[x.dish]) || 0));
     const intro = wbLs('intro') ? '' : `<div class="speech" style="margin-top:6px;font-size:14px">每個星期一，阿嬤會換一張收購單。季節不一樣，大家想要的東西就不一樣；想要的人多，阿嬤就願意多付一點。<div style="margin-top:6px"><button class="ghost" style="min-height:44px" onclick="wbLs2('intro','1')">知道了</button></div></div>`;
     const say = wbSay ? `<div class="speech" style="margin-top:6px;font-size:14px">${esc(wbSay)}</div>` : none ? '<div class="speech" style="margin-top:6px;font-size:14px">這週單子上的料理，你手邊剛好沒有。沒關係，下週會換一張。</div>' : '';
-    return `<div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:#fbf3e4" id="wbBox"><div style="font-size:16px;font-weight:700">🍂 阿嬤的本週收購</div>
+    return `<div style="margin-top:10px;padding:10px 12px;border-radius:14px;background:#f7f1e5" id="wbBox"><div style="font-size:16px;font-weight:700">🍂 阿嬤的本週收購</div>
       <div class="muted" style="font-size:13px;margin-top:2px">${esc(W.say)}</div>${intro}${say}<div style="margin-top:6px">${rows}</div>
       <div class="muted" style="font-size:12px;margin-top:4px">${left > 0 ? '和平常一樣，賣料理一天能拿到的島幣有上限；今天還可以再拿到 🪙 ' + left + '。' : '和平常一樣，賣料理一天能拿到的島幣有上限；今天的已經到了，明天會恢復。'}</div></div>`;   // 文案 250 追記定稿
   }
@@ -818,7 +818,7 @@
     }
     const greet = met('port') ? '' : `<div class="card" id="miHello">${keeperCard('port')}
       <div class="row" style="margin-top:8px"><button class="grow" onclick="mainInfo('place','port',1);document.getElementById('miHello').remove()">好</button></div></div>`;
-    const body = use3D() ? `<div id="mi3d" style="height:min(66vh,560px);border-radius:24px;overflow:hidden;background:${env.phase === 'night' ? '#1b2440' : '#cfe8f3'};position:relative">
+    const body = use3D() ? `<div id="mi3d" style="height:min(66vh,560px);border-radius:24px;overflow:hidden;background:${env.phase === 'night' ? '#1f2f4f' : '#cfe8f3'};position:relative">
         <div class="loading" style="padding-top:120px">☁️ 主島從雲裡浮出來…</div></div>
         <div style="margin-top:8px">${isleList().filter(x => x.open !== false).map(x => `<button class="ghost" style="margin:4px 4px 0 0" onclick="mainFocus('${x.key}')">🏝️ ${esc(x.name)}</button>`).join('')}</div>`
       : `<div class="card"><h3>🏛️ 主島上的地方</h3>${Object.keys(KEEPER).map(k => `<button class="ghost" style="margin:4px 4px 0 0" onclick="mainInfo('place','${k}')">${KEEPER[k].ic ? KEEPER[k].ic + ' ' : ''}${KEEPER[k].place}${OPEN[k] ? '' : '（準備中）'}</button>`).join('')}

@@ -11,17 +11,17 @@
   const P1C = {
     black_0: 0x000000,
     cream_96_2: 0xfff3c4,
-    gray_light_80_2: 0xcfc6b4,
-    hinoki_60_3: 0xb08a5a,
+    gray_light_80_2: 0xd8d4ce,
+    hinoki_60_3: 0xc9a273,
     hinoki_71_4: 0xc9a98a,
-    hinoki_77: 0xd9b88f,
-    hinoki_77_2: 0xd9b98a,
-    kinari_95_11: 0xf6f1e4,
+    hinoki_77: 0xc9a273,
+    hinoki_77_2: 0xc9a273,
+    kinari_95_11: 0xf7f1e5,
     kinari_95_6: 0xf6efe6,
     kinari_96_3: 0xfff2dd,
     kon_16: 0x2a2440,
-    kon_21: 0x223060,
-    umi_88: 0xaee3ff,
+    kon_21: 0x1f2f4f,
+    umi_88: 0xcfe8f3,
     white_100: 0xffffff
   };
   // 紫色的烏龜：🐢 先畫在另一張畫布，把綠色轉成紫色再貼上（和 CSS 的 hue-rotate(185deg) saturate(1.4) 一樣）
@@ -78,10 +78,10 @@
     const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N;
     const g = cv.getContext('2d'), tex = new THREE.CanvasTexture(cv);
     const base = () => { g.clearRect(0, 0, N, N); g.fillStyle = '#fff'; g.beginPath(); g.arc(N / 2, N / 2, N / 2 - 6, 0, Math.PI * 2); g.fill();
-      g.lineWidth = 10; g.strokeStyle = '#741b47'; g.stroke(); };
+      g.lineWidth = 10; g.strokeStyle = '#5b3a6b'; g.stroke(); };
     base();
     g.font = `${N * 0.6}px ${EMOJI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    if (!/\p{Extended_Pictographic}/u.test(emoji || '🙂')) g.fillStyle = '#5a4636';   // AVATAR_LD_v1：插畫代號認不得時畫名字首字
+    if (!/\p{Extended_Pictographic}/u.test(emoji || '🙂')) g.fillStyle = '#4a3322';   // AVATAR_LD_v1：插畫代號認不得時畫名字首字
     drawEmoji(g, emoji || '🙂', N / 2, N / 2 + 10);
     if (imgSrc) {
       const im = new Image();
@@ -119,12 +119,12 @@
   function build(o) {
     if (content) { scene.remove(content); disposeAll(content); }   // 換房間：上一間還給 GPU
     content = new THREE.Group(); scene.add(content);
-    const wallC = new THREE.Color(o.wall || '#fdf6ec'), accent = new THREE.Color(o.accent || '#741b47');
+    const wallC = new THREE.Color(o.wall || '#f7f1e5'), accent = new THREE.Color(o.accent || '#5b3a6b');
     // 地板（木頭條紋）、兩面牆、踢腳板
     const floor = new THREE.Group();
-    const FL = o.style === 'bed' ? [0xeedfc4, 0xe3d0ae] : [0xcfa979, P1C.hinoki_77];   // 臥室：淺色木頭
+    const FL = o.style === 'bed' ? [0xe9dcc4, 0xe9dcc4] : [0xc9a273, P1C.hinoki_77];   // 臥室：淺色木頭
     if (o.style === 'wa') {   // 和室：8 畳祝儀敷き（四個角不交在同一點），一張 4×2；底下深綠的一片當邊條；長押沿兩面牆。全部合成一個網格（美術 10/29）
-      const B = [[8, 0.1, 8, 0, -0.07, 0, 0x4f5a3a]];
+      const B = [[8, 0.1, 8, 0, -0.07, 0, 0x2f5a3a]];
       [[0, 0, 1], [2, 0, 1], [0, 1, 0], [1, 1, 1], [3, 1, 0], [1, 2, 1], [0, 3, 1], [2, 3, 1]].forEach(([x, z, h], i) => {
         const c = i % 2 ? 0xb8b77a : 0xc4c286;
         B.push(h ? [3.98, 0.12, 1.9, -4 + 2 * x + 2, -0.04, -4 + 2 * z + 1, c] : [1.9, 0.12, 3.98, -4 + 2 * x + 1, -0.04, -4 + 2 * z + 2, c]); });
@@ -150,7 +150,7 @@
       const fr = std(P1C.white_100), ring = new THREE.Mesh(new THREE.TorusGeometry(0.88, 0.07, 6, 28), fr); ring.position.z = 0.04; win.add(ring);
       const bar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.7, 0.1), fr); bar.position.z = 0.04; win.add(bar);
     } else {
-    const glass = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.5), new THREE.MeshBasicMaterial({ color: o.style === 'wa' ? (o.night ? 0xead09a : P1C.kinari_95_11) : o.night ? P1C.kon_21 : P1C.umi_88 }));   // 和室：紙門（和紙白、淺木格子），晚上透出暖光
+    const glass = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.5), new THREE.MeshBasicMaterial({ color: o.style === 'wa' ? (o.night ? 0xfff1c2 : P1C.kinari_95_11) : o.night ? P1C.kon_21 : P1C.umi_88 }));   // 和室：紙門（和紙白、淺木格子），晚上透出暖光
     const fr = std(o.style === 'wa' ? P1C.hinoki_60_3 : P1C.white_100);
     (o.style === 'wa' ? [[0, 0.8, 2.2, 0.12], [0, -0.8, 2.2, 0.12], [-1.05, 0, 0.12, 1.7], [1.05, 0, 0.12, 1.7], [-0.5, 0, 0.05, 1.6], [0, 0, 0.05, 1.6], [0.5, 0, 0.05, 1.6], [0, -0.4, 2, 0.05], [0, 0.05, 2, 0.05], [0, 0.45, 2, 0.05]]
       : [[0, 0.8, 2.2, 0.12], [0, -0.8, 2.2, 0.12], [-1.05, 0, 0.12, 1.7], [1.05, 0, 0.12, 1.7], [0, 0, 0.06, 1.6], [0, 0, 2, 0.06]]).forEach(f => {
@@ -167,7 +167,7 @@
     if (o.style === 'bed') {   // 二樓：左邊一面淺杉木色的斜屋頂＋3 根椽木，合成一個網格（美術 10/29：縮小、改淺色）；在牆的上面，不擋掛點
       const A = 0.9, L = 1.5, at = (u, v) => [-4 + Math.sin(A) * u + Math.cos(A) * v, 4.6 + Math.cos(A) * u - Math.sin(A) * v];   // u 沿斜面往上、v 往房間裡
       const [px, py] = at(L / 2, 0.08), R = [[0.1, L, 8.1, px, py, 0, P1C.hinoki_77_2, -A]];   // 往房間裡收一點，不伸出牆外（美術複審）
-      [-2.7, 0, 2.7].forEach(z => { const [x, y] = at(L / 2, 0.18); R.push([0.12, L, 0.14, x, y, z, 0xb8955f, -A]); });
+      [-2.7, 0, 2.7].forEach(z => { const [x, y] = at(L / 2, 0.18); R.push([0.12, L, 0.14, x, y, z, 0xc9a273, -A]); });
       content.add(new THREE.Mesh(mergeBoxes(R), std(P1C.white_100, { vertexColors: true }))); }
 
     const items = o.items || [];

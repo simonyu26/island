@@ -69,7 +69,7 @@
     (o.bands || []).forEach(b => { s += `<rect x="${L}" y="${y(b[1])}" width="${W - L - R}" height="${y(b[0]) - y(b[1])}" fill="${b[2]}"/>`; });
     if (o.ref) s += `<rect x="${L}" y="${y(o.ref[1])}" width="${W - L - R}" height="${y(o.ref[0]) - y(o.ref[1])}" fill="var(--ok-bg,#e5efe0)"/>`;
     for (let v = o.lo; v <= o.hi; v += o.step) {
-      if (!o.bands) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line,#e4dccf)"/>`;
+      if (!o.bands) s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line,#d8d4ce)"/>`;
       s += `<text x="${L - 4}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="var(--muted)">${v}</text>`;
     }
     if (o.ref) o.ref.forEach(v => { s += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--ok,#2f5a3a)"/>`; });
@@ -132,14 +132,14 @@
 @media (max-width:360px){.slp-q{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}}
 .slp-kv{display:flex;justify-content:space-between;margin-top:4px}
 .slp-pill{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:6px}
-.slp-r{color:var(--warn,#a8352a);background:var(--warn-bg,#f8e3de)}.slp-y{color:var(--note,#8a5a2c);background:var(--note-bg,#fff1c2)}.slp-g{color:var(--ok,#2f5a3a);background:var(--ok-bg,#e5efe0)}.slp-n{color:var(--muted)}
+.slp-r{color:var(--warn,#a33a2a);background:var(--warn-bg,#f8e3de)}.slp-y{color:var(--note,#8a5a2c);background:var(--note-bg,#fff1c2)}.slp-g{color:var(--ok,#2f5a3a);background:var(--ok-bg,#e5efe0)}.slp-n{color:var(--muted)}
 .slp-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin-top:6px;align-items:center}
 .slp-time{width:100%;height:44px}
 .slp-chart{max-width:100%;height:auto}
 .slp-full .slp-chart{width:100%}   /* 美術 12/10：390 寬圖要撐滿卡片 */
 @media (max-width:360px){.slp-full .slp-time{padding:0 6px;font-size:15px}.slp-full .slp-btns{flex-direction:column}}   /* 美術 12/10：320 寬 AM 不被圖示擠切、兩顆鈕各佔一列 */
 .slp-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;margin-top:12px;padding:6px 12px;border-radius:12px;background:var(--washi,#fffdf8);color:var(--ink);border:1px solid var(--line-strong,#5f5a55);text-align:left;font:inherit}
-.slp-tr{flex:0 0 44px;height:26px;border-radius:13px;background:var(--line,#e4dccf);border:1px solid var(--line-strong,#5f5a55);box-sizing:border-box;position:relative}.slp-tr::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--washi,#fffdf8);border:1px solid var(--line-strong,#5f5a55);box-sizing:border-box}
+.slp-tr{flex:0 0 44px;height:26px;border-radius:13px;background:var(--line,#d8d4ce);border:1px solid var(--line-strong,#5f5a55);box-sizing:border-box;position:relative}.slp-tr::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--washi,#fffdf8);border:1px solid var(--line-strong,#5f5a55);box-sizing:border-box}
 .slp-sw[aria-checked=true] .slp-tr{background:var(--plum);border-color:var(--plum)}.slp-sw[aria-checked=true] .slp-tr::after{left:20px;border-color:var(--plum)}
 .rng .slp-ch{flex:1;padding:0 2px;min-width:0;font-size:14px}.rng .slp-ch.on::before{content:none}   /* BODY_B_v1：單選區間鈕，選到的不加 ✓（320 寬放得下四顆） */
 .rng-dt{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;margin-top:8px}.rng-dt span{font-size:14px}.rng-dt input{width:100%;height:44px;font-size:15px}`;
@@ -315,7 +315,7 @@ ${metric === 'hrs' && p7 != null ? `<div class="slp-kv"><span>再前 7 天平均
     const num = (k, f, v) => `<input inputmode="decimal" style="width:64px" value="${v}" onchange="SleepMod.cfgSet('${k}','${f}',this.value)">`;
     const pill = lv => `<span class="slp-pill slp-${lv}">${LV[lv]}</span>`;
     return `<div class="card"><h3 class="tf">⚙️ 要留意的門檻</h3>
-<div class="slp-sub" style="background:var(--info-bg,#e3ecf5);color:var(--info,#2b4a6f);border-left:4px solid var(--info,#2b4a6f);border-radius:8px;font-size:13px">ℹ️ 「要留意」的分數越低越好：每一項「沒到」加 1，「要留意」加 0.5，有一項「達到」就減 0.5。只拿來看自己的變化，不跟任何人比。</div>
+<div class="slp-sub" style="background:var(--info-bg,#cfe8f3);color:var(--info,#2b4a6f);border-left:4px solid var(--info,#2b4a6f);border-radius:8px;font-size:13px">ℹ️ 「要留意」的分數越低越好：每一項「沒到」加 1，「要留意」加 0.5，有一項「達到」就減 0.5。只拿來看自己的變化，不跟任何人比。</div>
 <label>建議睡眠時數（美國睡眠醫學會的建議）</label><div class="slp-chips">${[['teen', '青少年 8～10 小時'], ['adult', '成人 7 小時以上']].map(([k, t]) => `<button class="slp-ch${c.band === k ? ' on' : ''}" style="flex:1" onclick="SleepMod.cfgSet('','band','${k}')">${t}</button>`).join('')}</div>
 ${ck('bed', '上床時間')}<div>${pill('r')}晚於 <input type="time" style="width:110px" value="${it.bed.red}" onchange="SleepMod.cfgSet('bed','red',this.value)"></div>
 ${ck('hrs', '睡眠時數')}<div>${pill('r')}少於 ${num('hrs', 'red', it.hrs.red)} 小時</div><div style="margin-top:6px">${pill('y')}${it.hrs.red} ～ ${it.hrs.green} 小時</div><div style="margin-top:6px">${pill('g')}${num('hrs', 'green', it.hrs.green)} 小時以上</div>
