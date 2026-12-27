@@ -115,6 +115,78 @@
     m.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); m.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); m.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
     return m;
   }
+  // ROOM_BONUS_v1 房間風格加成（美術 12/22 樣稿、工程顧問 12/16／12/22 條件）：只在窗戶上加一層「窗外」，每種 +1 dc；和風隨月份換花色，同一組 Points 不重建
+  let bonusPts = null;
+  const BONUS_SEASON = m => m >= 3 && m <= 5 ? 0 : m >= 6 && m <= 8 ? 1 : m >= 9 && m <= 11 ? 2 : 3;   // 櫻花、青楓、紅葉、小雪
+  function bonusPetal(season) {
+    const pc = document.createElement('canvas'); pc.width = pc.height = 64; const q = pc.getContext('2d'); q.translate(32, 32);
+    if (season === 3) { q.fillStyle = '#fffdf8'; q.beginPath(); q.arc(0, 0, 16, 0, 7); q.fill(); q.lineWidth = 2; q.strokeStyle = 'rgba(95,90,85,.35)'; q.stroke(); return pc; }   // 小雪：白色加 2px 鼠色 35% 外圈（美術 12/22）
+    if (season === 0) { q.rotate(0.5); q.fillStyle = '#f2c6cf'; q.beginPath(); q.moveTo(0, -26); q.bezierCurveTo(22, -18, 20, 14, 0, 26); q.bezierCurveTo(-20, 14, -22, -18, 0, -26); q.fill();
+      q.fillStyle = '#fffdf8'; q.beginPath(); q.moveTo(0, -26); q.lineTo(5, -14); q.lineTo(-5, -14); q.fill(); return pc; }
+    q.fillStyle = season === 1 ? '#6fb36a' : '#c8452d';   // 青楓／紅葉：五裂的楓葉
+    q.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 11 : 27; q.lineTo(Math.cos(a) * r, Math.sin(a) * r); } q.closePath(); q.fill();
+    if (season === 2) { q.fillStyle = '#d9a03a'; q.beginPath(); q.arc(0, 2, 6, 0, 7); q.fill(); }
+    return pc;
+  }
+  function addBonus(win, o) {
+    bonusPts = null;
+    const st = o.bonus, wa = o.style === 'wa';
+    const cv = document.createElement('canvas'); cv.width = 512; cv.height = 384; const g = cv.getContext('2d');
+    const plane = z => { const x = new THREE.CanvasTexture(cv); if (THREE.sRGBEncoding) x.encoding = THREE.sRGBEncoding;
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 1.5), new THREE.MeshBasicMaterial({ map: x, transparent: true, depthWrite: false })); m.position.z = z; win.add(m); };
+    if (st === 'wa' && wa) {   // 和室紙門看不到窗外：枝影映在紙門上（不動）
+      g.strokeStyle = o.night ? 'rgba(91,58,107,.65)' : 'rgba(95,90,85,.6)'; g.fillStyle = g.strokeStyle; g.lineCap = 'round';
+      g.lineWidth = 10; g.beginPath(); g.moveTo(520, 40); g.quadraticCurveTo(380, 60, 300, 130); g.stroke();
+      g.lineWidth = 6; g.beginPath(); g.moveTo(420, 60); g.quadraticCurveTo(390, 120, 330, 170); g.moveTo(330, 115); g.quadraticCurveTo(260, 120, 220, 160); g.stroke();
+      [[300, 130], [330, 170], [220, 160], [360, 90], [260, 140], [400, 110], [245, 185], [350, 140]].forEach(([x, y], i) => { for (let k = 0; k < 5; k++) { const a = k * 1.2566 + i; g.beginPath(); g.arc(x + Math.cos(a) * 9, y + Math.sin(a) * 9, 7, 0, 7); g.fill(); } });
+      return plane(0.012);
+    }
+    if (st === 'wa') {   // 24 片：2/3 在窗外，1/3 飄進窗邊（不低於家具頂、到了就淡出）
+      const season = BONUS_SEASON(o.month || 4), N = 24, pos = new Float32Array(N * 3), al = new Float32Array(N), sp = []; let s = 7;
+      const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+      for (let i = 0; i < N; i++) { const inR = i % 3 === 0;
+        pos[i * 3] = -0.95 + rnd() * 1.9; pos[i * 3 + 1] = -0.7 + rnd() * 1.4; pos[i * 3 + 2] = inR ? 0.2 + rnd() * 0.9 : 0.03 + rnd() * 0.06; al[i] = 1;
+        sp.push({ inR, x0: pos[i * 3], ph: rnd() * 6.28 }); }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('alpha', new THREE.BufferAttribute(al, 1));
+      const mat = new THREE.PointsMaterial({ size: season === 3 ? 0.18 : 0.34, map: new THREE.CanvasTexture(bonusPetal(season)), transparent: true, alphaTest: 0.3, depthWrite: false, color: o.night ? 0xd8c4d8 : 0xffffff });
+      mat.onBeforeCompile = sh => { sh.vertexShader = 'attribute float alpha;\nvarying float vAl;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvAl = alpha;');
+        sh.fragmentShader = 'varying float vAl;\n' + sh.fragmentShader.replace('#include <alphatest_fragment>', 'diffuseColor.a *= vAl;\n#include <alphatest_fragment>'); };
+      const pt = new THREE.Points(geo, mat); win.add(pt); bonusPts = { pt, sp };
+      return;
+    }
+    if (st === 'tw') {   // 鐵窗花＋窗台三盆小盆栽（靜態）
+      const iron = o.night ? '#2f2a26' : '#4a4f5a'; g.strokeStyle = iron; g.lineWidth = 5; g.strokeRect(14, 14, 484, 356);
+      for (let x = 14; x <= 498; x += 60.5) { g.beginPath(); g.moveTo(x, 14); g.lineTo(x, 370); g.stroke(); }
+      g.lineWidth = 4; [120, 250].forEach(y => { g.beginPath(); g.moveTo(14, y); g.lineTo(498, y); g.stroke(); });
+      for (let x = 44; x < 498; x += 60.5) { g.beginPath(); g.arc(x, 185, 20, 0, 7); g.stroke(); g.beginPath(); g.moveTo(x, 160); g.lineTo(x + 24, 185); g.lineTo(x, 210); g.lineTo(x - 24, 185); g.closePath(); g.stroke(); }
+      for (let x = 44; x < 498; x += 60.5) { g.beginPath(); g.moveTo(x - 28, 67); g.quadraticCurveTo(x, 30, x + 28, 67); g.stroke(); }
+      [[90, '#b5603a', '#4f7a3e'], [256, '#d9a03a', '#6fb36a'], [420, '#b5603a', '#8cc56c']].forEach(([x, pc, lc]) => { g.fillStyle = lc; [[-16, -30], [0, -44], [16, -30], [-6, -22], [8, -24]].forEach(([dx, dy]) => { g.beginPath(); g.ellipse(x + dx, 360 + dy, 12, 20, dx / 30, 0, 7); g.fill(); });
+        g.fillStyle = pc; g.beginPath(); g.moveTo(x - 24, 342); g.lineTo(x + 24, 342); g.lineTo(x + 18, 378); g.lineTo(x - 18, 378); g.closePath(); g.fill(); });
+      return plane(0.02);
+    }
+    if (st === 'sea') {   // 海平線、波光、海鷗；晚上換月光的路
+      g.fillStyle = o.night ? '#1f2f4f' : '#3f7fa8'; g.fillRect(0, 230, 512, 154); g.fillStyle = o.night ? '#2b4a6f' : '#6fb4d8'; g.fillRect(0, 226, 512, 10);
+      g.strokeStyle = o.night ? 'rgba(255,241,194,.85)' : 'rgba(255,253,248,.9)'; g.lineCap = 'round';
+      (o.night ? [[384, 250, 30], [378, 270, 40], [390, 292, 50], [380, 318, 58], [388, 346, 66]] : [[90, 262, 26], [200, 250, 18], [330, 280, 30], [420, 256, 20], [150, 310, 34], [380, 330, 28], [260, 352, 40]])
+        .forEach(([x, y, w]) => { g.lineWidth = o.night ? 5 : 4; g.beginPath(); g.moveTo(x - w / 2, y); g.lineTo(x + w / 2, y); g.stroke(); });
+      g.strokeStyle = o.night ? '#ece4f0' : '#2f2a26'; g.lineWidth = 5;
+      [[150, 110, 1], [230, 80, 0.7]].forEach(([x, y, k]) => { g.beginPath(); g.moveTo(x - 26 * k, y); g.quadraticCurveTo(x - 12 * k, y - 16 * k, x, y); g.quadraticCurveTo(x + 12 * k, y - 16 * k, x + 26 * k, y); g.stroke(); });
+      return plane(0.02);
+    }
+  }
+  function stepBonus(dt) {   // 窗外：從上往下慢慢落、左右輕擺；窗內那 1/3 在 y>1.2（窗的本地 -1.2）以前淡出。降級 1 級起關窗內，2 級起不動
+    if (!bonusPts) return;
+    const lv = window.FpsGuard ? FpsGuard.level() : 0, P = bonusPts.pt.geometry.attributes.position, A = bonusPts.pt.geometry.attributes.alpha;
+    bonusPts.sp.forEach((p, i) => {
+      if (p.inR && lv >= 1) { A.array[i] = 0; return; }
+      if (dt > 0 && lv < 2) {
+        let y = P.array[i * 3 + 1] - dt * 0.19; const lo = p.inR ? -1.15 : -0.72, hi = 0.72;
+        if (y < lo) y = hi; P.array[i * 3 + 1] = y; p.ph += dt * 0.8; P.array[i * 3] = Math.max(-0.95, Math.min(0.95, p.x0 + Math.sin(p.ph) * 0.1));
+        A.array[i] = Math.min(1, (hi - y) / 0.15, (y - lo) / 0.25);
+      } else if (A.array[i] === 0) A.array[i] = 1;   // 從降級回來：窗內那幾片再出現
+    });
+    P.needsUpdate = true; A.needsUpdate = true;
+  }
   function disposeAll(g) { g.traverse(m => { if (m.geometry) m.geometry.dispose(); [].concat(m.material || []).forEach(x => { if (x.map) x.map.dispose(); x.dispose(); }); }); }
   function build(o) {
     if (content) { scene.remove(content); disposeAll(content); }   // 換房間：上一間還給 GPU
@@ -160,6 +232,7 @@
     }
     win.rotation.y = Math.PI / 2; win.position.set(-3.95, 2.4, -0.4);
     if (o.night && o.style !== 'wa') { const moon = new THREE.Mesh(new THREE.CircleGeometry(0.22, 20), new THREE.MeshBasicMaterial({ color: P1C.cream_96_2 })); moon.position.set(0.5, 0.35, 0.02); win.add(moon); }
+    if (o.bonus && o.style !== 'bed') addBonus(win, o); else bonusPts = null;   // ROOM_BONUS_v1
     content.add(win);
     // 小地毯
     const rug = new THREE.Mesh(new THREE.CircleGeometry(1.9, 40), std(accent.clone().lerp(new THREE.Color(P1C.white_100), 0.65)));
@@ -217,6 +290,7 @@
     const dt = CALM ? 0 : Math.min(clock.getDelta(), 0.1); t += dt;
     if (dimA && lit) { const k = dimA.ms ? Math.min(1, (performance.now() - dimA.s) / dimA.ms) : 1; lamp.intensity = lit.l + (0.05 - lit.l) * k; hemi.intensity = lit.h * (1 - 0.4 * k); if (k >= 1) dimA = null; }   /* GOODNIGHT_v1 */
     if (visitorSp) visitorSp.position.y = 0.95 + Math.abs(Math.sin(t * 2.2)) * 0.18;
+    stepBonus(dt);   // ROOM_BONUS_v1：減少動態效果時 dt=0，不飄
     controls.update(); renderer.render(scene, camera);
     if (guard) guard.frame();
     requestAnimationFrame(loop);
