@@ -853,9 +853,10 @@
         <div style="margin-top:8px">${isleList().filter(x => x.open !== false).map(x => `<button class="ghost" style="margin:4px 4px 0 0" onclick="mainFocus('${x.key}')">🏝️ ${esc(x.name)}</button>`).join('')}</div>`
       : `<div class="card"><h3>🏛️ 主島上的地方</h3>${Object.keys(KEEPER).map(k => `<button class="ghost" style="margin:4px 4px 0 0" onclick="mainInfo('place','${k}')">${KEEPER[k].ic ? KEEPER[k].ic + ' ' : ''}${KEEPER[k].place}${OPEN[k] ? '' : '（準備中）'}</button>`).join('')}
         <h3 style="margin-top:12px">🏝️ 列島</h3>${isleList().map(x => `<button class="ghost" style="margin:4px 4px 0 0" onclick="mainInfo('isle','${x.key}')">${esc(x.name)}${x.sub ? '（' + esc(x.sub) + '）' : ''}</button>`).join('')}</div>`;
+    const toggle = typeof BETA3D !== 'undefined' && BETA3D ? `<div class="row" style="margin-bottom:10px"><button class="${use3D() ? '' : 'ghost'}" onclick="local.set('islandView','3d'); render()">🏝️ 3D 小島</button><button class="${use3D() ? 'ghost' : ''}" onclick="local.set('islandView','list'); render()">📋 清單</button></div>` : '';   // MAINISLE_TOGGLE_v1：和個人島首頁同一組（islandView 兩邊共用）
     return `<div class="card"><div class="row"><h2 class="grow" style="margin:0">⛰️ 核心主島</h2><button class="ghost" onclick="mainSail('${myIsle()}')">🎈 ${backLabel()}</button></div>
       <div class="muted">浮在列島中間的天上，從這裡的飛船碼頭可以飛去每座島。</div></div>
-      ${greet}${body}<div class="card" id="miInfo" style="margin-top:12px">${infoHtml()}</div>`;
+      ${greet}${toggle}${body}<div class="card" id="miInfo" style="margin-top:12px">${infoHtml()}</div>`;
   }
   async function after() {
     const el = document.getElementById('mi3d'); if (!el || !isles) return;
