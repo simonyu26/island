@@ -761,13 +761,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.90';
+const APP_VERSION = '2.52.91';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
-  { v: '2.52.90', date: '2026-12-27', fam: true, guide: ['島民的訊息和每日新聞'], items: ['🌍 飛船碼頭的「今天的世界遺產」又多了 30 處地點：從台灣的大屯火山群、水金九，到世界各地的古蹟、近代建築和自然奇景。台灣的地點是文化部選出的世界遺產潛力點，還不在正式名錄上。'] },
+  { v: '2.52.91', date: '2026-12-27', guide: ['我的家'], items: ['🪟 我的家：同一間房擺了 5 件以上同一種風格的家具，窗外會有一點小變化。和風的窗外會隨季節飄著櫻花、青楓、紅葉或小雪；台灣味的多了鐵窗花和小盆栽；海邊風的看得到海。第一次出現時，房間下面會有一行小字告訴你。'] }, { v: '2.52.90', date: '2026-12-27', fam: true, guide: ['島民的訊息和每日新聞'], items: ['🌍 飛船碼頭的「今天的世界遺產」又多了 30 處地點：從台灣的大屯火山群、水金九，到世界各地的古蹟、近代建築和自然奇景。台灣的地點是文化部選出的世界遺產潛力點，還不在正式名錄上。'] },
   { v: '2.52.89', date: '2026-12-27', fam: true, guide: ['島民的訊息和每日新聞'], items: ['🎵 音樂廳的「今天的音樂」又多了 30 則：有歌、有詩詞、有樂器，也有和聲音有關的小知識。'] },
   { v: '2.52.88', date: '2026-12-26', fam: true, guide: ['日文文法巷'], items: ['🧱 家人自己的島：日文文法巷多了 N2 的文法卡，共 120 項，用卡片下面的按鈕可以在 N1 和 N2 之間換。'] },
   { v: '2.52.87', date: '2026-12-26', guide: ['巷口的助教', '燈塔（錯題的漂流瓶）'], items: ['🧪 魏老的理化課，第 1～4 講蓋完章以後，下面多了「想再試兩題嗎？」：兩題同一個觀念的原題，答完會看到解說。答錯的題可以放進漂流瓶：會算一題當天的挑戰題，過幾天漂回來，爸爸用讀數工具看得到。沒放的題不會記下來。'] },
@@ -4291,6 +4291,13 @@ function visitor() {
 
 // 房間：網頁 App 版用 3D，Apps Script 版或手機開不了 3D 時用平面圖
 let roomOpts = null;
+// ROOM_BONUS_v1 房間風格加成：這間房同風格家具 ≥5 件，窗外有一種小變化（件數最多者；同數 和 > 台灣味 > 海邊風）。純視覺，不記任何東西
+const ROOM_BONUS_N = 5;
+function roomBonusOf(fs) { const c = { wa: 0, tw: 0, sea: 0 }; fs.forEach(f => { if (f && c[f.st] != null) c[f.st]++; }); const k = ['wa', 'tw', 'sea'].reduce((a, x) => c[x] > c[a] ? x : a, 'wa'); return c[k] >= ROOM_BONUS_N ? k : null; }
+function roomBonusLine(o) { if (!o || !o.bonus) return ''; const m = o.month || 4, sea = ['飄著櫻花', '飄著青楓葉', '飄著紅葉', '下著小雪'][m >= 3 && m <= 5 ? 0 : m >= 6 && m <= 8 ? 1 : m >= 9 && m <= 11 ? 2 : 3];
+  const t = '這間房的' + (o.bonus === 'wa' ? (o.style === 'wa' ? '和の家具夠多了，紙門上映著櫻花的枝影。' : `和の家具夠多了，窗外${sea}。`) : o.bonus === 'tw' ? '台灣味家具夠多了，窗外多了鐵窗花和小盆栽。' : '海邊風家具夠多了，窗外看得到海。');   // 文案 392
+  const k = 'roomBonusSeen', seen = String(local.get(k) || '').split(','), id = o.bonus + (o.style === 'wa' ? 'S' : ''), now = window.__rbNow = window.__rbNow || {}; if (seen.includes(id) && !now[id]) return ''; if (!now[id]) { now[id] = 1; local.set(k, seen.concat(id).filter(Boolean).join(',')); }
+  return `<div class="muted" style="font-size:13px;margin-top:6px">${t}</div>`; }   // 第一次出現才說（這次開 App 期間都留著，之後不再出現）
 function use3DRoom() { return BETA3D && local.get('islandRoomView') !== '2d'; }
 function roomHtml(who, guest) {
   const fs = shownFor(who).map(furnOf).filter(Boolean), wall = wallFor(who);
@@ -4299,12 +4306,13 @@ function roomHtml(who, guest) {
     items: roomItems(who), visitor: g && { emoji: isLd(g.emoji) ? (Array.from(String(g.name || ''))[0] || '🙂') : g.emoji, img: imgOf(guest) || ldSrc(g.emoji) || null } };
   if (isMe(who) && g) { const u = floorCells(who).used, vc = VISITOR_ORDER.find(x => !u[x]); if (vc != null) roomOpts.visitorCell = vc; }
   if (ROOM_STYLE[who]) roomOpts.style = ROOM_STYLE[who];
+  { const b = roomBonusOf(fs); if (b && roomOpts.style !== 'bed') { roomOpts.bonus = b; roomOpts.month = +String(S.today).slice(5, 7) || 4; } }   // ROOM_BONUS_v1
   const toggle = BETA3D ? `<div class="row" style="margin-bottom:8px">
       <button class="${use3DRoom() ? '' : 'ghost'}" style="padding:6px 12px" onclick="local.set('islandRoomView','3d');render()">🛋️ 3D 房間</button>
       <button class="${use3DRoom() ? 'ghost' : ''}" style="padding:6px 12px" onclick="local.set('islandRoomView','2d');render()">🖼️ 平面</button></div>` : '';
   if (use3DRoom()) return toggle + `<div id="r3d" style="height:min(56vh,400px);border-radius:14px;overflow:hidden;background:${env.phase === 'night' ? '#1f2f4f' : '#f6efe6'}">
       <div class="loading" style="padding-top:120px">🛋️ 開門中…</div></div>
-    <div class="muted" style="margin-top:6px">👆 用手指拖曳可以轉動房間，兩指可以拉近。</div>`;
+    ${roomBonusLine(roomOpts)}<div class="muted" style="margin-top:6px">👆 用手指拖曳可以轉動房間，兩指可以拉近。</div>`;
   const fcs = isMe(who) ? floorCells(who).cells : {};
   const zone = z => fs.filter(f => (f.z || 'floor') === z).sort((a, b) => z === 'floor' ? (fcs[a.id] || 0) - (fcs[b.id] || 0) : 0);
   const put = list => list.map(f => `<div class="slot"><span>${f.ic}</span><small>${esc(f.name)}</small></div>`).join('');
