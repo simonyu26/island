@@ -408,6 +408,9 @@
   .wx-bar { position: relative; flex: 1; height: 6px; border-radius: 3px; background: var(--c-kinari-95_13); } .wx-bar i { position: absolute; top: 0; bottom: 0; border-radius: 3px; background: linear-gradient(90deg, var(--c-sora-70_2), var(--c-yamabuki-70)); }
   .wx-note { background: var(--c-kinari-95_13); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 12px; }
   .wx-src { font-size: 12px; color: var(--muted); margin-top: 12px; text-align: center; }
+  /* WX_TWO_SRC_v1 */ .wx-dy.om { border-top: 0; padding-top: 0; color: var(--muted); } .wx-dy.om .sr { grid-column: 1 / 4; font-size: 13px; white-space: nowrap; }
+  .wx-omb { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 48px; margin-top: 10px; padding: 8px 14px; text-align: left; } .wx-omb .ar { flex: none; margin-left: 8px; } button.ghost.wx-omb { background: #fff; border: 1px solid var(--plum-light); } .wx-omb:focus { outline: none; } .wx-omb:focus-visible { outline: 2px solid var(--plum); outline-offset: 2px; } .wx-dy .p { display: flex; justify-content: flex-end; align-items: center; gap: 2px; white-space: nowrap; } .wx-dy .p .pv { display: inline-block; min-width: 4.6ch; text-align: right; } .wx-dy.om b { font-weight: 400; }
+  .wx-omnote { font-size: 13px; color: var(--muted); margin-top: 6px; } .wx-omsrc { font-size: 12px; color: var(--muted); margin-top: 6px; } .wx-omsrc a { color: var(--c-ai-45); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .wx-src a { color: var(--c-ai-45); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
   /* AIR_PM25_v1：PM2.5 色塊與天氣卡裡的空氣（環境部分級的顏色，加深一階；等級一律也寫字或數字，不只靠顏色） */
   .wx-pm { display: inline-block; padding: 0 7px; border-radius: 9px; font-size: 12px; font-weight: 700; line-height: 18px; color: var(--ink); }
@@ -761,12 +764,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.93';
+const APP_VERSION = '2.52.94';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.94', date: '2026-12-29', fam: true, guide: ['3D 小島和成長回放', '每天的招呼'], items: ['🌦️ 天氣卡的「這一週」下面多了「也看 Open-Meteo 的預報」：打開後，每一天會多一行 Open-Meteo 的高低溫和降雨機率，可以和中央氣象署的預報並排看。'] },
   { v: '2.52.93', date: '2026-12-28', guide: ['運動計時', '經驗值怎麼算'], items: ['⭐ 計畫格點「完成」有 10 點經驗值，一天最多 5 格。計畫格的專心計時每滿 30 分鐘多 15 點、運動計時每滿 20 分鐘多 10 點，各一天最多 5 次。晚上 11 點以後的計時照樣記下來，但不換經驗值。12/28 起的也一起補上了。'] },
   { v: '2.52.93', date: '2026-12-28', fam: true, guide: ['運動計時', '經驗值怎麼算'], items: ['⭐ 家人自己的島：項目點「完成」有 10 點經驗值，一天最多 5 個；專心計時每滿 30 分鐘多 15 點、運動計時每滿 20 分鐘多 10 點，各一天最多 5 次。晚上 11 點以後的計時照樣記下來，但不換經驗值。12/28 起的也一起補上了。'] },
   { v: '2.52.92', date: '2026-12-27', fam: true, guide: ['3D 小島和成長回放', '每天的招呼'], items: ['🌤️ 天氣可以自己選縣市了：到「更多」→「🌤️ 天氣的地方」選一個，天氣卡、空氣品質和島上的天氣都會跟著變。選了哪個縣市，家人看不到。'] },
@@ -11804,7 +11808,7 @@ function setWxCity(c) {
 function wxRow() {
   const cur = wxCode(), o = moreOpen === 'wxloc', nm = wxCityRow()[1];
   const opt = c => `<button class="rg-opt" role="radio" aria-checked="${c[0] === cur}" style="min-height:48px;margin-top:0;padding:8px 10px;align-items:center" onclick="setWxCity('${c[0]}')"><span class="rg-dot"></span><span><b>${esc(c[1])}</b></span></button>`;
-  return `<div class="srow"><button class="ghost" aria-expanded="${o}" onclick="moreTap('wxloc')" style="text-align:left">🌤️ 天氣的地方：${esc(nm)} ${o ? '▴' : '▾'}</button>
+  return `<div class="srow"><button class="ghost" aria-expanded="${o}" onclick="moreTap('wxloc')" style="text-align:left">🌦️ 天氣的地方：${esc(nm)} ${o ? '▴' : '▾'}</button>
     ${o ? `<div class="msee"><div><div class="muted">天氣卡、空氣品質和島上的天氣，會跟著你選的縣市變。只選縣市，不用選你住哪裡。選了哪個縣市，家人看不到。</div><div class="muted" style="margin-top:6px">沒選過就是臺北市。隨時可以改。換手機要重選一次。</div>
       <div role="radiogroup" aria-label="天氣的地方">${WX_GROUPS.map(g => `<div class="wx-lab" style="margin-top:12px">${g}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${WX_CITIES.filter(c => c[2] === g).map(opt).join('')}</div>`).join('')}</div></div></div>` : ''}</div>`;
 }
@@ -11942,6 +11946,35 @@ setTimeout(() => { fetchAir().then(() => updateEnv()).catch(() => {}); }, 2000);
 setInterval(() => { fetchAir(true).then(() => updateEnv()).catch(() => {}); }, 30 * 60 * 1000);
 const WX_RAIN_POP = 60;
 const wxFc = { data: null, at: 0, busy: null, failed: false, city: '' };
+/* ===== WX_TWO_SRC_v1：這一週多一行 Open-Meteo（按了才問；該縣市座標；快取 3 小時；不記住展開狀態）===== */
+const wxOm = { open: false, data: null, at: 0, busy: null, failed: false, city: '' };
+function wxOmUrl() { const c = wxCityRow(); return 'https://api.open-meteo.com/v1/forecast?latitude=' + c[3] + '&longitude=' + c[4] + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=7'; }
+function fetchOm() {
+  const oc = wxCode();
+  if (wxOm.city !== oc) { wxOm.data = null; wxOm.at = 0; wxOm.busy = null; wxOm.failed = false; wxOm.city = oc; }
+  if (wxOm.data && Date.now() - wxOm.at < 3 * 3600e3) return Promise.resolve(wxOm.data);
+  if (wxOm.busy) return wxOm.busy;
+  const me = wxOm.busy = fetch(wxOmUrl()).then(r => r.json()).then(j => {
+    const dd = (j && j.daily) || {}, out = {};
+    (dd.time || []).forEach((t, i) => { const hi = dd.temperature_2m_max && dd.temperature_2m_max[i], lo = dd.temperature_2m_min && dd.temperature_2m_min[i], pp = dd.precipitation_probability_max && dd.precipitation_probability_max[i];
+      out[String(t).slice(0, 10)] = { hi: typeof hi === 'number' ? Math.round(hi) : null, lo: typeof lo === 'number' ? Math.round(lo) : null, pop: typeof pp === 'number' ? Math.round(pp) : null }; });
+    if (wxOm.city !== oc) return wxOm.data;
+    if (!Object.keys(out).length) throw new Error('no data');
+    wxOm.data = out; wxOm.at = Date.now(); wxOm.failed = false; return out;
+  }).catch(() => { if (wxOm.city === oc) wxOm.failed = true; return wxOm.data; }).finally(() => { if (wxOm.busy === me) wxOm.busy = null; });
+  return wxOm.busy;
+}
+function wxOmRepaint() { const sh = document.querySelector('#wxCard .wx-sheet'); if (!sh) return; const left = (sh.querySelector('.wx-hrs') || {}).scrollLeft || 0, top = sh.scrollTop;
+  sh.innerHTML = wxCardHtml(); const r = sh.querySelector('.wx-hrs'); if (r) r.scrollLeft = left; sh.scrollTop = top; const b = document.getElementById('wxOmBtn'); if (b) b.focus({ preventScroll: true }); }
+function wxOmToggle() { wxOm.open = !wxOm.open; wxOmRepaint(); if (wxOm.open) { const need = !wxOm.data || wxOm.city !== wxCode() || Date.now() - wxOm.at >= 3 * 3600e3; if (need) fetchOm().then(() => { if (wxOm.open) wxOmRepaint(); }); } }
+function wxOmBox() {
+  const o = wxOm.open, ok = wxOm.data && wxOm.city === wxCode();
+  return `<button id="wxOmBtn" class="ghost wx-omb" aria-expanded="${o}" onclick="wxOmToggle()"><span>${o ? '收起 Open-Meteo 的預報' : '也看 Open-Meteo 的預報'}</span><span class="ar" aria-hidden="true">${o ? '▴' : '▾'}</span></button>`
+    + (o ? `${!ok && !wxOm.failed ? '<div class="muted" style="margin-top:6px">正在拿預報…</div>' : ''}${!ok && wxOm.failed ? '<div class="muted" style="margin-top:6px">Open-Meteo 的預報暫時拿不到。</div>' : ''}`
+      + `<div class="wx-omnote">兩個來源並排看：中央氣象署是臺灣官方的預報，Open-Meteo 是整理各國氣象模型的國際網站。兩邊算法不同，數字不一樣是正常的。</div>`
+      + `<div class="wx-omsrc">資料：<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" aria-label="Open-Meteo ${esc(wxCityRow()[1])}天氣預報（另開分頁）">Open-Meteo</a></div>`
+      : `<div class="wx-omnote">打開後，每一天會多一行 Open-Meteo 的高低溫和降雨機率。</div>`);
+}
 function fetchForecast(force) {
   if (!store.get('islandToken')) return Promise.resolve(null);
   const fc = wxCode();   // WX_LOC_v1
@@ -11982,14 +12015,19 @@ function wxHoursHtml(d) {
 function wxDaysHtml(d) {
   const ds = (d && d.days) || [];
   if (!ds.length) return `<div class="muted">這一週的預報暫時拿不到。</div>`;
-  const los = ds.map(x => x.lo).filter(v => v != null), his = ds.map(x => x.hi).filter(v => v != null);
+  const om = wxOm.open && wxOm.data && wxOm.city === wxCode() ? wxOm.data : null;   // WX_TWO_SRC_v1
+  const omv = om ? ds.map(x => om[x.d]).filter(Boolean) : [];
+  const los = ds.map(x => x.lo).concat(omv.map(x => x.lo)).filter(v => v != null), his = ds.map(x => x.hi).concat(omv.map(x => x.hi)).filter(v => v != null);
   const mn = Math.min(...los, ...his), mx = Math.max(...los, ...his), span = Math.max(1, mx - mn), WK = '日一二三四五六';
   return ds.map((x, i) => {
     const dt = new Date(x.d + 'T12:00:00+08:00'), md = (dt.getUTCMonth() + 1) + '/' + dt.getUTCDate();
     const lo = x.lo != null ? x.lo : x.hi, hi = x.hi != null ? x.hi : x.lo;
     const bar = lo != null ? `<span class="wx-bar"><i style="left:${Math.round((lo - mn) / span * 100)}%;right:${Math.round((mx - hi) / span * 100)}%"></i></span>` : '<span class="wx-bar"></span>';
+    const o = om && om[x.d], oLo = o && (o.lo != null ? o.lo : o.hi), oHi = o && (o.hi != null ? o.hi : o.lo);
+    const oBar = oLo != null ? `<span class="wx-bar"><i style="left:${Math.round((oLo - mn) / span * 100)}%;right:${Math.round((mx - oHi) / span * 100)}%"></i></span>` : '<span class="wx-bar"></span>';
+    const omRow = om ? `<div class="wx-dy om"><span class="sr">Open-Meteo</span><span class="wx-tt"><span class="muted">${o && o.lo != null ? esc(String(o.lo)) + '°' : ''}</span>${oBar}<b>${o && o.hi != null ? esc(String(o.hi)) + '°' : ''}</b></span><span class="p">${o && o.pop != null ? '<span class="dw">💧</span><span class="pv">' + esc(String(o.pop)) + '%</span>' : ''}</span></div>` : '';
     return `<div class="wx-dy"><b>${i === 0 ? '今天' : '週' + WK[dt.getUTCDay()]}</b><span class="d">${md}</span><span>${x.kind ? WEATHER_ICON[x.kind] || '' : ''}</span>`
-      + `<span class="wx-tt"><span class="muted">${x.lo != null ? esc(String(x.lo)) + '°' : ''}</span>${bar}<b>${x.hi != null ? esc(String(x.hi)) + '°' : ''}</b></span><span class="p">${x.pop != null ? '💧' + esc(String(x.pop)) + '%' : ''}</span></div>`;
+      + `<span class="wx-tt"><span class="muted">${x.lo != null ? esc(String(x.lo)) + '°' : ''}</span>${bar}<b>${x.hi != null ? esc(String(x.hi)) + '°' : ''}</b></span><span class="p">${x.pop != null ? '<span class="dw">💧</span><span class="pv">' + esc(String(x.pop)) + '%</span>' : ''}</span></div>` + omRow;
   }).join('');
 }
 // 氣象署連結 ?CID=63：工程顧問 11/9 核准例外。寫死、公開網址，只帶縣市代碼（63＝臺北市），不帶任何個人資料。
@@ -12007,7 +12045,8 @@ function wxCardHtml() {
     ${loading ? '<div class="muted">正在拿預報…</div>' : wxHoursHtml(d)}
     ${loading ? '' : airSlot_('legend')}
     <div class="wx-lab">這一週</div>
-    ${loading ? '' : wxDaysHtml(d)}
+    ${!loading && d && d.days && d.days.length ? '<div class="muted" style="font-size:12px;margin:-2px 2px 4px">資料：中央氣象署</div>' : ''}
+    ${loading ? '' : wxDaysHtml(d)}${!loading && d && d.days && d.days.length ? wxOmBox() : ''}
     ${tip ? `<div class="wx-note">${esc(tip)}</div>` : ''}
     <div class="wx-src">資料：<a href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=${wxCityRow()[5]}" target="_blank" rel="noopener noreferrer" aria-label="中央氣象署 ${esc(wxCityRow()[1])}天氣預報（另開分頁）">中央氣象署（鄉鎮預報${wxStnName() ? '、' + esc(wxStnName()) + '站觀測' : ''}）↗</a></div>
     ${airSlot_('src')}
@@ -12015,7 +12054,7 @@ function wxCardHtml() {
 }
 function wxEsc(e) { if (e.key === 'Escape' && document.getElementById('wxCard')) closeWeatherCard(); }
 function openWeatherCard() {
-  closeWeatherCard();
+  closeWeatherCard(); wxOm.open = false;   // WX_TWO_SRC_v1：每次開卡預設收起
   const ov = document.createElement('div'); ov.id = 'wxCard'; ov.className = 'wx-ov';
   ov.innerHTML = `<div class="wx-sheet" role="dialog" aria-modal="true" aria-labelledby="wxTitle"></div>`;
   ov.onclick = e => { if (e.target === ov) closeWeatherCard(); };
