@@ -764,12 +764,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.94';
+const APP_VERSION = '2.52.95';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.95', date: '2026-12-29', fam: true, guide: ['島幣和商店'], items: ['🪙 家人自己的島：單字練習、瓶子和燈籠、運動蓋章拿到的經驗值，以前不能換島幣，現在也能換了，以前拿到的也算進去。另外，從這一版起，經驗值要在商店按「兌換」才會換成島幣；之前已經換好的島幣都不變。'] },
   { v: '2.52.94', date: '2026-12-29', fam: true, guide: ['3D 小島和成長回放', '每天的招呼'], items: ['🌦️ 天氣卡的「這一週」下面多了「也看 Open-Meteo 的預報」：打開後，每一天會多一行 Open-Meteo 的高低溫和降雨機率，可以和中央氣象署的預報並排看。'] },
   { v: '2.52.93', date: '2026-12-28', guide: ['運動計時', '經驗值怎麼算'], items: ['⭐ 計畫格點「完成」有 10 點經驗值，一天最多 5 格。計畫格的專心計時每滿 30 分鐘多 15 點、運動計時每滿 20 分鐘多 10 點，各一天最多 5 次。晚上 11 點以後的計時照樣記下來，但不換經驗值。12/28 起的也一起補上了。'] },
   { v: '2.52.93', date: '2026-12-28', fam: true, guide: ['運動計時', '經驗值怎麼算'], items: ['⭐ 家人自己的島：項目點「完成」有 10 點經驗值，一天最多 5 個；專心計時每滿 30 分鐘多 15 點、運動計時每滿 20 分鐘多 10 點，各一天最多 5 次。晚上 11 點以後的計時照樣記下來，但不換經驗值。12/28 起的也一起補上了。'] },
@@ -1523,6 +1524,21 @@ function lanternMsXp_(save, today) {
   });
   return Math.floor(n / LANTERN_MS_EVERY) * LANTERN_MS_XP;
 }
+// XPEX_ALL_v1（爸爸 12/27：經驗值全部都能換）：家人島 avail 多算「不進 coinXp 的經驗值」。前後端這一段逐字相同（test_xpex_all 比對），只增不減。
+// 只有存檔已有 xpEx（兌換起算點）才算；不含已直接給島幣的（挑戰任務 tier、紙船、家人挑戰和故事）、也不含還沒結算的計畫格（避免預支）。xpAllOn_(1) 家人島；xpAllOn_(2) 主島另包（XPEX_ALL_MAIN_v1）才開。
+function xpAllOn_(mode) { return mode === 1; }
+function xpExtraXp_(save, today, mode) {
+  if (!xpAllOn_(mode) || !save || !save.xpEx) return 0;
+  let n = lanternMsXp_(save, today);
+  Object.keys(save).forEach(k => {
+    const v = save[k]; if (!v) return;
+    if (k.indexOf('pq:') === 0) n += Number(v.xp) || 0;
+    else if (k.indexOf('vq:') === 0) n += (v.items || []).reduce((a, q) => a + (Number(q.xp) || 0), 0);
+    else if (k.indexOf('ex:') === 0) n += 5;   // 運動日一天 +5（derive 的 exDays.length * 5；週達標 exCoins 是另外的島幣）
+  });
+  const rx = (save.rk && save.rk.x) || {}; Object.keys(rx).forEach(d => { n += Number(rx[d]) || 0; });
+  return n;
+}
 /** BANK_ETF_v1 交易所銀行＋0050 的帳（主島串 11/12）。後端 Coins.gs 和前端 index.html 放的是同一段文字（patch 從這個檔貼進去，測試會比對兩邊逐字相同），改一邊就要改另一邊。
  *  save：存檔；today：YYYY-MM-DD；px：[[日期, 收盤], …] 由舊到新；div：[{ ex, cash }]。日期都是 YYYY-MM-DD 字串，直接比大小。
  *  銀行用 0.1 枚為單位的整數；股票單位用 ×1,000,000 的整數（u）。回傳的 wallet 是要從原本島幣扣掉的淨額（存入＋買進−領出−已入帳的賣出）。 */
@@ -1704,7 +1720,8 @@ function derive(S) {
 
   const spent = (save.purchases || []).filter(p => !RETIRED_FURN.includes(p.furniture)).reduce((a, p) => a + p.price, 0);   // 退役的家具（會考倒數鐘）退還島幣
   // 經驗值換島幣要她自己按「兌換」（爸爸，2026-10-25）；經驗值本身不扣，所以島嶼等級和房子不會因為兌換而降級
-  const exXp = save.xpEx ? save.xpEx.xp : coinXp;   // 已經換過的經驗值；還沒有紀錄時當作全部換過（舊版是自動換）。v2.31：不再取 min(xpEx, coinXp)，改紀錄後島幣不會縮水，補回時也不會沒按兌換就自己回來
+  const exXp = save.xpEx ? save.xpEx.xp : coinXp;
+  const xpX = xpExtraXp_(save, S.today, ownMode() ? 1 : 2);   // XPEX_ALL_v1   // 已經換過的經驗值；還沒有紀錄時當作全部換過（舊版是自動換）。v2.31：不再取 min(xpEx, coinXp)，改紀錄後島幣不會縮水，補回時也不會沒按兌換就自己回來
   // v2.41 素材櫃與收購：craft:YYYY-MM 的 buy／sell（和後端 Coins.gs 的 ledger_ 同一套，改一邊就要改另一邊）
   const shop = { buyToday: 0, soldToday: 0, matSpent: 0, sellEarned: 0 };
   Object.keys(save).filter(k => k.startsWith('craft:') && save[k]).sort().forEach(k => (save[k].log || []).forEach(e => {
@@ -1751,7 +1768,7 @@ function derive(S) {
     { ic: '⛵', name: '紙船 ×10', ok: sessions.length >= 10 }
   ];
 
-  return { cfg, xp, coins, planBonus: Math.round(planBonus), coinParts: { gift: 20, coinXp, exXp, fromXp: Math.floor(exXp / 10), canEx: Math.floor(Math.max(0, coinXp - exXp - ((save.land && save.land.xp) || 0)) / 10), landXp: (save.land && save.land.xp) || 0, avail: Math.max(0, coinXp - exXp - ((save.land && save.land.xp) || 0)), xqCoins, exCoins, paperCoins, spent, matSpent: shop.matSpent, sellEarned: shop.sellEarned, fin }, fin, shop, level, lvBase, lvNext, pts, ptsBy, streak, best, cards, recordedWeeks, grades, bond, kizuna, mats: matsOf(save, itemsByRow, S.today, kizuna),
+  return { cfg, xp, coins, planBonus: Math.round(planBonus), coinParts: { gift: 20, coinXp, exXp, fromXp: Math.floor(exXp / 10), canEx: Math.floor(Math.max(0, coinXp + xpX - exXp - ((save.land && save.land.xp) || 0)) / 10), landXp: (save.land && save.land.xp) || 0, avail: Math.max(0, coinXp + xpX - exXp - ((save.land && save.land.xp) || 0)), xqCoins, exCoins, paperCoins, spent, matSpent: shop.matSpent, sellEarned: shop.sellEarned, fin }, fin, shop, level, lvBase, lvNext, pts, ptsBy, streak, best, cards, recordedWeeks, grades, bond, kizuna, mats: matsOf(save, itemsByRow, S.today, kizuna),
            links, badges, bossDone, fullCombo, log, itemsByRow, questsDone, rates, weekPts,
            exDays, exWeeks, exStreak, exBest, artWeeks, artBest, paperSessions: sessions, autoLinks, focusDays, focusGlass, focusGreen: focusGlass * FOCUS_GREEN, moveDays, moveSteps, daySumAdd: (focusGlass - focusGlassOld) * FOCUS_GREEN + (moveSteps - moveStepsOld) * MOVE_GREEN, waterDays, waterGreen,
            // 綠點（v2.10）：植木屋的開張禮＋讀書計時的砂時計＋運動／練習＋喝水－種樹花掉的；不扣經驗值、不影響等級
