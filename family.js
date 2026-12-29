@@ -134,7 +134,7 @@
       el.innerHTML = '';
       const live = liveDirs().map(d => SLOT[d.slot]);
       Island3D.mount(el, {
-        S, bond: D.bond, resident, roommate, imgOf, subjectName: SUBJECT_NAME, subjIc: SUBJ_IC,
+        S, bond: D.bond, carry: carryList(), onCarry: carryCard, resident, roommate, imgOf, subjectName: SUBJECT_NAME, subjIc: SUBJ_IC,
         pointsUntil: i => { const p = pointsUntil(i), o = {}; Object.keys(p).forEach(k => { const g = GROUP[k] || k; o[g] = (o[g] || 0) + p[k]; if (LANE_INFO[k]) o[k] = (o[k] || 0) + p[k]; }); return o; },   // FAM_SHOP_v1：小巷的點數另外留一份
         sig: JSON.stringify(D.weekPts) + (b1On() ? JSON.stringify(S.save.imgv || {}) : '') + (shopOn() ? JSON.stringify(LANE_INFO) : '') + (langCanOn() ? JSON.stringify((S.save || {}).lsl || {}) : ''), season: solarTerm(S.today), walk: D.exDays.length,
         home: homeOf() && Object.assign({ tier: houseTier().key, roof: homeOf().roof, wall: homeOf().wall, name: homeOf().name, flowers: shownFurniture().includes('flower') }, typeof home3Ctx === 'function' ? home3Ctx(true) : {}),
@@ -555,6 +555,12 @@
   window.viewGuide = function () {
     const h = guideY0.apply(this, arguments), i = h.lastIndexOf('<div class="row">');
     const c = '<div class="card"><h3>🍢 島の屋台（素材與料理）</h3><p style="line-height:1.7">🍱 做好的料理可以送給島民或智慧島的老師：點一道料理，再點要送的人，每位一天收一份。送料理不會拿到島幣或經驗值，只會讓你們的交情變深。</p></div>';
+    return i < 0 ? h + c : h.slice(0, i) + c + h.slice(i);
+  };
+  const guideC0 = window.viewGuide;   // FAM_CARRY_v1_guide：玩法說明的連結小人（文案審查 420）
+  window.viewGuide = function () {
+    const h = guideC0.apply(this, arguments), i = h.lastIndexOf('<div class="row">');
+    const c = '<div class="card"><h3>🧳 連結的小人</h3><p style="line-height:1.7">你這週記下的連結，會有小人把它從一個方向搬到另一個方向，走一會、停一會。點小人，看看搬的是哪一條。一週最多搬 3 條，沒有獎勵。來拜訪的人看不到。</p></div>';
     return i < 0 ? h + c : h.slice(0, i) + c + h.slice(i);
   };
   window.viewYatai = function () {
