@@ -245,8 +245,9 @@
   // 和她的 newsItems() 同一套「沒看過的版本」規則，只是每一版只留家人可看的項目
   function famNews() {
     const seen = local.get('islandSeenVersion'); if (seen === APP_VERSION) return [];
-    const seenAt = CHANGELOG.findIndex(c => c.v === seen);
-    const list = (seenAt >= 0 ? CHANGELOG.slice(0, seenAt) : CHANGELOG.slice(0, CHANGELOG.findIndex(c => !c.minor) + 1))
+    changelogKick(seen);   // FE_SLIM1
+    const all = changelogAll(), seenAt = all.findIndex(c => c.v === seen);
+    const list = (seenAt >= 0 ? all.slice(0, seenAt) : all.slice(0, all.findIndex(c => !c.minor) + 1))
       .map(c => Object.assign({}, c, { items: famPick(c, c.items) })).filter(c => c.items.length);
     return list.some(c => !c.minor) ? list : [];
   }
@@ -271,17 +272,18 @@
     const cur = CHANGELOG.find(c => c.v === APP_VERSION) || CHANGELOG[0];
     return window.card('version', `<div class="card" style="border:2px solid var(--plum-light)"><div class="row"><b class="grow">🏷️ 目前版本 v${APP_VERSION}</b><span class="muted">${esc(cur ? cur.date : '')}</span></div>
       ${nextList(famNext(), `下次更新：${esc(NEXT_UP && NEXT_UP.when || '')}，預計會有：`, 'margin-top:4px;font-size:13px')}
-      ${CHANGELOG.some(c => famPick(c, c.items).length) ? `<button class="ghost" style="margin-top:8px;padding:4px 10px;font-size:13px" onclick="const e = document.querySelector('[data-card=famlog]'); if (e) e.scrollIntoView({ block: 'start' })">看這次更新了什麼 ›</button>` : ''}</div>`);   // FAMVER_BTN_v1   // FAM_NEWSCARDS_v1
+      ${changelogAll().some(c => famPick(c, c.items).length) ? `<button class="ghost" style="margin-top:8px;padding:4px 10px;font-size:13px" onclick="const e = document.querySelector('[data-card=famlog]'); if (e) e.scrollIntoView({ block: 'start' })">看這次更新了什麼 ›</button>` : ''}</div>`);   // FAMVER_BTN_v1   // FAM_NEWSCARDS_v1
   }
+  // FE_SLIM1 CHANGELOG_OLD／changelogAll 在 index.html
   // FAM_CHANGELOG_v1：玩法說明頁最下面的完整更新紀錄（只列家人看得到的條目；一版都沒有就不畫）
   function famLogCard() {
-    const list = CHANGELOG.map(c => Object.assign({}, c, { items: famPick(c, c.items) })).filter(c => c.items.length);
-    if (!list.length) return '';
+    const list = CHANGELOG.map(c => Object.assign({}, c, { items: famPick(c, c.items) })).filter(c => c.items.length);   // FE_SLIM1：這裡只看最近幾版，更早的點開才載
     const one = c => c.minor ? minorFold([c]) : `<div style="margin-top:8px"><b>v${c.v}</b> <span class="muted">${esc(c.date)}</span>
       <ul style="margin:4px 0;padding-left:20px">${c.items.map(i => `<li>${esc(newsText(i))}</li>`).join('')}</ul></div>`;
+    window.famClMore = () => changelogAll().map(c => Object.assign({}, c, { items: famPick(c, c.items) })).filter(c => c.items.length).slice(list.length).map(one).join('');
     if (OWN_CARDS.indexOf('famlog') < 0) OWN_CARDS.push('famlog');   // 11/21：用 card() 包（test_own_buttons 規定新卡片要有 data-card）
     return window.card('famlog', `<div class="card"><h3>📰 更新紀錄</h3>${list.slice(0, 3).map(one).join('')}
-      ${list.length > 3 ? `<details class="fold" style="margin-top:10px"><summary><b>更早的 ${list.length - 3} 版</b></summary>${list.slice(3).map(one).join('')}</details>` : ''}</div>`);
+      <details class="fold" style="margin-top:10px" ontoggle="clToggle(this, 'fam')"><summary><b>更早的版本</b></summary><div data-clmore></div></details></div>`);
   }
   window.viewGuide = function () {
     const g = guide();
