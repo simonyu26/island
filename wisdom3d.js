@@ -131,7 +131,7 @@
   let renderer, guard = null, scene, camera, controls, clock, container, opts = {}, running = false, t = 0, framed = false;
   let hemi, sun, sky, sea, seaBase, foam, stars, moon, sunBall, rain, mist = [], steam = [], glass = [], lanterns = [], spin = [];
   let labelLayer, teachers = [], rings = [], boat, signature = '', envSig = '';
-  let dockLayer, boardTex, dockSig = null, dockGroups = [];
+  let dockLayer, boardTex, dockSig = null, dockGroups = [], guideFace = null;   // GUIDE3D_v1：guideFace ＝導覽牌板面（FpsGuard 降級時隱藏）
   const WY = -0.35;   // 海面高度
   // 🎈 飛船：和 mainisle3d.js port() 的飛船同一份數字，改一邊要改另一邊（test_airship 會比對）。這裡整艘放大 AIRSHIP_S 倍，停在棧橋盡頭外側的海面上空
   const AIRSHIP = { hull: [0.42, 0.2, 0.7, P1C.white_100], balloon: [0.5, 6, 4, 0.9, 0.75, 1.6, 0.75, P1C.kaki_61], rope: [0.03, 0.4, 0.03, 0.15, 0.25, P1C.tsuchi_49], win: [0.2, 0.08, 0.02, 0.02, 0.355] };   // win：吊艙前面一扇小窗（美術 10/30，晚上會亮）
@@ -484,7 +484,24 @@
     mesh(new THREE.SphereGeometry(0.22, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), red, 0, 0.85, 0, p);
     mesh(box(0.2, 0.04, 0.03), dark, 0, 0.66, 0.22, p);
     mesh(box(0.3, 0.06, 0.3), std(P1C.gray_58), 0, 0.03, 0, p);
-    dockLayer = new THREE.Group(); root.add(dockLayer); dockGroups = [h, b, p, dockLayer];
+    // GUIDE3D_v1 碼頭導覽牌（位置 D 往右 0.3，貼橋口右側、面朝橋口；美術 12/10 放行、工程顧問 12/21 核准 +2 dc／≤+60 三角形）
+    // 木柱 2、深色外框、板身，共 4 盒合成 1 個頂點色網格＋板面 canvas 1 片。點它 → onDock('guide')，打開上面那張碼頭導覽地圖。
+    const GD = [1.55, 7.15], sg = new THREE.Group(); sg.position.set(GD[0], 0, GD[1]); sg.rotation.y = faceDock(GD); sg.userData.dock = 'guide'; root.add(sg);
+    { const parts = [[0.06, 0.95, 0.06, -0.34, 0.47, 0, -0.08, P1C.kuri_43_2], [0.06, 0.95, 0.06, 0.34, 0.47, 0, -0.08, P1C.kuri_43_2],
+        [0.92, 0.66, 0.05, 0, 0.68, 0.03, 0, P1C.kogecha_28], [0.84, 0.58, 0.02, 0, 0.68, 0.045, 0, P1C.kuri_43_2]];
+      const geos = parts.map(q => { const g = box(q[0], q[1], q[2]).toNonIndexed(); g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(q[3], q[4], q[5]), new THREE.Quaternion().setFromEuler(new THREE.Euler(q[6], 0, 0)), new THREE.Vector3(1, 1, 1))); return g; });
+      const N = geos.reduce((t, g) => t + g.attributes.position.count, 0), pos = new Float32Array(N * 3), nor = new Float32Array(N * 3), col = new Float32Array(N * 3), cc = new THREE.Color(); let o = 0;
+      geos.forEach((g, i) => { const n = g.attributes.position.count; pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); cc.setHex(parts[i][7]); lin(cc); for (let k = 0; k < n; k++) col.set([cc.r, cc.g, cc.b], (o + k) * 3); o += n; g.dispose(); });
+      const gg = new THREE.BufferGeometry(); gg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); gg.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); gg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const gm = new THREE.Mesh(gg, std(P1C.white_100, { vertexColors: true })); if (HQ) { gm.castShadow = true; gm.receiveShadow = true; } sg.add(gm); }
+    { const cv = document.createElement('canvas'); cv.width = 320; cv.height = 224; const c2 = cv.getContext('2d');
+      c2.fillStyle = '#f1e6d2'; c2.fillRect(0, 0, 320, 224);
+      c2.fillStyle = '#cfe8f3'; c2.beginPath(); c2.ellipse(160, 120, 118, 78, 0, 0, 7); c2.fill();
+      c2.fillStyle = '#9fc78a'; c2.beginPath(); c2.ellipse(160, 118, 88, 56, 0, 0, 7); c2.fill();
+      [[110, 100], [210, 100], [90, 130], [230, 130], [130, 140], [190, 140], [160, 80]].forEach(([x, y]) => { c2.fillStyle = '#c0392b'; c2.fillRect(x - 7, y - 6, 14, 12); c2.fillStyle = '#fff3b0'; c2.fillRect(x - 3, y - 2, 6, 5); });
+      c2.fillStyle = '#5b3a1e'; c2.font = '700 26px ' + FONT; c2.textAlign = 'center'; c2.fillText('碼頭導覽', 160, 34);
+      guideFace = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.5), new THREE.MeshBasicMaterial({ map: canvasTex(cv), toneMapped: false })); guideFace.position.set(0, 0.68, 0.06); sg.add(guideFace); }
+    dockLayer = new THREE.Group(); root.add(dockLayer); dockGroups = [h, b, p, dockLayer, sg];
   }
   /** 黑板寫兩行、每行最多 12 個字，太長用「…」；字用 fillText 畫，不解析 HTML */
   function drawBoard(text) {
@@ -636,6 +653,7 @@
     if (rain.visible) { const ra = rain.geometry.attributes.position.array; for (let i = 1; i < ra.length; i += 3) { ra[i] -= dt * 14; if (ra[i] < WY) ra[i] += 16; } rain.geometry.attributes.position.needsUpdate = true; }
     controls.update(); renderer.render(scene, camera);
     if (guard) guard.frame();
+    if (guideFace && window.FpsGuard) { const lite = FpsGuard.level() >= 1; if (guideFace.visible === lite) guideFace.visible = !lite; }   // GUIDE3D_v1：降級時拿掉板面，木牌輪廓與點擊照舊
     requestAnimationFrame(loop);
   }
   function mount(el, o) {
