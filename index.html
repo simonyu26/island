@@ -764,12 +764,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.100';
+const APP_VERSION = '2.52.101';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.101', date: '2026-12-30', fam: true, guide: ['3D 小島和成長回放', '每天的招呼'], items: ['⚡ 打開小島變快了：會先顯示手機裡存著的上次畫面，不用等網路；網路通了以後再自動更新。家人自己的島也一樣。'] },
   { v: '2.52.100', date: '2026-12-30', fam: true, guide: ['首頁怎麼看'], items: ['📰 家人自己的島：首頁嚮導的卡片下面，每天多了一則昨天的新聞，全家看到的是同一則；有疑問就點來源確認。', '🛠 家人自己的島：首頁計畫的小標題，偶爾會變回原本的預設名稱，現在會一直顯示你自己取的方向名字。'] },
   { v: '2.52.99', date: '2026-12-30', fam: [1, 2], guide: ['身體測量', '睡眠'], items: ['💤 睡眠可以補記過去的日子：記錄卡上方選「前晚」或「其他天」，最近 12 個月內的都可以；記過的日子在「最近的紀錄」點進去，可以改或刪。', '💤 家人自己的島：睡眠可以補記過去的日子：記錄卡上方選「前晚」或「其他天」，最近 12 個月內的都可以；記過的日子在「最近的紀錄」點進去，可以改或刪。', '📏 家人自己的島：身體測量補記放寬到最近 12 個月。14 天以前的日子補記，只記錄、不算綠點；以前拿到的綠點不變。'] },   // BACKFILL_v1
   { v: '2.52.98', date: '2026-12-31', guide: ['智慧島'], items: ['🪧 智慧島的碼頭多了一塊「碼頭導覽」牌，點一下就會打開碼頭導覽地圖。'] },
@@ -825,11 +826,46 @@ const BETA3D = !!window.ISLAND_API_URL;
 const local = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} if (k === 'islandCache' && typeof cacheClear === 'function') cacheClear(); }   // BOOT_FAST_v1
 };
 
 /* ===== 後端呼叫（透過 Apps Script API 同步到 Google 試算表） ===== */
 const store = local;
+/* ===== BOOT_FAST_v1：快取改存 IndexedDB（不受 localStorage 約 5 MB 上限）；舊的 localStorage 快取自動搬過去；兩邊都存不進去時在 ?perf=1 小框顯示「存失敗」 =====
+   鍵依模式分開（她的島 islandCache、家人島 islandCache:own），值帶配對碼，換模式或重新配對不會讀到別人的快取 */
+const CACHE_INFO = {};
+function cacheKey() { return 'islandCache' + (local.get('famOwn') === '1' ? ':own' : ''); }
+let idbP = null;
+function idbOpen() {
+  if (!idbP) idbP = new Promise(ok => { try { const r = indexedDB.open('islandApp', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => ok(null); } catch (e) { ok(null); } });
+  return idbP;
+}
+function idbRun(mode, fn) {   // 成功回 [true, 值]，失敗回 null
+  return idbOpen().then(db => db ? new Promise(ok => { try { const tx = db.transaction('kv', mode), rq = fn(tx.objectStore('kv')); tx.oncomplete = () => ok([true, rq ? rq.result : null]); tx.onerror = tx.onabort = () => ok(null); } catch (e) { ok(null); } }) : null);
+}
+function cacheClear() { ['islandCache', 'islandCache:own'].forEach(k => idbRun('readwrite', st => st.delete(k))); }
+async function cacheSave(txt) {
+  CACHE_INFO.size = txt.length;
+  const rec = JSON.stringify({ t: store.get('islandToken'), s: txt }), k = cacheKey();
+  const r = await idbRun('readwrite', st => st.put(rec, k));
+  if (r) { CACHE_INFO.where = 'IndexedDB'; CACHE_INFO.fail = 0; try { localStorage.removeItem('islandCache'); } catch (e) {} }   // 搬完就釋出 localStorage 的空間
+  else { try { localStorage.setItem('islandCache', txt); CACHE_INFO.where = 'localStorage'; CACHE_INFO.fail = 0; } catch (e) { CACHE_INFO.fail = 1; } }
+  perfShow();
+}
+async function cacheLoad() {   // 回傳狀態物件或 null；只在配對碼一致時才用
+  let got = null;
+  try {
+    const r = await idbRun('readonly', st => st.get(cacheKey()));
+    if (r && r[1]) { const o = JSON.parse(r[1]); if (o && o.t === store.get('islandToken') && o.s) { got = JSON.parse(o.s); CACHE_INFO.size = o.s.length; CACHE_INFO.where = 'IndexedDB'; } }
+    if (!got) {
+      const old = store.get('islandCache');   // 舊版留下的 localStorage 快取：讀到就搬進 IndexedDB
+      if (old) { got = JSON.parse(old); CACHE_INFO.size = old.length; CACHE_INFO.where = 'localStorage（搬家中）'; cacheSave(old).catch(() => {}); }
+    }
+  } catch (e) { CACHE_INFO.err = String(e && e.message || e).slice(0, 40); got = null; }
+  CACHE_INFO.hit = !!got; perfShow();
+  return got;
+}
+function cacheTxt() { const c = CACHE_INFO; return (c.hit == null ? '…' : c.hit ? '有' : '無') + (c.size ? '、' + Math.round(c.size / 1024) + ' KB' : '') + (c.where ? '、' + c.where : '') + (c.fail ? '、存失敗' : '') + (c.err ? '、錯誤 ' + c.err : ''); }
 // PERF_v1 開啟速度小框（11/20 驗收 E2，工程顧問 10/30）：只有網址帶 ?perf=1 才出現；只顯示在畫面上，不存、不送
 const PERF = /[?&]perf=1(&|$)/.test(location.search) ? {} : null;
 function perfShow() {
@@ -837,7 +873,7 @@ function perfShow() {
   let el = document.getElementById('perfBox');
   if (!el) { el = document.createElement('div'); el.id = 'perfBox'; el.style.cssText = 'position:fixed;right:8px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:9999;background:rgba(58,42,51,.88);color:#fff;font:12px/1.5 ui-monospace,monospace;padding:6px 8px;border-radius:8px;pointer-events:none;white-space:pre'; document.body.appendChild(el); }
   const f = ms => ms == null ? '…' : ms >= 1000 ? (ms / 1000).toFixed(2) + ' s' : Math.round(ms) + ' ms';
-  el.textContent = 'getState 來回 ' + f(PERF.gs) + (PERF.n > 1 ? '（第 ' + PERF.n + ' 次）' : '') + '\n問天氣來回 ' + f(PERF.wx) + '（後端幾乎不做事＝固定開銷）' + '\n3D 第一幀　 ' + f(PERF.f3d) + '（從開頁算）' + (PERF.bv ? '\n後端版本　 ' + PERF.bv : '');   // PERF_PROBE_v1
+  el.textContent = 'getState 來回 ' + f(PERF.gs) + (PERF.n > 1 ? '（第 ' + PERF.n + ' 次）' : '') + '\n問天氣來回 ' + f(PERF.wx) + '（後端幾乎不做事＝固定開銷）' + '\n3D 第一幀　 ' + f(PERF.f3d) + '（從開頁算）' + (PERF.bv ? '\n後端版本　 ' + PERF.bv : '') + '\n快取　　　 ' + cacheTxt() + (PERF.sms != null ? '\n後端實算　 ' + f(PERF.sms) : '');   // PERF_PROBE_v1／BOOT_FAST_v1
 }
 if (PERF) {
   const seen = () => { if (PERF.f3d != null || !document.querySelector('#i3d canvas')) return false;
@@ -861,11 +897,12 @@ async function call(fn, ...args) {
   let j;   // SYNC_ERR_v1：伺服器回的不是 JSON（逾時、額度頁）也算連線問題，會重送
   try { j = await res.json(); } catch (e) { throw new Error('小島伺服器暫時沒回應，稍後再試'); }
   if (PERF && j && j.bv) { PERF.bv = String(j.bv).slice(0, 24); perfShow(); }   // BACKEND_VER_v1
+  if (PERF && j && j.sms != null && pfn === 'getState') { PERF.sms = Number(j.sms); perfShow(); }   // BOOT_FAST_v1：後端實際算了幾毫秒（Code.gs sms）
   if (t0 != null && pfn === 'getWeather') { PERF.wx = performance.now() - t0; perfShow(); }   // PERF_PROBE_v1
   else if (t0 != null) { PERF.gs = performance.now() - t0; PERF.n = (PERF.n || 0) + 1; perfShow(); }
   if (j.error === 'unauthorized') { store.del('islandToken'); showPair('配對碼不對或已經更換，請重新輸入'); throw new Error('需要重新配對'); }
   if (j.error) { const er = new Error(j.error); er.app = true; throw er; }   // SYNC_ERR_v1：後端拒絕（資料問題），重送也不會過
-  if (j.result && j.result.weeks) store.set('islandCache', JSON.stringify(j.result));
+  if (j.result && j.result.weeks) cacheSave(JSON.stringify(j.result)).catch(() => {});   // BOOT_FAST_v1：IndexedDB 為主
   return j.result;
 }
 function showPair(msg) {
@@ -884,16 +921,30 @@ function showPair(msg) {
     load();
   };
 }
-function boot() {
+async function boot() {   // BOOT_FAST_v1
   if (!window.ISLAND_API_URL || /請貼上/.test(window.ISLAND_API_URL)) {
     document.getElementById('app').innerHTML = '<div class="card">還沒設定小島伺服器的網址（config.js）。</div>';
     return;
   }
   if (!store.get('islandToken')) return showPair();
   loadBookCatalog().then(ok => { if (ok) rerenderSoon(); });   // FE_SLIM1
-  const cached = store.get('islandCache');
-  if (cached) { try { S = JSON.parse(cached); D = derive(S); render(); } catch (e) {} }
-  load();
+  bootPreload();   // BOOT_FAST_v1 A1：開頁就同時下載 3D 檔，不等 getState
+  const lp = load();   // getState 先送出，快取讀取和它同時進行
+  const cached = await cacheLoad();
+  if (cached && !S) {   // 後端已經先回來就不用舊的快取蓋掉
+    try {
+      if (ownOn() && !window.FamIsle) { await loadScript('mods.js'); await loadScript('family.js'); }   // A0：家人島畫快取前要先有模組表和 family.js
+      if (!S) { S = cached; D = derive(S); render(); }
+    } catch (e) { if (S === cached) S = null; CACHE_INFO.err = String(e && e.message || e).slice(0, 40); perfShow(); }   // 不再整個吞掉：?perf=1 看得到
+  }
+  return lp;
+}
+function bootPreload() {   // BOOT_FAST_v1 A1：先「預取」（平行下載、不執行），再依序執行，避免 OrbitControls 比 three.js 先跑
+  try {
+    const files = (BETA3D && use3D() ? ['three.min.js', 'OrbitControls.js', 'fpsguard.js', 'island3d.js'] : []).concat(ownOn() ? ['mods.js', 'family.js'] : []);
+    files.forEach(f => { const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = f; document.head.appendChild(l); });
+    if (BETA3D && use3D()) loadScript('three.min.js').then(() => loadScript('OrbitControls.js')).then(() => loadScript('fpsguard.js').catch(() => {})).then(() => loadScript('island3d.js')).catch(() => {});
+  } catch (e) {}
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 /* ===== 家人碼（v2.6）：家人看到的畫面和她一樣，但只能做這幾件事；後端也會再擋一次 ===== */
