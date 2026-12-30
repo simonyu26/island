@@ -103,6 +103,8 @@
   window.feelCard = () => ''; window.setFeel = () => {};   // FAM_TMFEEL_v1：每月自評家人版還沒做（v2.49.4）
   window.seedDefaults = async () => { if (S && D && D.cfg && typeof migrateXpEx === 'function') migrateXpEx(); };   // XPEX_ALL_v1：以前清空了，家人島存檔從來沒補過兌換起算點（xpEx），avail 永遠 0
   window.maybeGreet = () => {};
+  // FAM_SYNC_NAME_v1：背景存檔回來時 syncApply 會把 S 換成後端給的（方向是位置名：國、英、自然、社會），首頁只局部重畫卡片、不經過 apply()，今日計畫的小標題就跳回位置名；換完 S 馬上再套一次方向名（apply 每次畫面前本來就會跑，重跑不會有副作用）
+  { const syncApply0 = window.syncApply; if (typeof syncApply0 === 'function') window.syncApply = function () { const r = syncApply0.apply(this, arguments); try { if (ownMode() && window.FamIsle) FamIsle.apply(); } catch (e) {} return r; }; }
 
   // ---------- 上方：島的狀態 ----------
   window.hud = function () {
@@ -548,6 +550,12 @@
       const c = (has('sleep') ? `<div class="card"><h3>💤 睡眠</h3>${P('在「運動健康」的「生活小紀錄」點「睡眠」，記上床和起床的時間，馬上看得到睡了多久。')}${P('忘了記也可以補記：在記錄卡上方選「前晚」或「其他天」，最近 12 個月內的都可以，記過的日子可以改或刪。')}${P('上床時間如果選成下午 12:00 到 4:59，會當成凌晨，例如下午 12:30 會當成凌晨 12:30。')}${P('「睡眠的變化」的圖可以選 2 週、1 個月、3 個月，或「自訂…」自己選從哪一天到哪一天，最長 12 個月。時數、綜合、睡眠分數、要留意，四個指標都有 7 天平均線，也能匯出 CSV 檔。')}${P('睡眠的紀錄在 App 裡只有你自己看得到。')}</div>` : '')
         + (has('body') ? `<div class="card"><h3>📏 身體測量</h3>${P('在運動健康頁的「生活小紀錄」點「身體測量」，記體重、血壓這些數字，想量的時候再記就好。要記哪幾項、排什麼順序，按「⚙️ 項目」調整，也可以自己加最多 3 項。')}${P('忘了記也可以補記最近 12 個月，記過的日子點「最近的紀錄」可以改或刪。')}${P('記身體測量的那一天有 +' + (typeof BODY_GREEN === 'number' ? BODY_GREEN : 10) + ' 🌱 綠點，一天算一次，補記的也算；14 天以前的日子補記，只記錄、不算綠點。')}${P('只跟自己的過去比，不排名，在 App 裡只有你自己看得到。')}</div>` : '');
       if (!c) return h;
+      const i = h.indexOf('<div class="card"><h3>🪙 島幣</h3>');
+      return i < 0 ? h + c : h.slice(0, i) + c + h.slice(i);
+    }; }
+  { const guideN0 = window.viewGuide;   // FAM_YNEWS_v1：玩法說明一句（文案審查 369）
+    window.viewGuide = function () {
+      const h = guideN0.apply(this, arguments), c = '<div class="card"><h3>📰 昨日新聞</h3><p style="line-height:1.7">首頁嚮導的卡片下面，每天有一則昨天的新聞，全家看到的是同一則。新聞是 AI 用 Google 搜尋整理的，偶爾可能不精確，有疑問就點來源確認。</p></div>';
       const i = h.indexOf('<div class="card"><h3>🪙 島幣</h3>');
       return i < 0 ? h + c : h.slice(0, i) + c + h.slice(i);
     }; }
@@ -1069,7 +1077,35 @@
     }
   };
   // 島民每天的信：開著才有回覧板（沒有新聞），每天第一次回到島上叫一次；次數用完或 AI 出錯，回覧板照舊用內建的島上消息
-  window.kairanCard = () => dailyOn() ? kairan0().split('爸爸回覆了').join('App 管理員回覆了') : '';
+  if (OWN_FNS.indexOf('famNewsGet') < 0) OWN_FNS.push('famNewsGet');   // FAM_YNEWS_v1：核心功能，不看模組開關（後端 Modules.gs 的 MOD_ALWAYS_ 同步放行）
+  (window.MOD_ALWAYS = window.MOD_ALWAYS || {}).famNewsGet = 1;
+  const kairanDaily = () => dailyOn() ? kairan0().split('爸爸回覆了').join('App 管理員回覆了') : '';
+  // FAM_YNEWS_v1 家人版昨日新聞（FamNews2.gs；設計 家人島/家人版昨日新聞_設計/設計.md，文案審查 369）：全家同一則、每天第一位打開的人觸發產生；不推播、不紅點、不累計、不顯示「已讀」
+  // 只在自己的島、首頁；沒有新聞那天整段不出現。名字、標題、摘要、來源一律 esc()，網址只收 http(s)
+  const YN_LINES = ['昨天有這則新聞，我幫你留在這裡。', '昨天發生的事，看一下就好。', '這是昨天的一則新聞，有空再看。', '昨天的新聞，放在這裡。想看再看。'];
+  const yn = { day: '', news: null, busy: false };
+  function ynLoad() {
+    if (!ownMode() || !S || yn.busy || yn.day === S.today) return;
+    const day = S.today; yn.busy = true;
+    call('famNewsGet').then(r => { yn.news = r && r.news && r.news.title ? r.news : null; }, () => { yn.news = null; })
+      .then(() => { yn.day = day; yn.busy = false; if (tab === 'home') softRender(); });
+  }
+  function ynHtml() {
+    const n = yn.day === S.today ? yn.news : null; if (!n) return '';
+    const g = guide(), line = YN_LINES[Number(String(S.today).replace(/-/g, '')) % YN_LINES.length], link = /^https?:\/\//i.test(String(n.url || ''));
+    return `<div id="famNews" style="margin-top:12px;border-top:1px dashed var(--plum-light);padding-top:10px"><h3 style="margin:0 0 4px">📰 昨日新聞</h3>
+      <h3 style="margin:4px 0">${esc(n.title)}</h3><div style="line-height:1.7">${esc(n.summary)}</div>
+      <div class="speech" style="margin-top:8px"><b>${esc(g.name)}</b>：${esc(line)}</div>
+      <div class="muted" style="margin-top:6px;font-size:12px">${link ? `<a href="${esc(n.url)}" target="_blank" rel="noopener">來源：${esc(n.source)} ↗</a>` : '來源：' + esc(n.source)}</div>
+      <div class="muted" style="margin-top:4px;font-size:12px">新聞是 AI 用 Google 搜尋整理的，偶爾可能不精確，有疑問就點來源確認。</div></div>`;
+  }
+  window.kairanCard = () => {
+    ynLoad();
+    const k = kairanDaily(), n = ynHtml();
+    if (!k) return `<div class="card" id="kairanCard">${n}</div>`.replace('<div class="card" id="kairanCard"></div>', '<div id="kairanCard"></div>');
+    const i = k.lastIndexOf('</div>');
+    return n && i > 0 ? k.slice(0, i) + n + k.slice(i) : k;
+  };
   window.guideNews = () => '';
   function dailyRow() {
     if (!S.dailyOk) return '';
