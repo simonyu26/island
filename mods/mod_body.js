@@ -19,6 +19,7 @@
     const on = e.querySelector('.on'); if (!on) return; const l = on.offsetLeft - e.offsetLeft, r = l + on.offsetWidth;
     if (l < e.scrollLeft) e.scrollLeft = Math.max(0, l - 8); else if (r > e.scrollLeft + e.clientWidth) e.scrollLeft = r - e.clientWidth + 8;
   }
+  const LATE_DAYS = 14;   // BACKFILL_v1：超過 14 天前的補記只記錄、不算綠點
   const dayDiff = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
   const mdOf = ds => Number(ds.slice(5, 7)) + '/' + Number(ds.slice(8, 10));
   const WK = ['日', '一', '二', '三', '四', '五', '六'];
@@ -78,7 +79,7 @@
   const CSS = `.bdy-grid{display:flex;flex-wrap:wrap;gap:8px}.bdy-grid>div{width:94px}.bdy-grid input{width:100%;height:44px}
 /* BODY_FIX_A_v1：選項三態自己帶（睡眠頁才有的 .slp-ch 沒先載入時，選項會是預設的深色） */.slp-chips{display:flex;flex-wrap:wrap;gap:8px}.slp-ch{white-space:nowrap;min-height:44px;padding:0 10px;border-radius:12px;background:var(--washi,#fffdf8);color:var(--ink);border:1px solid var(--line-strong,#5f5a55);font-weight:400}.slp-ch.on{background:var(--plum-light);color:var(--plum);border:2px solid var(--plum);font-weight:700}.slp-ch.on::before{content:"✓ "}
 .rng .slp-ch{flex:1;padding:0 2px;min-width:0;font-size:14px}.rng .slp-ch.on::before{content:none}.rng-dt{display:grid;grid-template-columns:auto 1fr;gap:6px 8px;align-items:center;margin-top:8px}.rng-dt span{font-size:14px}.rng-dt input{width:100%;height:44px;font-size:15px}
-.bdy-sec{font-size:13px;font-weight:700;color:#5f5a55;letter-spacing:.05em;margin:14px 0 6px}
+.bdy-sec{font-size:13px;font-weight:700;color:#5f5a55;letter-spacing:.05em;margin:14px 0 6px}.slp-edit{display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px 6px 6px 12px;background:var(--plum-light);color:var(--plum);border-radius:10px;font-size:13px;font-weight:700}.slp-edit span{flex:1}.slp-edit .ghost{min-height:44px;font-size:14px;width:auto;padding:0 12px}
 .bdy-ol{border:1px solid #d8d4ce;border-radius:12px;overflow:hidden}.bdy-or{display:flex;align-items:center;gap:6px;min-height:52px;padding:4px 6px 4px 12px;border-top:1px solid #f7f1e5;background:#fff}.bdy-or:first-child{border-top:none}.bdy-or b{flex:1;font-size:16px;min-width:0;overflow-wrap:anywhere}.bdy-or small{color:#5f5a55;font-size:12px;font-weight:400;margin-left:4px}
 .bdy-ib{min-width:44px;min-height:44px;border-radius:10px;background:#f7f1e5;color:#2f2a26;border:none;font-size:16px;padding:0}.bdy-ib.dim{opacity:.35}
 .bdy-tag{white-space:nowrap;display:inline-block;font-size:11px;padding:2px 6px;border-radius:8px;background:#ece4f0;color:#5b3a6b;margin-left:6px;font-weight:600}
@@ -119,9 +120,10 @@
   function recCard() {
     const ds = dayDs(), other = day !== 'today' && day !== 'yest', T = todayDs();
     let h = `<div class="card"><div style="display:flex;align-items:center;gap:8px"><h3 class="tf" style="flex:1;margin:0">📏 身體測量</h3><button class="ghost" style="min-height:44px;padding:0 12px;font-size:14px;width:auto" onclick="BodyMod.pickOpen()">⚙️ 項目</button></div><div class="muted">想量的時候再記，不用每天。在 App 裡只有你自己看得到。</div>
-<div class="slp-chips" style="margin:10px 0 2px"><button class="slp-ch${day === 'today' ? ' on' : ''}" onclick="BodyMod.day('today')">今天</button><button class="slp-ch${day === 'yest' ? ' on' : ''}" onclick="BodyMod.day('yest')">昨天</button><button class="slp-ch${other ? ' on' : ''}" onclick="BodyMod.day('other')">📅 其他天</button></div>`;
-    if (otherOpen || other) h += `<div style="margin-top:8px"><input type="date" value="${other ? day : ''}" min="${addDays(T, -13)}" max="${T}" style="width:100%;height:48px;font-size:16px" onchange="BodyMod.pickDay(this.value)"></div><div class="muted" style="font-size:12px;margin:4px 0 8px">最近 14 天內的都可以補記。選到已經記過的日子，會打開那天的紀錄，可以改或刪。</div>`;
-    if (other) h += `<div class="bdy-sec">補記 ${mdOf(ds)}（${WK[new Date(ds + 'T12:00:00').getDay()]}）</div>`;
+<div class="slp-chips" style="margin:10px 0 2px"><button class="slp-ch${day === 'today' ? ' on' : ''}" onclick="BodyMod.day('today')">今天</button><button class="slp-ch${day === 'yest' ? ' on' : ''}" onclick="BodyMod.day('yest')">昨天</button><button class="slp-ch${other ? ' on' : ''}" onclick="BodyMod.day('other')">${other ? mdOf(ds) : '📅 其他天'}</button></div>`;
+    if (otherOpen || other) h += `<div style="margin-top:8px"><input type="date" value="${other ? day : ''}" min="${addDays(T, -365)}" max="${T}" style="width:100%;height:48px;font-size:16px" onchange="BodyMod.pickDay(this.value)"></div><div class="muted" style="font-size:12px;margin:4px 0 8px">最近 12 個月內的都可以補記。選到已經記過的日子，會打開那天的紀錄，可以改或刪。</div>`;
+    if (other) h += `<div class="slp-edit"><span>✏️ 正在補記 ${mdOf(ds)}（${WK[new Date(ds + 'T12:00:00').getDay()]}）</span><button class="ghost" onclick="BodyMod.day('today')">回到今天</button></div>`;
+    if (other && dayDiff(ds, T) >= LATE_DAYS) h += `<div class="muted" style="font-size:13px;margin:6px 2px 8px">14 天以前的日子，補記只記錄、不算綠點。</div>`;
     h += inputs(fields(), draft) + `<div style="margin-top:10px"><button style="width:100%" onclick="BodyMod.save()">記下來</button></div>`;
     h += `<button class="bdy-fold" style="border-top:1px solid #f7f1e5;margin-top:10px" onclick="BodyMod.logToggle()" aria-expanded="${logOpen}"><b style="flex:1;font-size:15px">🗒️ 最近的紀錄</b><span class="muted" style="font-size:13px;margin-right:6px">補記、修改</span><span class="ch">${logOpen ? '⌃' : '›'}</span></button>`;
     if (logOpen) {
@@ -193,7 +195,7 @@
     eset(f, v) { edraft[f] = v; },
     day(k) { if (k === 'other') { otherOpen = true; if (day === 'today' || day === 'yest') { render(); } return; } day = k; otherOpen = false; draft = {}; render(); },
     pickDay(v) {
-      if (!isDs(v) || v > todayDs() || v < addDays(todayDs(), -13)) return toast('最近 14 天內的才能補記');
+      if (!isDs(v) || v > todayDs() || v < addDays(todayDs(), -365)) return toast('最近 12 個月內的才能補記');
       if (v === todayDs()) return root.BodyMod.day('today'); if (v === ydDs()) return root.BodyMod.day('yest');
       if (recOf(v)) return root.BodyMod.edit(v);
       day = v; draft = {}; render();
@@ -260,8 +262,9 @@
       if (!Object.keys(r).length) return toast('請先填一個數字');
       if (Object.values(r).some(v => !isFinite(v))) return toast('這個數字看起來不對，再看一次');
       const old = recOf(ds), first = !old, merged = Object.assign({}, old || {}, r);
+      if (first && dayDiff(ds, todayDs()) >= LATE_DAYS) merged.late = 1;   // 和後端同一規則（後端才算數）
       putRec(ds, merged); sendRec(ds, merged); draft = {};
-      toast(first ? '📏 記好了，+10 綠點' : '📏 記好了');   // 文案 364：當天第一次記才寫 +10 綠點（補記也算）
+      toast(first && dayDiff(ds, todayDs()) < LATE_DAYS ? '📏 記好了，+10 綠點' : '📏 記好了');   // 文案 364：當天第一次記才寫 +10 綠點（補記也算）
       if (day !== 'today' && day !== 'yest') { day = 'today'; otherOpen = false; }
       render();
     },
