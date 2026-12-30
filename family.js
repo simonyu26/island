@@ -102,6 +102,45 @@
   window.ensureDaily = async () => {};
   window.feelCard = () => ''; window.setFeel = () => {};   // FAM_TMFEEL_v1：每月自評家人版還沒做（v2.49.4）
   window.seedDefaults = async () => { if (S && D && D.cfg && typeof migrateXpEx === 'function') migrateXpEx(); };   // XPEX_ALL_v1：以前清空了，家人島存檔從來沒補過兌換起算點（xpEx），avail 永遠 0
+
+  // ---------- FAM_KAKI_v1 書き初め（1/1～1/7；家人島串 12/30，文案審查 330、427）----------
+  // 存本人的 kaki:<年> = { t, big, at, shared }；後端 saveKaki 判斷日期窗、字數、字詞比對（沒過就不分享）；這裡只負責畫。
+  if (OWN_FNS.indexOf('saveKaki') < 0) OWN_FNS.push('saveKaki');
+  (window.MOD_ALWAYS = window.MOD_ALWAYS || {}).saveKaki = 1;
+  if (OWN_FNS_ALL && OWN_FNS_ALL.indexOf('saveKaki') < 0) OWN_FNS_ALL.push('saveKaki');
+  const KAKI_BIG = ['始', '望', '笑', '新', '進', '福', '和', '夢', '心', '元'];
+  let kakiDraft = null;
+  const kakiYear = () => { const m = /^(\d{4})-01-0[1-7]$/.exec((S && S.today) || ''); return m ? m[1] : ''; };
+  const kakiRec = () => { const y = kakiYear(); return y ? ((S.save || {})['kaki:' + y] || null) : null; };
+  function kakiHas() { return !!kakiYear() || Object.keys((S && S.save) || {}).some(k => /^kaki:\d{4}$/.test(k) && S.save[k]); }
+  window.kakiHas = kakiHas;
+  window.kakiEdit = function () { const r = kakiRec() || {}; kakiDraft = { t: r.t || '', big: r.big || '', shared: r.shared === true }; render(); };
+  window.kakiPick = function (c) { if (!kakiDraft) return; kakiDraft.t = (document.getElementById('kakiT') || {}).value || kakiDraft.t; kakiDraft.shared = !!(document.getElementById('kakiS') || {}).checked; kakiDraft.big = kakiDraft.big === c ? '' : c; render(); };
+  window.kakiSave = async function () {
+    const t = String((document.getElementById('kakiT') || {}).value || '').replace(/\s+/g, ' ').trim(), sh = !!(document.getElementById('kakiS') || {}).checked, big = kakiDraft ? kakiDraft.big : '';
+    if (!t) return toast('先寫一句');
+    try { await flush(); S = await call('saveKaki', t, big, sh); D = derive(S); } catch (e) { return toast('沒有存到：' + (e.message || e)); }
+    kakiDraft = null; toast('🖌️ 寫好了'); render();
+  };
+  window.kakiCard = function () {
+    if (!kakiYear()) return '';
+    const r = kakiRec(), ok = S && S.visitOk;
+    const head = '<h3>🖌️ 書き初め</h3><div class="muted" style="line-height:1.7">新年的第一筆。寫一句新年的字，最多 20 個字，1 月 7 日以前都可以改。</div>';
+    if (kakiDraft) {
+      const d = kakiDraft;
+      return `<div class="card">${head}
+        <div class="muted" style="margin-top:8px">選一個大字，寫在句子上面。</div>
+        <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px">${KAKI_BIG.map(c => `<button class="ghost" style="min-width:44px;min-height:44px;font-size:22px;${d.big === c ? 'outline:2px solid currentColor' : ''}" onclick="kakiPick('${c}')">${c}</button>`).join('')}</div>
+        <input id="kakiT" maxlength="20" value="${esc(d.t)}" style="width:100%;margin-top:8px;box-sizing:border-box">
+        ${ok ? `<label style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:6px"><input id="kakiS" type="checkbox" ${d.shared ? 'checked' : ''}> 分享給來看的家人</label>` : ''}
+        <button style="width:100%;margin-top:8px;min-height:44px" onclick="kakiSave()">寫好了</button></div>`;
+    }
+    if (!r || !r.t) return `<div class="card">${head}<button style="width:100%;margin-top:10px;min-height:44px" onclick="kakiEdit()">寫一句</button></div>`;
+    return `<div class="card">${head}
+      <div style="text-align:center;margin-top:10px">${r.big ? `<div style="font-size:64px;line-height:1.1">${esc(r.big)}</div>` : ''}<div style="font-size:18px;margin-top:6px">${esc(r.t)}</div></div>
+      ${r.shared === true ? '<div class="muted" style="margin-top:8px">☑ 分享給來看的家人</div>' : '<div class="muted" style="margin-top:8px">這句只有你看得到。</div>'}
+      <button class="ghost" style="width:100%;margin-top:8px;min-height:44px" onclick="kakiEdit()">改一下</button></div>`;
+  };
   window.maybeGreet = () => {};
   // FAM_SYNC_NAME_v1：背景存檔回來時 syncApply 會把 S 換成後端給的（方向是位置名：國、英、自然、社會），首頁只局部重畫卡片、不經過 apply()，今日計畫的小標題就跳回位置名；換完 S 馬上再套一次方向名（apply 每次畫面前本來就會跑，重跑不會有副作用）
   { const syncApply0 = window.syncApply; if (typeof syncApply0 === 'function') window.syncApply = function () { const r = syncApply0.apply(this, arguments); try { if (ownMode() && window.FamIsle) FamIsle.apply(); } catch (e) {} return r; }; }
@@ -220,6 +259,7 @@
       <button class="ghost" onclick="openPort()">🎈 去飛船碼頭</button><!-- FAM_BANNER_v1 -->${campBookOn() && campLatest() ? `<button class="ghost" onclick="go('campbook')">📷 合宿紀念冊</button>` : ''}</div>
       <div class="muted" style="margin-top:8px">版本 v${APP_VERSION}</div></div>
     ${card('daylog', `<div class="card"><button class="ghost" style="width:100%" onclick="go('day')">🧾 這一天做了什麼</button><div class="muted" style="margin-top:6px">選一天，看那天做了哪些事。</div></div>`)}
+    ${kakiCard()}<!-- FAM_KAKI_v1 -->
     ${modLinksCard()}
     ${privacy()}
     ${visitCard()}
@@ -233,7 +273,7 @@
     return '你的計畫、每天的紀錄、運動和商店，在 App 裡只有你自己看得到；' + (S && S.visitOk ? '沒打開「讓家人來我的島看看」的話，' : '') + '其他家人和' + her + '都看不到你的島。'   // 文案審查 131：有互訪選項時不寫死
     + '這些資料存在 App 管理員的 Google 試算表裡，和' + her + '的紀錄放在同一份試算表、不同的隱藏分頁，每天也會備份一份；App 管理員技術上打得開，但答應過不會去讀你沒分享的內容。'
     + (b2On() ? '會送給 AI 的只有：你在智慧島同意後寫給老師的那一句、你拍的手寫計畫的照片、島民每天的信裡島民的名字、個性、說話方式、負責的方向和跟你的交情、單字卡的照片和字、挑戰和故事的方向類別、難度和第幾章。你取的島名和夥伴名字、打字寫的計畫和紀錄都不會送。' : '除了你在智慧島同意後寫給老師的那一句，不會把任何內容送給 AI。')   // FAM_B2_v1
-    + '日めくり在 App 裡只有你自己看得到。' + (S && S.visitOk ? '你按了分享的那一頁，所有家人都看得到' + (S.ticketOk ? '；' : '。') : '') + (S && S.ticketOk ? '勾了「也放進乘船券」的那一頁，拿到乘船券的朋友也看得到。' : '') + '喝水紀錄在 App 裡也只有你自己看得到。有疑問，隨時可以直接問 App 管理員。'   // FAM_DIARYNOTE_v1：文案審查 276 定稿，承諾那句 WHO_ 前面已經有
+    + '日めくり在 App 裡只有你自己看得到。' + (S && S.visitOk ? '你按了分享的那一頁，所有家人都看得到' + (S.ticketOk ? '；' : '。') : '') + (S && S.ticketOk ? '勾了「也放進乘船券」的那一頁，拿到乘船券的朋友也看得到。' : '') + (kakiHas() ? (S && S.visitOk ? '書き初め在 App 裡只有你自己看得到；勾了「分享給來看的家人」，你選的家人來看你的島時，才看得到那一句。' : '書き初め在 App 裡只有你自己看得到。') : '') + '喝水紀錄在 App 裡也只有你自己看得到。有疑問，隨時可以直接問 App 管理員。'   // FAM_DIARYNOTE_v1：文案審查 276 定稿，承諾那句 WHO_ 前面已經有
     + '在聚會所貼的公告，家人走進聚會所都看得到；用乘船券來拜訪的訪客看不到，也不會推到任何人的首頁。'   // 2b-2（爸爸 10/27；文案審查 19）
     + '在主島的列島地圖上，其他家人看得到你的稱呼、有沒有開島和你選的島背景（海上、宇宙、天空），看不到島名和島上的任何東西。'; };
   function privacy() {
