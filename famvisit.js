@@ -39,6 +39,7 @@
       ${dirs.length ? `<div class="card"><h3 style="margin-top:0">🧭 ${esc(name)}的方向</h3>${dirs.map(d => { const p = res[SLOT[d.slot]] || {};
         return `<div class="item"><span class="avatar">${fvAv(p.emoji, '🙂', p.name || d.name)}</span><div class="name"><b>${esc(d.ic || '⭐')} ${esc(d.name)}</b>${p.name ? '・' + esc(p.name) : ''}</div></div>`; }).join('')}</div>` : ''}
       ${diary.length ? `<div class="card"><h3 style="margin-top:0">📆 ${esc(name)}分享的日めくり</h3>${diary.slice().reverse().map(p => `<div style="margin-top:6px"><span class="muted">${esc(short(p.date))}</span>・${esc(p.text)} ${esc(p.emoji || '')}</div>`).join('')}</div>` : ''}
+      ${r.kaki && r.kaki.t ? `<div class="card" style="text-align:center"><h3 style="margin-top:0">🖌️ ${esc(name)}的書き初め</h3>${r.kaki.big ? `<div style="font-size:64px;line-height:1.1">${esc(r.kaki.big)}</div>` : ''}<div style="font-size:18px;margin-top:6px">${esc(r.kaki.t)}</div></div>` : ''}<!-- FAM_KAKI_v1 -->
       <div class="muted" style="text-align:center;margin:4px 0 10px">這是${esc(name)}願意分享的樣子。你可以慢慢看，不會改到任何東西。</div>
       <div class="row"><button class="ghost grow" onclick="go('home')">${back()}</button></div>`;
   }
