@@ -82,7 +82,7 @@
   const PLACE = {
     exchange: Object.assign(xz(121.55, 25.03), { ic: '🧮' }),   // 北端（台北）
     church: Object.assign(xz(121.02, 22.72), { ic: '' }),     // 台東（爸爸 10/27 從新竹一帶搬過來，和預留空位對調）
-    temple: Object.assign(xz(120.45, 24.05), { ic: '' }),   // 媽祖廟、教會的名牌不放圖示，兩邊對等（美術 10/30）     // 西岸中部（鹿港）
+    temple: Object.assign(xz(120.51, 24.05), { ic: '' }),   // 媽祖廟、教會的名牌不放圖示，兩邊對等（美術 10/30）     // 西岸中部（鹿港）
     port: Object.assign(xz(120.22, 23.00), { ic: '🎈' }),       // 西南（安平）：飛船碼頭（10/27 主島浮空）
     hall: Object.assign(xz(120.96, 23.47), { ic: '🏔️', top: 2.6 })   // 玉山山頂（爸爸 10/27：聚會所在山上，不是山旁邊）
   };
@@ -487,6 +487,7 @@
       const g = NEAR[k] ? bakeFar(keepFlat(k, BUILD[k]())) : BUILD[k](), p = PLACE[k];   // 三棟的遠版合成一個網格（夜光的另一個），draw call 每棟 2 個
       g.position.set(p.x, p.top || 0, p.z); g.userData.place = k;
       if (k === 'port') g.rotation.y = 0.5;
+      if (k === 'temple') g.rotation.y = -Math.PI / 2;   // MAZU_WEST_v1：媽祖廟正面（+z）轉向 -x＝朝西（爸爸 12/25）
       if (k === 'exchange') g.rotation.y = Math.PI;   // 交易所在北端海邊，正面朝外海，主島轉到北邊時整面看得到（爸爸 10/30）
       root.add(g);
     });
