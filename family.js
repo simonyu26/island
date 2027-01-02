@@ -256,7 +256,7 @@
         : '<div class="muted">排好一週的計畫、週末按「確認這週」後，這裡會開始記錄每週達成率。</div>'}</div>
     <div class="card"><h3>📊 紀錄</h3><div>有紀錄的週數：${D.recordedWeeks}</div></div>
     <div class="card"><div class="row"><button class="ghost" onclick="go('guide')">❓ 玩法說明</button>
-      <button class="ghost" onclick="openPort()">🎈 去飛船碼頭</button><!-- FAM_BANNER_v1 -->${campBookOn() && campLatest() ? `<button class="ghost" onclick="go('campbook')">📷 合宿紀念冊</button>` : ''}</div>
+      <button class="ghost" style="min-height:44px" onclick="openPort()">🎈 去飛船碼頭</button><!-- FAM_BANNER_v1 -->${campBookOn() && campLatest() ? `<button class="ghost" onclick="go('campbook')">📷 合宿紀念冊</button>` : ''}</div>
       <div class="muted" style="margin-top:8px">版本 v${APP_VERSION}</div></div>
     ${card('daylog', `<div class="card"><button class="ghost" style="width:100%" onclick="go('day')">🧾 這一天做了什麼</button><div class="muted" style="margin-top:6px">選一天，看那天做了哪些事。</div></div>`)}
     ${kakiCard()}<!-- FAM_KAKI_v1 -->
@@ -497,7 +497,7 @@
   function after(t) {
     const app = document.getElementById('app');
     app.insertAdjacentHTML('afterbegin', (t === 'day' ? '<div data-card="daylog" style="display:contents">' : '') + `<div class="card" style="background:var(--c-fukamidori-41);color:#fff"><div class="row"><b class="grow">🏝️ ${esc(D && D.cfg && D.cfg.islandName ? D.cfg.islandName : D && D.cfg && D.cfg.callMe ? D.cfg.callMe + '的島' : '我的島')}</b>
-      <button style="background:transparent;color:#fff;border:1px solid #fff;padding:6px 12px" onclick="openPort()">🎈 去飛船碼頭</button><!-- FAM_BANNER_v1 --></div></div>` + (t === 'day' ? '</div>' : ''));
+      <button style="background:transparent;color:#fff;border:1px solid #fff;padding:6px 12px;min-height:44px" onclick="openPort()">🎈 去飛船碼頭</button><!-- FAM_BANNER_v1 --></div></div>` + (t === 'day' ? '</div>' : ''));
     const rm = el => el && el.remove();
     // 家人島沒有的卡片（日めくり的分享按鈕、跨科連結、燈塔的話、學習顧問、管理員上傳圖片）由 Index.html 的 card() 照 OWN_CARDS 不畫；這裡只剩管理員介紹裡講到它們的那幾行
     app.querySelectorAll('li').forEach(li => { if (/分享給家人|每天會寫一句話/.test(li.textContent)) rm(li); });   // 日めくり還不能分享；小島管理員每天的一句話要 AI（2c-2）
@@ -1763,6 +1763,24 @@
   };
   const viewMore0fq = window.viewMore;
   window.viewMore = () => (draft.fq && b2On()) ? viewFamQuest() : viewMore0fq();
+  // FAM_COINBOOK_FQ_v1（文案 412）：島幣帳本「進來」多一列「📖 挑戰和故事」。fq: 答完的（日期＝答題那天）和月結 fqm:（日期＝該月 1 號）一起算，
+  // 和 derive 那段、後端 Coins.gs 的 ledger_ 同一個算法；沒有金額就不出現列（她的島沒有 fq:，帳本逐字不變）
+  if (typeof COIN_ROWS !== 'undefined' && !COIN_ROWS.some(r => r.k === 'fq')) COIN_ROWS.splice(3, 0, { k: 'fq', ic: '📖', name: '挑戰和故事', inn: 1 });
+  if (typeof window.coinBook === 'function') window.coinBook = (cb0 => function () {
+    const log = cb0.apply(this, arguments);
+    if (!ownMode() || !(S && S.b2Ok)) return log;
+    const save = S.save || {};
+    Object.keys(save).forEach(k => {
+      const r = save[k]; if (!r || !(r.coins > 0)) return;
+      if (/^fq:/.test(k) && r.done && r.date) log.push({ k: 'fq', n: r.coins, date: String(r.date).slice(0, 10) });
+      else if (/^fqm:\d{4}-\d{2}$/.test(k)) log.push({ k: 'fq', n: r.coins, date: k.slice(4) + '-01' });
+    });
+    return log;
+  })(window.coinBook);
+  if (typeof window.viewCoins === 'function') window.viewCoins = (vc0 => function () {
+    const h = vc0.apply(this, arguments);
+    return ownMode() ? h.replace('開島禮物和經驗值換的島幣沒有日期（經驗值兌換只記累計），算在「全部」。', '開島禮物和經驗值換來的島幣沒有日期，只算在「全部」裡。') : h;
+  })(window.viewCoins);
   // 經驗值、島幣：答完的 fq:（當月）＋月結 fqm: 一起算，和後端 Coins.gs 的 ledger_ 同一個算法（經驗值只給升級、島幣直接給，不經過兌換）
   const derive0fq = window.derive;
   window.derive = function (st) {
