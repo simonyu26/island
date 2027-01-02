@@ -485,6 +485,10 @@
   .greet-card { background: #fff; border-radius: 24px; padding: 22px 18px; max-width: 380px; width: 100%; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,.2); animation: popIn .45s cubic-bezier(.2,1.4,.4,1); }
   .pollx{position:relative}.pollx::after{content:'';position:absolute;inset:-13px -2px}.pollo{display:block;width:100%;min-height:44px;text-align:left;margin-top:6px;padding:8px 12px;border:2px solid transparent}.pollo.on{border-color:var(--plum)}#poll .greet-card{max-height:92vh;overflow-y:auto;box-sizing:border-box}
   .greet-pic { font-size: 64px; line-height: 1; } .greet-pic .pic { width: 84px; height: 84px; }
+  /* HOME3_ASK_v1 */ .h3a-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 10px 0 4px; }
+  .h3a-opt { width: calc(33.333% - 6px); box-sizing: border-box; background: #fff; border: 1.5px solid var(--plum-light); border-radius: 12px; padding: 6px 4px; font-size: 12px; }
+  .h3a-opt img { width: 100%; height: 72px; object-fit: cover; display: block; } .h3a-opt b { display: block; font-size: 13px; margin-top: 2px; } .h3a-opt small { color: var(--c-gray-48); }
+  .h3a-txt { line-height: 1.6; text-wrap: balance; } @media (max-width: 340px) { .h3a-opt b { white-space: nowrap; font-size: 14px; } }   /* 美術 12/31：320 說明句不單獨掉「換。」、風格名不斷行 */
   @keyframes fadeIn { from { opacity: 0; } } @keyframes popIn { from { transform: scale(.7); opacity: 0; } }
   .exq img { display: block; width: 100%; height: auto; background: #fff; border: 1px solid var(--plum-light); border-radius: 10px; margin: 10px 0 6px; }
   .opts.abcd { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .opts.abcd .opt { text-align: center; font-weight: 700; }
@@ -767,12 +771,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.105';
+const APP_VERSION = '2.52.106';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.106', date: '2027-01-02', fam: true, guide: ['我的家'], items: ['🏠 家升到 Lv.10 以後，第一次回到小島會跳出一張卡，問你要不要把家改建成別的風格；不想改就按「先不用」，之後隨時能在「🎨 改外觀」換，家具都會搬過去。'] },
   { v: '2.52.105', date: '2027-01-02', fam: false, guide: ['無'], items: ['📝 每天的計畫項目旁多了一個「備註」鍵，可以寫一行小筆記（50 個字以內），例如哪裡還不懂、做到哪裡。'] },
   { v: '2.52.104', date: '2027-01-02', fam: true, guide: ['無'], items: ['🏷️ 3D 小島上，名牌偶爾不見、只剩細線的狀況修好了；重疊時變淡的名牌，底下的線也會一起變淡。'] },
   { v: '2.52.103', date: '2027-01-02', fam: true, guide: ['無'], items: ['🌍 今天的港口、植物、世界遺產和音樂的卡片，照片出處的連結變大了，手指比較好點。', '🎼 音樂廳的藝文計時，「練習、上課」那顆按鈕最醒目，其他三顆淡一點；按鈕上的字也不會被切成兩半。', '⛰️ 主島的清單模式，今天有任務信的島民，地點旁邊會出現 📩。'] },
@@ -1776,7 +1781,7 @@ function render() {
   app.innerHTML = (isFamily() ? familyBar() : '') + (tab !== 'home' && tab !== 'focus' ? focusPill() : '') + (({ shiori: viewShiori, night: viewNight, campbook: viewCampBook, lightword: viewLightWord, story: viewStory, moveStop: viewMoveStop, hand: viewHand, cls: viewClass, polls: viewPolls, coins: viewCoins, walk: viewWalk, mail: viewMail, visits: viewVisits, cards: viewCards, bookstore: viewBookstore, club: viewClub, book: viewBook, isle: viewIsle, kizuna: viewKizuna, isleNew: viewIsleNew, yatai: viewYatai, hall: viewHall, wisdom: viewWisdom, whut: viewWisdomHut, wlesson: viewWisdomLesson, giveBook: viewGiveBook, giftPick: viewGiftPick, cheerWrite: viewCheerWrite, postcard: viewPostcard, finvite: viewFamilyInvite, famvisit: viewFamVisit, mainisle: viewMainIsle, home: viewHome, plan: viewPlan, garden: viewGarden, focus: viewFocusStop, pick: viewPicker, scan: viewScan, confirm: viewConfirm, abbr: viewAbbr, items: viewItems, house: viewHouse, wish: viewWish, paper: viewPaper, keeper: viewKeeper, light: viewLight, lamp: viewLamp, log: viewLog, bottle: viewBottle, wrongScan: viewWrongScan, words: viewWords, recall: viewRecall, printWrong: viewPrintWrong, exam: viewExam, shop: viewShop, day: viewDay, more: viewMore, guide: viewGuide, sleep: viewSleepTab, talk: viewTalk })[tab] || (window.MOD_VIEWS || {})[tab] || viewHome)();   // FAM_MODS_2B_v1：模組分頁掛點
   if (TAB_HELP[tab]) app.insertAdjacentHTML('afterbegin', helpChip());
   if (tab === 'home' && use3D()) mount3D();
-  if (tab === 'home' && !isFamily()) { ensureDaily(); maybeGreet(); }
+  if (tab === 'home' && !isFamily()) { ensureDaily(); maybeGreet(); setTimeout(home3AskMaybe, 0); /* HOME3_ASK_v1 */ }
   if (tab === 'visits' || tab === 'finvite') drawQrs();
   if (tab === 'cards') seeAllCards();
   if (tab === 'bookstore' || tab === 'giftPick') maybeMoreBooks();
@@ -3875,7 +3880,7 @@ function maybeGreet() {
       ${plan ? `<div class="muted" style="margin-top:8px">📝 今天的計畫有 ${plan} 項</div>` : ''}
       ${mailCount() ? `<div class="muted" style="margin-top:4px">📮 郵便受け有 ${mailCount()} 件新東西</div>` : ''}
       <button style="margin-top:14px;width:100%">${h < 11 ? '早安！出發吧' : h < 18 ? '好～開始囉' : '晚安～來看看小島'} ✨</button></div>`;
-  box.querySelector('button').onclick = () => { local.set('islandGreeted', S.today); box.remove(); };
+  box.querySelector('button').onclick = () => { local.set('islandGreeted', S.today); box.remove(); setTimeout(home3AskMaybe, 0); /* HOME3_ASK_v1 */ };
   document.body.appendChild(box);
 }
 function dailyCard() {
@@ -4522,6 +4527,22 @@ function home3Setup(h, st, s3) {   // 美術 11/9 設定頁樣稿 A（選風格�
     <div class="muted">風格之後還能換，家具都會留著。</div>
     ${st && s3.annex ? `<label>旁邊的小店：先蓋哪一間？</label><div class="hg2">${['a', 'b'].map(k => opt(pick === k, 'home/home_' + st.id + '_' + k + '.png', esc(st.shops[k]), '', `home3Shop('${k}')`)).join('')}</div>
       ${s3.annex < HOUSE3.annex.length ? '<div class="muted">之後還會有新的變化。</div>' : ''}` : ''}`;
+}
+/* HOME3_ASK_v1：升到 Lv.10 還沒選風格，第一次回到小島彈一次（每台裝置、每座島一次；已經超過 Lv.10 沒選過的也會問一次）。看看風格 → 進「改外觀」風格清單；先不用 → 關掉，只留「我的家」那行小字。 */
+function home3AskMaybe() {
+  if (tab !== 'home' || !S || !D || !D.cfg || isFamily() || document.getElementById('greet') || document.getElementById('poll') || document.getElementById('home3Ask')) return;
+  const key = 'islandHome3Ask:' + (ownMode() ? 'own' : 'her');
+  if (local.get(key) || houseLv() < 10 || homeStyle()) return;
+  local.set(key, S.today);   // 一出現就記下，點背景或離開都不再問
+  const box = document.createElement('div'); box.id = 'home3Ask'; box.className = 'greet';
+  box.innerHTML = `<div class="greet-card" role="dialog" aria-label="家可以改建了"><h3 style="margin:0 0 6px">🏠 家可以改建了</h3>
+      <div class="h3a-txt">選一種風格，家會改建成那個樣子，家具都會搬過來。之後還能換。</div>
+      <div class="h3a-grid">${HOME_STYLES.map(x => `<div class="h3a-opt"><img src="home/home_${x.id}.png" alt=""><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></div>`).join('')}</div>
+      <button style="width:100%;min-height:44px;margin-top:8px" id="h3aGo">看看風格</button>
+      <button class="ghost" style="width:100%;min-height:44px;margin-top:8px" id="h3aNo">先不用</button></div>`;
+  box.querySelector('#h3aNo').onclick = () => box.remove();
+  box.querySelector('#h3aGo').onclick = () => { box.remove(); houseWho = 'me'; houseTab = 'room'; go('house'); draft.editHome = true; draft.home3List = true; render(); };
+  document.body.appendChild(box);
 }
 function home3Pick(id) {   // 選線：這條線能換色的部位先換成線的樣稿色（她可以再改），不能換的部位不動
   const d = draft.home, st = HOME_STYLES.find(x => x.id === id); if (!st) return;

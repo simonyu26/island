@@ -8,7 +8,7 @@
   // AVATAR_LD_v1：插畫頭像用 index 的 ldImg（認不得的代號畫名字首字）；3D 由 island3d 自己認 ld:
   const fvAv = (e, d, name) => /^ld:/.test(e || '') ? (typeof ldImg === 'function' ? ldImg(e, 'pic', name) : esc(Array.from(String(name || '').trim())[0] || d)) : esc(e || d);
   const cache = {};   // 稱呼 → { at, snapshot, diary } 或 { error }；這次打開 App 只抓一次
-  let busy = null;
+  let busy = null, fvTry = 0;   // FAM_VISITFIX_v1：3D 失敗時自動再試一次
   function back() { return typeof ownMode === 'function' && ownMode() ? '回到我的島 🏝️' : '回到小島 🏝️'; }
   function load(name) {
     if (cache[name] || busy === name) return;
@@ -26,8 +26,8 @@
       + list.map(n => n === cur ? `<button aria-current="page" onclick="">🏝️ ✓ ${esc(famIsleLabel(n))}</button>` : `<button onclick="openFamVisit(${esc(JSON.stringify(n))})">🏝️ ${esc(famIsleLabel(n))}</button>`).join('') + '</div>';
   }
   function view() {
-    const name = famVisitWho, r = cache[name];
-    if (!r) { load(name); return '<div class="loading">🎈 飛往' + esc(name) + '的島…</div>'; }   // AIRSHIP_WORDS_v1
+    const name = famVisitWho, r = cache[name], lab = famIsleLabel(name), nick = (((S && S.famVisitInfo) || {})[name] || {}).callMe || name;   // FAM_VISITFIX_v1：畫面上用島主自己填的島名／稱呼
+    if (!r) { load(name); return '<div class="loading">🎈 飛往' + esc(lab) + '…</div>'; }   // AIRSHIP_WORDS_v1
     if (r.error) return pick(name) + `<div class="card" style="text-align:center"><div style="font-size:40px">🌫️</div><h3>${esc(r.error)}</h3></div>
       <div class="row"><button class="ghost grow" onclick="go('home')">${back()}</button></div>`;
     const s = r.snapshot || {}, g = s.guide || {}, dirs = s.dirs || [], res = s.residents || {}, diary = r.diary || [];
@@ -35,12 +35,12 @@
         <div class="muted" style="margin-top:4px">${esc(short(r.at || s.at || ''))} 的樣子</div></div>
       <div id="fv3d" style="height:min(52vh,400px);border-radius:16px;overflow:hidden;background:${s.bg === 'space' ? '#141c36' : s.bg === 'sky' ? '#dcefff' : '#cfe8f3'}"><div class="loading" style="padding-top:150px">🏝️ 小島浮出海面中…</div></div>
       <div class="card"><div class="row" style="flex-wrap:nowrap"><span style="font-size:34px">${fvAv(g.emoji, '🐢', g.name || '島主夥伴')}</span>
-        <div class="speech grow"><b>${esc(g.name || '島主夥伴')}</b>：歡迎來${esc(name)}的島！慢慢逛。</div></div></div>
-      ${dirs.length ? `<div class="card"><h3 style="margin-top:0">🧭 ${esc(name)}的方向</h3>${dirs.map(d => { const p = res[SLOT[d.slot]] || {};
+        <div class="speech grow"><b>${esc(g.name || '島主夥伴')}</b>：歡迎來${esc(lab)}！慢慢逛。</div></div></div>
+      ${dirs.length ? `<div class="card"><h3 style="margin-top:0">🧭 ${esc(nick)}的方向</h3>${dirs.map(d => { const p = res[SLOT[d.slot]] || {};
         return `<div class="item"><span class="avatar">${fvAv(p.emoji, '🙂', p.name || d.name)}</span><div class="name"><b>${esc(d.ic || '⭐')} ${esc(d.name)}</b>${p.name ? '・' + esc(p.name) : ''}</div></div>`; }).join('')}</div>` : ''}
-      ${diary.length ? `<div class="card"><h3 style="margin-top:0">📆 ${esc(name)}分享的日めくり</h3>${diary.slice().reverse().map(p => `<div style="margin-top:6px"><span class="muted">${esc(short(p.date))}</span>・${esc(p.text)} ${esc(p.emoji || '')}</div>`).join('')}</div>` : ''}
-      ${r.kaki && r.kaki.t ? `<div class="card" style="text-align:center"><h3 style="margin-top:0">🖌️ ${esc(name)}的書き初め</h3>${r.kaki.big ? `<div style="font-size:64px;line-height:1.1">${esc(r.kaki.big)}</div>` : ''}<div style="font-size:18px;margin-top:6px">${esc(r.kaki.t)}</div></div>` : ''}<!-- FAM_KAKI_v1 -->
-      <div class="muted" style="text-align:center;margin:4px 0 10px">這是${esc(name)}願意分享的樣子。你可以慢慢看，不會改到任何東西。</div>
+      ${diary.length ? `<div class="card"><h3 style="margin-top:0">📆 ${esc(nick)}分享的日めくり</h3>${diary.slice().reverse().map(p => `<div style="margin-top:6px"><span class="muted">${esc(short(p.date))}</span>・${esc(p.text)} ${esc(p.emoji || '')}</div>`).join('')}</div>` : ''}
+      ${r.kaki && r.kaki.t ? `<div class="card" style="text-align:center"><h3 style="margin-top:0">🖌️ ${esc(nick)}的書き初め</h3>${r.kaki.big ? `<div style="font-size:64px;line-height:1.1">${esc(r.kaki.big)}</div>` : ''}<div style="font-size:18px;margin-top:6px">${esc(r.kaki.t)}</div></div>` : ''}<!-- FAM_KAKI_v1 -->
+      <div class="muted" style="text-align:center;margin:4px 0 10px">這是${esc(nick)}願意分享的樣子。你可以慢慢看，不會改到任何東西。</div>
       <div class="row"><button class="ghost grow" onclick="go('home')">${back()}</button></div>`;
   }
   async function after() {
@@ -64,7 +64,14 @@
         light: null, ferry: null, yatai: null, book: null, marks: [], garden: s.garden || null, islets: s.islets || [],
         grade: () => null, mainIsle: null, onSelect: () => {}
       });
-    } catch (e) { console.warn('famvisit 3D', e); el.innerHTML = '<div class="muted" style="padding:20px;text-align:center">這個裝置開不了 3D，看下面的介紹就好。</div>'; }
+      fvTry = 0;
+    } catch (e) {
+      console.warn('famvisit 3D', e);
+      if (fvTry < 1) { fvTry++; await new Promise(r => setTimeout(r, 800)); return after(); }
+      fvTry = 0;
+      const why = String((e && e.message) || e).slice(0, 80);
+      el.innerHTML = '<div class="muted" style="padding:20px;text-align:center">這個裝置開不了 3D，看下面的介紹就好。<div style="margin-top:12px"><button class="ghost" style="min-height:44px" onclick="FamVisit.after()">再試一次</button></div><div style="font-size:12px;margin-top:8px;overflow-wrap:anywhere">' + '原因：' + esc(why) + '</div></div>';
+    }
   }
   window.FamVisit = { view, after };
 })();
