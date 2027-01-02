@@ -231,6 +231,9 @@
   .subj { margin-top: 12px; font-weight: 700; color: var(--plum); }
   .item { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--plum-light); }
   .item .name { flex: 1; }
+  .lnote { font-size: 13px; color: var(--muted); margin-top: 2px; word-break: break-all; }  /* LOGNOTE_v1 */
+  .lnote input { width: 100%; box-sizing: border-box; margin-top: 4px; padding: 6px 8px; font-size: 14px; }
+  button.nbtn { padding: 6px 8px; min-width: 40px; min-height: 40px; background: var(--plum-light); color: var(--plum); }
   .tag { font-size: 11px; background: var(--gold); color: #fff; border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
   .seg { display: flex; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--plum-light); }
   .seg button { border-radius: 0; padding: 6px 10px; background: #fff; color: var(--muted); }
@@ -764,12 +767,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.104';
+const APP_VERSION = '2.52.105';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.105', date: '2027-01-02', fam: false, guide: ['無'], items: ['📝 每天的計畫項目旁多了一個「備註」鍵，可以寫一行小筆記（50 個字以內），例如哪裡還不懂、做到哪裡。'] },
   { v: '2.52.104', date: '2027-01-02', fam: true, guide: ['無'], items: ['🏷️ 3D 小島上，名牌偶爾不見、只剩細線的狀況修好了；重疊時變淡的名牌，底下的線也會一起變淡。'] },
   { v: '2.52.103', date: '2027-01-02', fam: true, guide: ['無'], items: ['🌍 今天的港口、植物、世界遺產和音樂的卡片，照片出處的連結變大了，手指比較好點。', '🎼 音樂廳的藝文計時，「練習、上課」那顆按鈕最醒目，其他三顆淡一點；按鈕上的字也不會被切成兩半。', '⛰️ 主島的清單模式，今天有任務信的島民，地點旁邊會出現 📩。'] },
   { v: '2.52.102', date: '2027-01-01', fam: true, guide: ['首頁怎麼看'], items: ['🖌️ 家人自己的島：1/1 起到 1/7，多了「書き初め」，可以寫一句新年的字，預設只有你自己看得到；勾了分享，你選的家人來看你的島時，才看得到。'] },
@@ -9157,8 +9161,8 @@ function todayCard(inBoard) {
   const doneN = rows.filter(r => lg[r]).length;
   return `<div class="card" id="todayCard">${inBoard ? '' : `<div class="row"><h3 class="grow">📝 今天・週${DAYS[di]} ${short(S.today)}</h3><span class="muted syncState">${syncState}</span></div>`}
     ${focusBlock()}
-    ${rows.length ? `<div class="row"><span class="muted grow">計畫 ${rows.length} 項，已記錄 ${doneN} 項</span>${inBoard ? `<span class="muted syncState">${syncState}</span>` : ''}</div>` + itemList(rows, r => focusBtn(r) + seg(S.today, r)) + pendingList(rows, mondayOf(S.today), di, false) : '<div class="muted">今天沒有排計畫。可以到「📅 計畫」排這週，或直接記下今天做了什麼。</div>'}
-    ${extra.length ? `<div class="subj">計畫外</div>` + itemList(extra, r => focusBtn(r) + seg(S.today, r)) : ''}
+    ${rows.length ? `<div class="row"><span class="muted grow">計畫 ${rows.length} 項，已記錄 ${doneN} 項</span>${inBoard ? `<span class="muted syncState">${syncState}</span>` : ''}</div>` + itemList(rows, r => noteBtn(S.today, r) + focusBtn(r) + seg(S.today, r), noteUnder(S.today)) + pendingList(rows, mondayOf(S.today), di, false) : '<div class="muted">今天沒有排計畫。可以到「📅 計畫」排這週，或直接記下今天做了什麼。</div>'}
+    ${extra.length ? `<div class="subj">計畫外</div>` + itemList(extra, r => noteBtn(S.today, r) + focusBtn(r) + seg(S.today, r), noteUnder(S.today)) : ''}
     <div class="row" style="margin-top:10px"><button class="ghost" onclick="openPicker('log', S.today)">＋ 記錄計畫外的項目</button></div>
     <div class="muted" style="margin-top:6px">點「完成」或「部分」就會自動存好。不一定要每天記，週日一次補也可以。</div></div>`;
 }
@@ -9196,8 +9200,8 @@ function viewPlanBody() {
     <div class="muted" style="margin-top:6px">拍下這週的手寫計畫，小島會幫你排進每一天，打勾的也會記成完成，你再檢查一下就好。也可以點下面的日子自己加。島民認不得的寫法可以到 <a href="#" onclick="go('abbr');return false">✍️ 我的寫法</a> 教他。</div></div>
   <div class="card"><div class="chips">${chips}</div>
     <div class="row" style="margin-top:12px"><h3 class="grow" style="margin:0">${isTray ? '📦 這週要做、還沒排哪天' : '週' + DAYS[planDay] + ' ' + short(date)}${date === S.today ? '（今天）' : ''}</h3><span class="muted syncState">${syncState}</span></div>
-    ${rows.length ? itemList(rows, r => (canLog ? seg(date, r) : '') + `<button class="x" onclick="planRemove(${r})" aria-label="移除">✕</button>`, classUnder(date, rows)) + pendingList(rows, wk, planDay, true) : `<div class="muted" style="margin-top:6px">${isTray ? '確定這週要做、但還沒決定哪天的項目可以放這裡。' : '這天還沒排項目。'}</div>`}
-    ${extra.length ? `<div class="subj">計畫外</div>` + itemList(extra, r => seg(date, r)) : ''}
+    ${rows.length ? itemList(rows, r => (canLog ? noteBtn(date, r) + seg(date, r) : '') + `<button class="x" onclick="planRemove(${r})" aria-label="移除">✕</button>`, canLog ? noteUnder(date, classUnder(date, rows)) : classUnder(date, rows)) + pendingList(rows, wk, planDay, true) : `<div class="muted" style="margin-top:6px">${isTray ? '確定這週要做、但還沒決定哪天的項目可以放這裡。' : '這天還沒排項目。'}</div>`}
+    ${extra.length ? `<div class="subj">計畫外</div>` + itemList(extra, r => noteBtn(date, r) + seg(date, r), noteUnder(date)) : ''}
     <div class="row" style="margin-top:10px"><button class="ghost" onclick="openPicker('plan', ${planDay})">＋ 排項目</button>
       ${canLog ? `<button class="ghost" onclick="openPicker('log', '${date}')">＋ 記錄計畫外的項目</button>` : ''}</div>
     ${canLog && rows.length ? '<div class="muted" style="margin-top:6px">做完就點「完成」或「部分」，會自動存好。</div>' : ''}</div>
@@ -9824,6 +9828,28 @@ function bindConfirm() {
   };
 }
 
+/* LOGNOTE_v1 本日計劃備註：lognote:日期 = { notes: { 列號: 文字 } }，每項一行、最多 50 字；只給她（家人模式、家人島都不畫） */
+let noteEdit = '';
+function noteOn() { return !isFamily() && !ownMode(); }
+function noteOf(date, r) { const n = S.save['lognote:' + date]; return (n && n.notes && n.notes[r]) || ''; }
+function noteBtn(date, r) { return noteOn() ? `<button class="nbtn" onclick="noteToggle('${date}',${r})" aria-label="備註">📝</button>` : ''; }
+function noteLine(date, r) {
+  if (!noteOn()) return '';
+  if (noteEdit === date + '|' + r) return `<div class="lnote"><input id="lnIn" maxlength="50" placeholder="寫一行備註（最多 50 字）" value="${esc(noteOf(date, r))}" onblur="noteSave('${date}',${r},this.value)" onkeydown="if(event.key==='Enter')this.blur()"></div>`;
+  const t = noteOf(date, r); return t ? `<div class="lnote">📝 ${esc(t)}</div>` : '';
+}
+function noteUnder(date, base) { return r => (base ? base(r) : '') + noteLine(date, r); }
+function noteToggle(date, r) { noteEdit = noteEdit === date + '|' + r ? '' : date + '|' + r; softRender(); const i = document.getElementById('lnIn'); if (i) i.focus(); }
+function noteSave(date, r, v) {
+  if (noteEdit !== date + '|' + r) return;
+  v = String(v || '').trim().slice(0, 50);
+  const notes = Object.assign({}, (S.save['lognote:' + date] || {}).notes);
+  if (v) notes[r] = v; else delete notes[r];
+  S.save['lognote:' + date] = { notes };
+  noteEdit = '';
+  queueSave('lognote:' + date, 'saveLogNote', date, notes);
+  softRender();
+}
 function itemList(rows, right, under) {   // CLASS_LINK_v1：under(r) 可選，名稱底下多一段
   let html = '', last = '';
   rows.forEach(r => {
