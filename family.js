@@ -180,6 +180,7 @@
         sig: JSON.stringify(D.weekPts) + (b1On() ? JSON.stringify(S.save.imgv || {}) : '') + (shopOn() ? JSON.stringify(LANE_INFO) : '') + (langCanOn() ? JSON.stringify((S.save || {}).lsl || {}) : ''), season: solarTerm(S.today), walk: D.exDays.length,
         home: homeOf() && Object.assign({ tier: houseTier().key, roof: homeOf().roof, wall: homeOf().wall, name: homeOf().name, flowers: shownFurniture().includes('flower') }, typeof home3Ctx === 'function' ? home3Ctx(true) : {}),
         onHome: () => openHouse('me'),
+        mate: mateCtx(), onMate: openMate,   /* MATE_FAM_v1 */
         laneInfo: k => LANE_INFO[k] || { name: k, mate: '' },
         laneLang: sl => { try { const d = liveDirs().find(x => SLOT[x.slot] === sl); return d && langCanOn() && ownMode() ? famLangOfDir(d) : ''; } catch (e) { return ''; } },   // NOREN_v1：語言街暖簾與名牌記號
         layout: { lanes: shopOn() ? laneLayout() : false, light: b1On(), off: SLOT.filter(s => live.indexOf(s) < 0), bg: D.cfg && D.cfg.bg },   // 島的背景：海上／宇宙／天空
