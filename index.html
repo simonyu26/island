@@ -764,17 +764,18 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.102';
+const APP_VERSION = '2.52.103';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.103', date: '2027-01-02', fam: true, guide: ['無'], items: ['🌍 今天的港口、植物、世界遺產和音樂的卡片，照片出處的連結變大了，手指比較好點。', '🎼 音樂廳的藝文計時，「練習、上課」那顆按鈕最醒目，其他三顆淡一點；按鈕上的字也不會被切成兩半。', '⛰️ 主島的清單模式，今天有任務信的島民，地點旁邊會出現 📩。'] },
   { v: '2.52.102', date: '2027-01-01', fam: true, guide: ['首頁怎麼看'], items: ['🖌️ 家人自己的島：1/1 起到 1/7，多了「書き初め」，可以寫一句新年的字，預設只有你自己看得到；勾了分享，你選的家人來看你的島時，才看得到。'] },
   { v: '2.52.101', date: '2026-12-30', fam: true, guide: ['3D 小島和成長回放', '每天的招呼'], items: ['⚡ 打開小島變快了：會先顯示手機裡存著的上次畫面，不用等網路；網路通了以後再自動更新。家人自己的島也一樣。'] },
   { v: '2.52.100', date: '2026-12-30', fam: true, guide: ['首頁怎麼看'], items: ['📰 家人自己的島：首頁嚮導的卡片下面，每天多了一則昨天的新聞，全家看到的是同一則；有疑問就點來源確認。', '🛠 家人自己的島：首頁計畫的小標題，偶爾會變回原本的預設名稱，現在會一直顯示你自己取的方向名字。'] },
   { v: '2.52.99', date: '2026-12-30', fam: [1, 2], guide: ['身體測量', '睡眠'], items: ['💤 睡眠可以補記過去的日子：記錄卡上方選「前晚」或「其他天」，最近 12 個月內的都可以；記過的日子在「最近的紀錄」點進去，可以改或刪。', '💤 家人自己的島：睡眠可以補記過去的日子：記錄卡上方選「前晚」或「其他天」，最近 12 個月內的都可以；記過的日子在「最近的紀錄」點進去，可以改或刪。', '📏 家人自己的島：身體測量補記放寬到最近 12 個月。14 天以前的日子補記，只記錄、不算綠點；以前拿到的綠點不變。'] },   // BACKFILL_v1
-  { v: '2.52.98', date: '2026-12-31', guide: ['智慧島'], items: ['🪧 智慧島的碼頭多了一塊「碼頭導覽」牌，點一下就會打開碼頭導覽地圖。'] },
+  { v: '2.52.98', date: '2026-12-30', guide: ['智慧島'], items: ['🪧 智慧島的碼頭多了一塊「碼頭導覽」牌，點一下就會打開碼頭導覽地圖。'] },
   { v: '2.52.97', date: '2026-12-30', fam: true, guide: ['跨科連結和好感度'], items: ['🧳 家人自己的島：你這週記下的連結，會有小人把它從一個方向搬到另一個方向，走一會、停一會。點小人，看看搬的是哪一條。一週最多搬 3 條，沒有獎勵。來拜訪的人看不到。'] },
   { v: '2.52.96', date: '2026-12-30', guide: '無', items: ['🧹 App 變輕了：書單和比較舊的更新紀錄，改成要看的時候才載入；畫面和功能都沒有變。'] },
   { v: '2.52.95', date: '2026-12-29', fam: true, guide: ['島幣和商店'], items: ['🪙 家人自己的島：單字練習、瓶子和燈籠、運動蓋章拿到的經驗值，以前不能換島幣，現在也能換了，以前拿到的也算進去。另外，從這一版起，經驗值要在商店按「兌換」才會換成島幣；之前已經換好的島幣都不變。'] },
@@ -1980,7 +1981,7 @@ function distRow(s) {
   const r = resident(s), gr = D.grades[s], open = distOpen === s, n = houseN(s), k = D.kizuna && D.kizuna.her[s], st = streetName(SUBJECT_NAME[s]);   // STREET_v1 12/5 改字時一起看
   const rc = rcEntry(s), done = rc && distRcDone(s), own = ownMode();   // rcEntry 已經擋掉家人碼、家人島（card('recall')）；家人島沒有大考：不畫等級和上次試煉（原本 family.js 拿掉 .district 的 .grade 和最後一行，11/14 補）
   const rcb = rc ? `<button class="rcb${done ? ' done' : ''}" aria-label="快問快答${done ? '，今天的份做完了' : ''}" onclick="event.stopPropagation(); rcOpen('${s}')">${done ? '✓' : '⚡'}</button>` : '';
-  return `<div><div class="drw${open ? ' open' : ''}"><button class="drow" aria-expanded="${open}" onclick="distTap('${s}')" aria-label="${esc(r.name)}，${st}${own ? '' : '，等級 ' + (gr ? esc(gr.level) : '還沒有')}，${n} 間房子，點一下${open ? '收起' : '展開'}">
+  return `<div><div class="drw${open ? ' open' : ''}"><button class="drow" aria-expanded="${open}" onclick="distTap('${s}')" aria-label="${esc(r.name)}，${st}${own ? '' : '，等級 ' + (gr ? esc(gr.level) : '還沒有')}，${n} 間房子，點一下${open ? '收起來' : '展開'}">
       <span class="avatar">${r.pic}</span>
       <span class="dn"><b>${esc(r.name)}</b><div class="muted">${SUBJ_IC[s]} ${k ? esc(k.name) : st}</div></span>
       <span class="dr"><span class="hc">🏠 ${n}</span>${streetGrade(s, true)}</span></button>${rcb}<span class="chv" aria-hidden="true" onclick="distTap('${s}')">${open ? '▴' : '▾'}</span></div>
@@ -2898,9 +2899,10 @@ function viewWisdom() {
 // 只在點開時顯示，不推、不給獎勵、不出題，家人看到的一樣。o = { hd 標題, n 名稱, c 地點, f 內容, k 對到課本（可空）, img 照片路徑, cr 授權 }；img 和 cr 都有才放照片，照片讀不到就整塊拿掉
 function factCard(o, id) {
   const cr = o.cr, url = u => /^https:\/\//.test(u || '') ? u : '';
-  const lic = cr && (url(cr.licenseUrl) ? `<a href="${esc(cr.licenseUrl)}" target="_blank" rel="noopener" style="color:var(--plum);text-decoration:underline">${esc(cr.license)}</a>` : esc(cr.license));
+  const lic = cr && (url(cr.licenseUrl) ? `<a href="${esc(cr.licenseUrl)}" target="_blank" rel="noopener" style="min-height:44px;display:inline-flex;align-items:center;color:var(--plum);text-decoration:underline">${esc(cr.license)}</a>` : `<span style="min-height:44px;display:inline-flex;align-items:center">${esc(cr.license)}</span>`);   // FACTCARD_TAP_v1
   const img = o.img && cr ? `<div><img src="${esc(o.img)}" alt="${esc(o.n)}" loading="lazy" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-top:6px;display:block" onerror="this.parentNode.remove()">
-    <div class="muted" style="font-size:12px;margin-top:2px">照片：${esc(cr.author)}／${lic}${url(cr.src) ? `，<a href="${esc(cr.src)}" target="_blank" rel="noopener" style="color:var(--plum);text-decoration:underline">來源</a>` : ''}</div></div>` : '';
+    <div class="muted" style="font-size:12px;margin-top:4px">照片：${esc(cr.author)}</div>
+    <div class="muted" style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px">${lic}${url(cr.src) ? `<a href="${esc(cr.src)}" target="_blank" rel="noopener" style="min-height:44px;display:inline-flex;align-items:center;color:var(--plum);text-decoration:underline">來源</a>` : ''}</div></div>` : '';
   return `<div${id ? ` id="${id}"` : ''} style="margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--c-white-97_4)"><div style="font-size:16px;font-weight:700">${esc(o.hd)}</div>
     <div style="margin-top:2px"><b style="font-size:20px">${esc(o.n)}</b> <span class="muted" style="font-size:13px">${esc(o.c)}</span></div>${img}
     <div style="margin-top:4px;font-size:14px">${esc(o.f)}</div>${o.k ? `<div style="font-size:12px;margin-top:4px"><span class="muted">對到課本：</span>${esc(o.k)}</div>` : ''}</div>`;
@@ -3251,7 +3253,7 @@ function boardRows(open, row) {
   const list = BOARD.filter(b => (!b.on || b.on()) && !periodHides(b.key)), keep = list.filter(boardStay), more = list.filter(b => !boardStay(b));
   if (!more.length) return keep.map(row).join('');
   const show = boardFoldOpen || more.some(b => b.key === open), names = more.map(b => b.name.replace(/<small[^>]*>.*?<\/small>/g, '').replace(/<[^>]+>/g, '').trim());
-  return keep.map(row).join('') + `<button class="brow bmore" onclick="boardFoldTap(${show})" aria-expanded="${show}" aria-label="${show ? `其他 ${more.length} 項，點一下收起` : `其他 ${more.length} 項：${esc(names.join('、'))}，點一下展開`}"><span class="ic">⋯</span><span class="nm">其他 ${more.length} 項</span><span class="bmic" aria-hidden="true">${more.slice(0, 3).map(b => b.ic).join(' ')}${more.length > 3 ? `<small> +${more.length - 3}</small>` : ''}</span><span class="chev">${show ? '▴' : '▾'}</span></button>`
+  return keep.map(row).join('') + `<button class="brow bmore" onclick="boardFoldTap(${show})" aria-expanded="${show}" aria-label="${show ? `其他 ${more.length} 項，點一下收起來` : `其他 ${more.length} 項：${esc(names.join('、'))}，點一下展開`}"><span class="ic">⋯</span><span class="nm">其他 ${more.length} 項</span><span class="bmic" aria-hidden="true">${more.slice(0, 3).map(b => b.ic).join(' ')}${more.length > 3 ? `<small> +${more.length - 3}</small>` : ''}</span><span class="chev">${show ? '▴' : '▾'}</span></button>`
     + (show ? `<div class="bmorebox">${more.map(row).join('')}</div>` : '');
 }
 function boardFoldTap(shown) {
@@ -5467,8 +5469,8 @@ function viewHall() {
       ${musicDayCard()}</div>
     ${card('moveArt', moveBlock('art'))}
     <div class="card"><h3 style="margin:0 0 6px">🎵 這週</h3>
-      <div>${w.n ? `來了 ${w.n} 次、共 ${w.min} 分鐘${notes ? '・' + '🎵'.repeat(Math.min(notes, 20)) : ''}` : '這週還沒來過。'}</div>
-      <div class="muted" style="margin-top:4px;font-size:13px">${w.n ? '這週有來，晚上音樂廳的大玻璃會亮著。' : '這週來計時一次，晚上音樂廳的大玻璃就會亮起來。'}</div>
+      ${fam && !w.n ? '<div class="muted" style="font-size:13px;text-wrap:pretty">這週來過音樂廳的話，晚上大玻璃就會亮起來。</div>' : `<div>${w.n ? `來了 ${w.n} 次、共 ${w.min} 分鐘${notes ? '・' + '🎵'.repeat(Math.min(notes, 20)) : ''}` : '這週還沒來過。'}</div>
+      <div class="muted" style="margin-top:4px;font-size:13px">${w.n ? '這週有來，晚上音樂廳的大玻璃會亮著。' : '這週來計時一次，晚上音樂廳的大玻璃就會亮起來。'}</div>`}   <!-- HALL_TIDY_v1 -->
       ${days.length ? `<div style="margin-top:8px">${days.map(x => `<div class="row" style="font-size:14px"><span class="grow">${short(x.d)}</span><span class="muted">${x.n} 次・${x.min} 分鐘${x.hand ? '・🕘 補記' : ''}</span></div>`).join('')}</div>` : ''}</div>
     ${(n => `<div class="card"><h3 style="margin:0 0 6px">🎙️ 藝文家具</h3><div class="muted" style="font-size:13px">${D.artBest ? '已經累積 ' + D.artBest + ' 週' : '一週藝文計時 ' + ART_WEEK_MIN + ' 分鐘就算一週'}${n ? '・累積 ' + n.weeks + ' 週可以拿到 ' + n.ic + ' ' + n.name : '・所有藝文家具都拿到了！'}</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap" role="img" aria-label="已拿到 ${ART_REWARDS.filter(r => D.artBest >= r.weeks).length} 件，共 ${ART_REWARDS.length} 件">${ART_REWARDS.map(r => `<span title="${esc(r.name)}" style="font-size:22px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;${D.artBest >= r.weeks ? '' : 'background:var(--plum-light)'}"><span style="${D.artBest >= r.weeks ? '' : 'filter:grayscale(1) brightness(.7)'}">${r.ic}</span></span>`).join('')}</div></div>`)(ART_REWARDS.find(r => D.artBest < r.weeks))}
     <div class="row"><button class="ghost grow" onclick="go('home')">回到小島 🏝️</button>${kp && !fam ? `<button class="ghost" onclick="openKeeper('hall')">${kpPic(kp)} 管理員設定</button>` : ''}</div>`;
@@ -5763,7 +5765,7 @@ function viewPaper() {
       <div class="row" style="gap:6px">${QLANES.map(l => `<button class="${f.lanes.includes(l) ? '' : 'ghost'}" style="padding:6px 10px;font-size:14px" onclick="paperLane('${l}')">${subIc(l)} ${esc(l)}</button>`).join('')}</div>
       <label style="margin-top:10px">今天最大的收穫（一句話）</label>
       <input id="ppNote" value="${esc(f.note)}" maxlength="200" placeholder="例如：浮力要先畫受力圖再列式" oninput="draft.paper.note=this.value">
-      <button class="ghost" style="margin-top:10px;padding:6px 10px;font-size:13px" onclick="paperKeep();draft.paper.more=!draft.paper.more;render()">${f.more ? '▲ 收起' : '▼ 想多記一點（選填，跳過也有島幣）'}</button>
+      <button class="ghost" style="margin-top:10px;padding:6px 10px;font-size:13px" onclick="paperKeep();draft.paper.more=!draft.paper.more;render()">${f.more ? '▲ 收起來' : '▼ 想多記一點（選填，跳過也有島幣）'}</button>
       ${f.more ? f.lanes.map(l => { const d = f.details[l] || {};
         return `<div class="item" style="display:block"><b>${esc(l)}</b>
           <div class="row" style="margin-top:6px">錯了 <input type="number" min="0" max="99" style="width:70px" value="${d.wrong == null ? '' : d.wrong}" onchange="paperDetail('${l}','wrong',this.value)"> 題</div>
@@ -6615,7 +6617,7 @@ function viewLampBody() {
     ${easy.length ? easy.map(b => `<div class="item" style="cursor:pointer" onclick="openBottle('${b.id}')"><span style="font-size:22px">🍶</span>
       <div class="name grow"><b>${esc(laneLabel(laneOf(b.rec, b.lane)))}</b><div class="muted">${esc(b.label)}・全國 ${b.rec.pass}% 答對${b.due ? '・' + (b.due <= S.today ? '今天漂回來' : short(b.due) + ' 漂回') : ''}</div></div>›</div>`).join('')
       : '<div class="muted">目前沒有這種題。答錯的考古題裡，全國答對率高的會列在這裡。</div>'}
-    ${d.easy.length > 3 ? `<button class="ghost" style="width:100%;margin-top:6px" onclick="draft.lampAll=${!all};render()">${all ? '▲ 收起' : '看全部 ' + d.easy.length + ' 題 ▼'}</button>` : ''}</div>`;
+    ${d.easy.length > 3 ? `<button class="ghost" style="width:100%;margin-top:6px" onclick="draft.lampAll=${!all};render()">${all ? '▲ 收起來' : '看全部 ' + d.easy.length + ' 題 ▼'}</button>` : ''}</div>`;
   const selfCard = `<details class="card" ${lightDet('self')}><summary><b>📈 跟一開始的自己比</b></summary>
     <div class="muted" style="font-size:12px;margin-bottom:6px">每一科做過的考古題，一開始的一批和最近的一批（各最多 ${LAMP_BATCH} 題）答對率。灰線是同一批題的全國平均，只當參考。</div>
     ${d.self.map(x => `<div style="margin-top:10px"><b>${SUBJ_IC[x.s]} ${SUBJECT_NAME[x.s]}</b><span class="muted" style="font-size:12px">　做過 ${x.total} 題</span>
@@ -7382,7 +7384,7 @@ function viewWords() {
     return `<div class="item" style="flex-wrap:wrap"><div class="name grow"><b>${esc(x.name)}</b><div class="muted">${x.words.length} 個字・練熟 ${good} 個</div>
         <div class="bar" style="margin-top:4px"><i style="width:${Math.round(good / Math.max(1, x.words.length) * 100)}%"></i></div></div>
       ${fam ? '' : t.open && t.open.set === x.id ? '<span class="muted" style="padding:6px 4px">練習中…</span>' : `<button style="padding:6px 12px" onclick="wordQuestQ('${x.id}')" ${wordBusy || block ? 'disabled' : ''}>出 ${Math.min(5, x.words.length, WORD_Q_DAILY - t.made) || 5} 題</button>`}
-      <button class="ghost" style="padding:6px 10px" onclick="draft.wsOpen=draft.wsOpen==='${x.id}'?null:'${x.id}';render()">${open ? '收起' : '看字'}</button>
+      <button class="ghost" style="padding:6px 10px" onclick="draft.wsOpen=draft.wsOpen==='${x.id}'?null:'${x.id}';render()">${open ? '收起來' : '看字'}</button>
       ${open ? `<div style="width:100%;margin-top:6px">${x.words.map(w => `<div class="row" style="gap:6px;font-size:14px;padding:3px 0;border-bottom:1px solid #eee"><b class="grow">${esc(w.w)}</b>${sayBtn(w.w, x.lv)}<span class="muted">${esc(w.pos)} ${esc(w.zh)}</span><span class="muted" style="min-width:52px;text-align:right">${w.n ? (wordGood(w) ? '✅ ' : '') + w.ok + '／' + w.n : '還沒練'}</span></div>`).join('')}
         ${fam ? '' : `<div class="row" style="margin-top:6px"><button class="ghost" onclick="editWords('${x.id}')">✏️ 修改</button><button class="ghost" onclick="delWordsQ('${x.id}')">🗑️ 刪掉這組</button></div>`}</div>` : ''}</div>`;
   };
@@ -8676,7 +8678,7 @@ function moveBlock(kind) {
   if (m && (m.k || 'move') !== (kind || 'move')) return `<div class="card muted">${mk(m).ic} ${mk(m).did}計時還在跑，<a href="#" onclick="moveBack('${m.k || 'move'}');return false">去那邊看 ›</a></div>`;
   if (!m && kind === 'art') return `<div class="card"><h3 style="margin:0">⏱️ 藝文計時</h3>
       <div class="muted" style="margin-top:4px">開始前選一種，結束了再按一下。每 ${MOVE_STEP} 分鐘一個音符 🎵 +${MOVE_GREEN} 綠點，多久都算，跟運動一樣；<span style="white-space:nowrap">不用拍照、不用證明。</span></div>
-      ${focusActive() ? '<div class="muted" style="margin-top:8px">⏳ 讀書計時還在跑，先停下來再開始。</div>' : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${Object.keys(ART_T).map(t => `<button style="min-height:44px" onclick="moveStart('art','${t}')">${ART_T[t].ic} ${ART_T[t].name.split('、').map((x, i, A) => `<span style="white-space:nowrap;display:inline-block;text-decoration:none">${x}${i < A.length - 1 ? '、' : ''}</span>`).join('')}</button>`).join('')}</div>`}${handLink('art')}</div>`;
+      ${focusActive() ? '<div class="muted" style="margin-top:8px">⏳ 讀書計時還在跑，先停下來再開始。</div>' : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">${Object.keys(ART_T).map(t => `<button${t === 'play' ? '' : ' class="ghost"'} style="min-height:44px;text-wrap:balance" onclick="moveStart('art','${t}')">${ART_T[t].name.split('、').map((x, i, A) => `<span style="white-space:nowrap;display:inline-block;text-decoration:none">${i ? '' : ART_T[t].ic + ' '}${x}${i < A.length - 1 ? '、' : ''}</span>`).join('')}</button>`).join('')}</div>`}${handLink('art')}</div>`;
   if (!m && kind === 'medit') return mdtIdle();   // MEDIT_v1
   if (!m && kind === 'read') return `<div class="card"><h3 style="margin:0">⏱️ 閱讀計時</h3>
       <div class="muted" style="margin-top:4px">讀課外書的時候，自己讀或和家人一起讀都可以：開始時按<span style="white-space:nowrap">「開始閱讀」</span>，讀完再按一下。每 ${MOVE_STEP} 分鐘一枚書籤 🔖 +${MOVE_GREEN} 綠點，多久都算，跟運動一樣；不用證明，也不記書名。</div>
