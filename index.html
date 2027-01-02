@@ -185,6 +185,10 @@
   .grade.davgr { position: absolute; top: 2px; right: 2px; margin: 0; padding: 1px 5px; font-size: 11px; line-height: 1.4; }
   .dav .davav > * { width: 44px !important; height: 44px !important; }   /* 有人選插畫時 .has-ld 會把圓放大到 52，窄手機會疊到隔壁 */
   .davkz { font-size: 11px; line-height: 1.25; color: var(--muted); max-width: 100%; text-align: center; word-break: keep-all; }   /* DAV_KZ_v1 絆的階段直接看得到 */
+  .davmiss { position: absolute; top: -19px; left: 1px; width: 24px; line-height: 0; z-index: 1; }
+  .dav.davup { margin-top: 19px; }
+  .davmiss svg { width: 100%; height: auto; display: block; }   /* DAV_MISS_v1 */
+  @media (max-width: 340px) { .dav .avatar.davav, .dav .davav > * { width: 38px !important; height: 38px !important; } .dav .avatar.davav { font-size: 26px; margin-top: 4px; } }
   .davhint { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
   .davbody { margin-top: 8px; border-radius: 14px; padding: 10px 12px 12px; }
   .davbody .dvh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
@@ -792,12 +796,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.114';
+const APP_VERSION = '2.52.115';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.115', date: '2027-01-02', fam: true, guide: ['和島民的絆'], items: ['💭 首頁清單模式：好幾天沒去找的島民，頭像左上角會出現一朵對話雲，點一下頭像就看得到想跟你說的話。', '👥 首頁清單模式：在比較窄的手機上，點選島民時，外框會被頭像蓋住一點，修好了。'] },   // DAV_MISS_v1
   { v: '2.52.114', date: '2027-01-02', fam: [0, 2], guide: ['和島民的絆'], items: ['👥 家人自己的島：首頁清單模式的島民也改成一排頭像，點頭像就在下面看到島民近況，再點一次收起。', '👥 首頁清單模式：在比較窄的手機上，選了插畫的島民頭像會疊到旁邊那一位，修好了。', '🤝 首頁清單模式：島民頭像下面直接寫出你們的交情，例如「好朋友」，不用點開就看得到。'] },   // DAV_OWN_v1、DAV_KZ_v1
   { v: '2.52.113', date: '2027-01-02', fam: true, guide: ['無'], items: ['🏡 家人自己的島：同住的夥伴之前沒有出現在 3D 小島上，修好了。夥伴會在家附近走走，點一下會跟你打招呼；晚上會停在門口。'] },   /* MATE_FAM_REL_v1 */
   { v: '2.52.112', date: '2027-01-02', fam: true, guide: '無', items: ['🎨 島上角色的插畫頭像多了 6 張職業人物：船長、樂手、採茶人、郵差、畫家、書店店員。在角色的「樣子」裡按「或選一張插畫」就能挑；已經選好的頭像不會變。'] },
@@ -2031,18 +2036,21 @@ function distRow(s) {
 }
 // ===== MOBILE_SHORT1_v1 首頁清單模式：島民一排頭像（美術 12/19；文案 365）。點頭像在下面打開原本的展開內容，沿用 distOpen；
 // 家人自己的島（ownMode）照舊一位一行。等級小圓牌和原本那一行同一個 streetGrade（家人看她的島原本就看得到，沒有擴大）
+function davLead(s) { return periodHides('kzNote') ? '' : kzLead(s); }   // DAV_MISS_v1：那句話和島民家裡同一套
+function davMiss(s) { return !!davLead(s) && !D.kizuna.her[s].back; }   // 每位很久沒找的都顯示（Simon 1/2）
+const DAV_CLOUD = '<svg viewBox="2 1 44 39" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 28C8 28.5 4.6 24.5 5.4 20.3C6 16.6 8.8 14.4 12 14.3C11.8 8.6 17 5 22 6.4C25 2.4 33 3 35 8.6C40 8.4 43.6 12 42.8 16.6C46 19.6 44.2 26 38.4 26.5C36 30 30.4 30.6 27.4 28.4C24 31.6 17 31.6 14 28Z" fill="#fff"/><path d="M8 24.6C12 28 17 26.6 19 25.4C23 28.4 29 27.6 31 25C35.6 26.6 40.6 24.4 42.8 19.6C44.6 23 42 26.3 38.4 26.5C36 30 30.4 30.6 27.4 28.4C24 31.6 17 31.6 14 28C11 28.4 9 27 8 24.6Z" fill="#ece4f0"/><path d="M14 28C8 28.5 4.6 24.5 5.4 20.3C6 16.6 8.8 14.4 12 14.3C11.8 8.6 17 5 22 6.4C25 2.4 33 3 35 8.6C40 8.4 43.6 12 42.8 16.6C46 19.6 44.2 26 38.4 26.5C36 30 30.4 30.6 27.4 28.4C24 31.6 17 31.6 14 28Z" stroke="#5b3a6b" stroke-width="1.7"/><circle cx="28.6" cy="33.3" r="2.4" fill="#fff" stroke="#5b3a6b" stroke-width="1.7"/><circle cx="32.6" cy="37" r="1.4" fill="#fff" stroke="#5b3a6b" stroke-width="1.7"/><g fill="#8a6fa8"><circle cx="17" cy="17.6" r="2.3"/><circle cx="24.4" cy="17.6" r="2.3"/><circle cx="31.8" cy="17.6" r="2.3"/></g></svg>';
 function distAvRow() {
   const one = s => { const r = resident(s), gr = D.grades[s], open = distOpen === s, kz = D.kizuna && D.kizuna.her[s];
-    return `<button class="davb" aria-expanded="${open}" onclick="distTap('${s}')" aria-label="${esc(r.name)}，${SUBJECT_NAME[s]}${ownMode() ? '' : '，等級' + (gr && gr.level && String(gr.level).trim() !== '?' ? ' ' + esc(gr.level) : '未定')}${kz ? '，絆・' + esc(kz.name) : ''}，點一下${open ? '收起' : '展開'}">
-      <span class="avatar davav">${r.pic}</span>${streetGrade(s).replace('class="grade', 'class="grade davgr')}<span class="davsn">${SUBJECT_NAME[s]}</span>${kz ? `<span class="davkz">${esc(kz.name).replace(/^(はじめ|顔見|一生的)/, '$1<wbr>')}</span>` : ''}</button>`; };
+    return `<button class="davb" aria-expanded="${open}" onclick="distTap('${s}')" aria-label="${esc(r.name)}，${SUBJECT_NAME[s]}${ownMode() ? '' : '，等級' + (gr && gr.level && String(gr.level).trim() !== '?' ? ' ' + esc(gr.level) : '未定')}${kz ? '，絆・' + esc(kz.name) : ''}${davMiss(s) ? '，有點想你' : ''}，點一下${open ? '收起' : '展開'}">
+      ${davMiss(s) ? '<span class="davmiss" aria-hidden="true">' + DAV_CLOUD + '</span>' : ''}<span class="avatar davav">${r.pic}</span>${streetGrade(s).replace('class="grade', 'class="grade davgr')}<span class="davsn">${SUBJECT_NAME[s]}</span>${kz ? `<span class="davkz">${esc(kz.name).replace(/^(はじめ|顔見|一生的)/, '$1<wbr>')}</span>` : ''}</button>`; };
   const s = SUBJECTS.includes(distOpen) ? distOpen : '';
-  return `<div class="dav" role="group" aria-label="島民">${SUBJECTS.map(one).join('')}</div>
+  return `<div class="dav${SUBJECTS.some(davMiss) ? " davup" : ""}" role="group" aria-label="島民">${SUBJECTS.map(one).join('')}</div>
     <div class="davhint">${isFamily() || ownMode() ? '點頭像，看島民近況' : '點頭像，看島民近況和快問快答'}</div>${s ? distAvBody(s) : ''}`;
 }
 function distAvBody(s) {
   const r = resident(s), n = houseN(s), k = D.kizuna && D.kizuna.her[s], st = streetName(SUBJECT_NAME[s]), rc = rcEntry(s);
   return `<div class="dbody davbody"><div class="dvh"><b>${esc(r.name)}</b><span class="muted">${SUBJ_IC[s]} ${k ? esc(k.name) : st}</span><span class="muted" style="margin-left:auto">🏠 ${n}</span></div>
-    <div class="muted" style="margin-bottom:4px">${SUBJ_IC[s]} ${st}</div>${streets(s)}
+    ${davLead(s) ? `<div class="speech" style="margin:6px 0">${davLead(s)}</div>` : ''}<div class="muted" style="margin-bottom:4px">${SUBJ_IC[s]} ${st}</div>${streets(s)}
     ${streetTrial(s)}${streetRcSlot(s, rc)}
     ${BETA3D ? `<a class="dgo" href="javascript:void 0" onclick="distGo('${s}')">去${st} ›</a>` : ''}</div>`;
 }
@@ -11533,7 +11541,7 @@ function viewGuide() {
     p('你這週記下的跨科連結，會有小人把它從一個街區搬到另一個街區，走一會、停一會。點小人，看看搬的是哪一個。一週最多搬 3 個，沒有獎勵。分享了「題目和燈室」的家人也看得到小人，看不到你寫的字；其他家人和訪客看不到。')
   )}
   ${sec('🤝', '和島民的絆', p('你和每位島民之間都有一段交情，從「はじめまして」開始，慢慢變成「顔見知り」「聊得來」「好朋友」「好夥伴」，最後是「一生的朋友」。讀他那一科的計畫、做他那個街區的故事任務、挑戰任務答對、請他講解、把他那一科的瓶子變成燈籠、送他家具、送他料理、去他家作客、回他的信（每天一個表情），交情都會慢慢變深，每位一天最多前進一點點。') +
-    p('好幾天沒去找他，他會說有點想你；回來找他就好。交情的等級只升不降。這週計畫沒排到的科目，島民會乖乖等你；會考前一個月開始，大家都只會替你加油。交情只寫等級，不算分數、也不排名次。交情越深，島民寫信和故事的語氣就越親近。') +
+    p('好幾天沒去找他，他會說有點想你；回來找他就好。首頁的清單模式裡，頭像左上角也會出現一朵對話雲。交情的等級只升不降。這週計畫沒排到的科目，島民會乖乖等你；會考前一個月開始，大家都只會替你加油。交情只寫等級，不算分數、也不排名次。交情越深，島民寫信和故事的語氣就越親近。') +
     p('島民之間也有交情：你同一天讀了兩科、寫了跨科連結、AI 發現跨科題，或故事裡兩位一起出場，他們就會越來越熟，3D 小島上的連線也會變粗。') +
     p('首頁的清單模式，島民頭像下面就寫著你們現在的交情。想看大家的交情，到「更多」翻開📔 絆の手帖：第一頁是五位島民，第二頁是智慧島的老師（上一講、寫心得會變熟，7 天沒去才變淡）和各地方的管理員，第三頁是島民之間的關係圖。手帖只寫關係和回憶，不寫分數。'))}
   ${sec('🏝️', '衛星小島', p('在商店的「🏝️ 經驗值換衛星小島」卡，可以用經驗值換一座衛星小島：挑一種樣子（沙洲小島、松樹岩島、漁港小島、茶園小島、甘蔗田小島）、一個方向，也可以幫它取名字。小島會出現在本島旁邊的海上，用紅色太鼓橋接回來，在 3D 小島上點小島或橋就能過去。') +
