@@ -1254,7 +1254,7 @@
       const nl = ctx.laneLang ? ctx.laneLang(s) : '', k = `who:${s}:${r.name}:${gr || ''}:${r.emoji}:${ctx.imgOf(s) ? ctx.imgOf(s).length : 0}${nl ? ':' + nl : ''}`; keep.add(k);   // NOREN_v1
       if (old.has(k)) return;
       // AVATAR_LD_v1：插畫頭像當圖片畫進同一張 canvas（不加貼圖、不加 draw call）；認不得的代號畫名字首字
-      const lds = ctx.ldSrc ? ctx.ldSrc(r.emoji) : (/^ld:(p(0[1-9]|[1-3]\d|40)|a(0[1-9]|1\d|2[0-3]))$/.test(r.emoji || '') ? 'avatars/' + r.emoji.slice(3) + '.webp' : '');
+      const lds = ctx.ldSrc ? ctx.ldSrc(r.emoji) : (/^ld:(p(0[1-9]|[1-3]\d|4[0-6])|a(0[1-9]|1\d|2[0-3]))$/.test(r.emoji || '') ? 'avatars/' + r.emoji.slice(3) + '.webp' : '');
       const av = avatarSprite(/^ld:/.test(r.emoji || '') ? (Array.from(r.name || '')[0] || '🙂') : r.emoji, ctx.imgOf(s) || lds);
       av.position.copy(anchors[s]); av.userData.key = k; av.userData.subject = s; av.userData.avatar = true;
       const lb = labelSprite(r.name, `${ctx.subjIc && ctx.subjIc[s] ? ctx.subjIc[s] + ' ' : ''}${streetName(ctx.subjectName[s])}${gr ? '・' + gr : ''}`, { scale: 1.15, mark: NOREN_MARK[nl] || null });

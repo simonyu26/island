@@ -78,7 +78,7 @@
   function anyLd() { return /"ld:/.test(JSON.stringify([snap.guide, snap.residents, snap.roommates, snap.mate])); }
   function av(e, name, px) {
     if (!/^ld:/.test(e || '')) return anyLd() ? `<span style="display:inline-flex;align-items:center;justify-content:center;width:${px}px;height:${px}px;border-radius:50%;background:#f7f1e5;font-size:${Math.round(px * .6)}px;line-height:1;vertical-align:middle">${esc(e)}</span>` : esc(e);
-    if (!/^ld:(p(0[1-9]|[1-3]\d|40)|a(0[1-9]|1\d|2[0-3]))$/.test(e)) return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${px}px;height:${px}px;border-radius:50%;background:#f7f1e5;color:#5f5a55;font-weight:700;font-size:${Math.round(px * .45)}px;vertical-align:middle">${esc(Array.from(String(name || ''))[0] || '🙂')}</span>`;
+    if (!/^ld:(p(0[1-9]|[1-3]\d|4[0-6])|a(0[1-9]|1\d|2[0-3]))$/.test(e)) return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${px}px;height:${px}px;border-radius:50%;background:#f7f1e5;color:#5f5a55;font-weight:700;font-size:${Math.round(px * .45)}px;vertical-align:middle">${esc(Array.from(String(name || ''))[0] || '🙂')}</span>`;
     return `<span style="display:inline-flex;align-items:flex-end;justify-content:center;overflow:hidden;width:${px}px;height:${px}px;border-radius:50%;background:#f7f1e5;vertical-align:middle"><img src="avatars/${e.slice(3)}.webp" alt="" loading="lazy" style="width:92%;height:auto;display:block"></span>`;
   }
   function emoTxt(e, name) { return /^ld:/.test(e || '') ? (Array.from(String(name || ''))[0] || '🙂') : e; }
