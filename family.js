@@ -496,7 +496,7 @@
   // ---------- 畫面畫好以後：上方橫幅、收掉會考專用的按鈕、島主夥伴第一次打招呼 ----------
   function after(t) {
     const app = document.getElementById('app');
-    app.insertAdjacentHTML('afterbegin', (t === 'day' ? '<div data-card="daylog" style="display:contents">' : '') + `<div class="card" style="background:var(--c-fukamidori-41);color:#fff"><div class="row"><b class="grow">🏝️ ${esc(S.who.name)}的島</b>
+    app.insertAdjacentHTML('afterbegin', (t === 'day' ? '<div data-card="daylog" style="display:contents">' : '') + `<div class="card" style="background:var(--c-fukamidori-41);color:#fff"><div class="row"><b class="grow">🏝️ ${esc(D && D.cfg && D.cfg.islandName ? D.cfg.islandName : D && D.cfg && D.cfg.callMe ? D.cfg.callMe + '的島' : '我的島')}</b>
       <button style="background:transparent;color:#fff;border:1px solid #fff;padding:6px 12px" onclick="openPort()">🎈 去飛船碼頭</button><!-- FAM_BANNER_v1 --></div></div>` + (t === 'day' ? '</div>' : ''));
     const rm = el => el && el.remove();
     // 家人島沒有的卡片（日めくり的分享按鈕、跨科連結、燈塔的話、學習顧問、管理員上傳圖片）由 Index.html 的 card() 照 OWN_CARDS 不畫；這裡只剩管理員介紹裡講到它們的那幾行
