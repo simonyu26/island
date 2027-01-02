@@ -790,13 +790,14 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.110';
+const APP_VERSION = '2.52.111';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
-  { v: '2.52.110', date: '2027-01-03', fam: true, guide: ['讀書計時（集中の砂時計）'], items: ['🕘 補記一筆放寬了：忘了按計時，以前的日子都可以補，一筆多長都可以；只要在同一天裡，而且沒有和記過的時間重疊。經驗值一筆最多算 120 分鐘。'] },   // HANDFREE_v1（版號到組包時核對）
+  { v: '2.52.111', date: '2027-01-02', fam: [0], guide: ['無'], items: ['🏡 家裡有同住的夥伴的話，夥伴會在 3D 小島的家附近走走了。點一下，夥伴會跟你打招呼；晚上會停在門口。', '📰 點同住的夥伴，也可以一起看昨天的新聞。'] },   /* MATE_REL_v1 */
+  { v: '2.52.110', date: '2027-01-02', fam: true, guide: ['讀書計時（集中の砂時計）'], items: ['🕘 補記一筆放寬了：忘了按計時，以前的日子都可以補，一筆多長都可以；只要在同一天裡，而且沒有和記過的時間重疊。經驗值一筆最多算 120 分鐘。'] },   // HANDFREE_v1（版號到組包時核對）
   { v: '2.52.109', date: '2027-01-02', fam: true, guide: ['無'], items: ['🪙 家人自己的島：島幣帳本的「進來」多了一列「📖 挑戰和故事」，看得到從那裡拿到多少島幣；島幣總數不變。'] },
   { v: '2.52.108', date: '2027-01-02', guide: ['巷口的助教', '燈塔（錯題的漂流瓶）'], items: ['🧪 魏老的理化課，第 5～12 講蓋完章以後，下面也有「想再試兩題嗎？」了：以前上過的講也有，兩題同一個觀念的原題，答完會看到解說。答錯的題可以放進漂流瓶。'] },
   { v: '2.52.107', date: '2027-01-02', fam: [1], guide: ['我的家'], items: ['🏠 我的家整理過了，手機上不用滑那麼久：3D 房間回到最上面，日めくり、喝水、冥想計時收在三行小卡裡，點一行就在原地打開。', '👥 首頁清單模式的島民改成一排頭像，點頭像就在下面看到島民近況，再點一次收起。'] },   // MOBILE_SHORT1_v1
@@ -1821,7 +1822,7 @@ function render() {
   if (ownMode()) FamIsle.after(tab);
   focusTick(); moveTick(); medPinSync();   // MED_PIN_v1
 }
-function go(t) { if (t !== 'sleep' && t !== 'body' && t !== 'house') window.SUB_BACK = null; /* BACK_WALK_v1 */ rcStop(); if (t !== 'home' && replay.from) { if (replay.timer) { clearInterval(replay.timer); replay.timer = null; } replay.idx = null; replay.from = null; }
+function go(t) { mateClose(); /* HOME_MATE3D_v1 */ if (t !== 'sleep' && t !== 'body' && t !== 'house') window.SUB_BACK = null; /* BACK_WALK_v1 */ rcStop(); if (t !== 'home' && replay.from) { if (replay.timer) { clearInterval(replay.timer); replay.timer = null; } replay.idx = null; replay.from = null; }
   if (t === 'plan') { planWeek = null; planDay = null; } tab = t; draft = {}; render(); window.scrollTo(0, 0); }
 
 // 兌換：只記「換過多少經驗值」，經驗值總數不變
@@ -4445,6 +4446,26 @@ function gnOff() {
   ov.onclick = () => { ov.remove(); if (window.Room3D && Room3D.undim) Room3D.undim(); tab = 'home'; render(); window.scrollTo(0, 0); };
   document.body.appendChild(ov);
   requestAnimationFrame(() => { if (room) ov.style.background = 'rgba(18,20,36,.55)'; ov.querySelectorAll('.gnDot').forEach(d => d.style.opacity = '.12'); });
+}
+/* ===== HOME_MATE3D_v1 同住夥伴在 3D 島上走動：點了先打招呼，再看昨天的新聞（美術 12/23 定稿 B 小身影；文案 400） ===== */
+const MATE_LINES = ['おかえり～今天辛苦了！', 'おかえり！我剛剛在窗邊曬太陽，等你好久了～', 'おかえり～要不要先喝杯茶休息一下？', 'おかえり！今天外面的風好舒服喔。', 'おかえり～我幫你把燈打開了。'];
+function mateCtx() {   // 沒有同住夥伴就不畫；家人看本人的島：能看到（島嶼分享開著才進得了這一頁）但點了沒有反應
+  const k = keeperOf('home'); if (!k) return null;
+  return { name: k.name, emoji: avText(k.emoji) || '🙂', src: k.img || ldSrc(k.emoji) || '', noClick: isFamily() };
+}
+function mateNews() { const d = S.save['daily:' + S.today]; return d && d.news && !periodHides('news') ? d.news : null; }   // 家人島 FAM_NEWS 上線後改這裡
+function mateClose() { const b = document.getElementById('mateBox'); if (b) b.remove(); }
+function mateSeen() { local.set('mateMet', '1'); mateClose(); }
+function mateNewsOpen() { const b = document.getElementById('mateBox'), n = mateNews(); if (!b || !n) return; b.querySelector('.mateNews').innerHTML = `<div class="muted">📰 ${short(n.date)} 的新聞</div><b style="display:block;margin:2px 0">${esc(n.title)}</b><div style="line-height:1.6;font-size:14px">${esc(n.summary)}</div><button class="ghost" style="margin-top:8px;min-height:44px" onclick="mateFull()">看完整的新聞</button>`; b.querySelector('.mateBtns').innerHTML = '<button class="ghost" style="min-height:44px" onclick="mateClose()">先這樣</button>'; }
+function mateFull() { mateClose(); kairanOpen = true; render(); setTimeout(() => { const el = document.getElementById('kairanCard'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }
+function openMate() {
+  const k = keeperOf('home'); if (!k) return; mateClose();
+  const first = !local.get('mateMet'), n = mateNews(), b = document.createElement('div'); b.id = 'mateBox';
+  b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:84px;max-width:380px;margin:0 auto;z-index:60;background:#fffdf8;border:2px solid #3f6a9a;border-radius:16px;padding:12px 14px;box-shadow:0 6px 24px rgba(0,0,0,.18)';
+  const line = first ? (n ? `你好～我是${k.name}。我平常會在家附近走走，想找我的時候，在島上點我一下就好。我會跟你打招呼，也可以一起看昨天的新聞。` : `你好～我是${k.name}。我平常會在家附近走走，想找我的時候，在島上點我一下就好，我會跟你打招呼。`) : MATE_LINES[daySeed() % MATE_LINES.length];
+  b.innerHTML = `<div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span style="font-size:32px">${kpPic(k)}</span><div class="speech grow"><b>${esc(k.name)}</b>：${esc(line)}</div></div><div class="mateNews" style="margin-top:8px"></div>
+    <div class="mateBtns row" style="gap:8px;margin-top:10px">${first ? '<button style="min-height:44px" onclick="mateSeen()">知道了</button>' : (n ? '<button style="min-height:44px" onclick="mateNewsOpen()">📰 昨天的新聞</button>' : '') + '<button class="ghost" style="min-height:44px" onclick="mateClose()">先這樣</button>'}</div>`;
+  document.body.appendChild(b);
 }
 function homeMateCard() {
   if (isFamily()) { const k = keeperOf('home'); return k ? `<div class="row" style="margin-bottom:10px;flex-wrap:nowrap"><span style="font-size:28px">${kpPic(k)}</span><div class="speech grow"><b>${esc(k.name)}</b>：いらっしゃい～歡迎來我們家坐坐！</div></div>` : ''; }
@@ -8224,6 +8245,7 @@ async function mount3D() {
       sig: JSON.stringify(D.weekPts), season: solarTerm(S.today), walk: D.exDays.length,
       home: homeOf() && Object.assign({ tier: houseTier().key, roof: homeOf().roof, wall: homeOf().wall, name: homeOf().name, flowers: shownFurniture().includes('flower') }, home3Ctx(true)),
       onHome: () => openHouse('me'),
+      mate: mateCtx(), onMate: openMate,   /* HOME_MATE3D_v1 */
       light: (st => ({ name: lightTitle(), sea: st.sea, due: st.due, lanterns: st.lanterns, friends: st.friends }))(lightStats()), onLight: () => go('light'), onLamp: () => go('lamp'),
       garden: gardenCtx(), onGarden: openGarden, onPlant: id => openGarden(id),
       ferry: wisdomOn() || mainOpen() ? { open: wisdomOn() && !wisdomTodayDone(), label: '🎈 飛船碼頭', sub: herPortSub(), far: wisdomOn() } : null, onFerry: () => herPort(),
