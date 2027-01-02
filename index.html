@@ -790,12 +790,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.109';
+const APP_VERSION = '2.52.110';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.110', date: '2027-01-03', fam: true, guide: ['讀書計時（集中の砂時計）'], items: ['🕘 補記一筆放寬了：忘了按計時，以前的日子都可以補，一筆多長都可以；只要在同一天裡，而且沒有和記過的時間重疊。經驗值一筆最多算 120 分鐘。'] },   // HANDFREE_v1（版號到組包時核對）
   { v: '2.52.109', date: '2027-01-02', fam: true, guide: ['無'], items: ['🪙 家人自己的島：島幣帳本的「進來」多了一列「📖 挑戰和故事」，看得到從那裡拿到多少島幣；島幣總數不變。'] },
   { v: '2.52.108', date: '2027-01-02', guide: ['巷口的助教', '燈塔（錯題的漂流瓶）'], items: ['🧪 魏老的理化課，第 5～12 講蓋完章以後，下面也有「想再試兩題嗎？」了：以前上過的講也有，兩題同一個觀念的原題，答完會看到解說。答錯的題可以放進漂流瓶。'] },
   { v: '2.52.107', date: '2027-01-02', fam: [1], guide: ['我的家'], items: ['🏠 我的家整理過了，手機上不用滑那麼久：3D 房間回到最上面，日めくり、喝水、冥想計時收在三行小卡裡，點一行就在原地打開。', '👥 首頁清單模式的島民改成一排頭像，點頭像就在下面看到島民近況，再點一次收起。'] },   // MOBILE_SHORT1_v1
@@ -8485,11 +8486,12 @@ function clockText(ms) { if (ms >= FOCUS_MAX * 60000) return FOCUS_MAX + ':00+';
 function itemLabel(r) { const it = D.itemsByRow[r]; return it ? it.subject + '・' + it.name : '不指定項目'; }
 function focusWho(r) { const it = D.itemsByRow[r], g = it && (GROUP[it.subject] || it.subject); return SUBJECT_NAME[g] ? resident(g) : guide(); }
 function focusBtn(r) { return isFamily() || focusActive() ? '' : `<button class="tbtn" onclick="focusStart(${r})" aria-label="開始計時">⏳</button>`; }
-function focusOptions(sel) {
-  const today = planOf(mondayOf(S.today)).days[dayIdx(S.today)].filter(r => D.itemsByRow[r]);
+function focusOptions(sel, date) {   // HANDFREE_v1：補登選很早的日子時，列那一天計畫裡的項目
+  date = date || S.today;
+  let today = []; try { today = planOf(mondayOf(date)).days[dayIdx(date)].filter(r => D.itemsByRow[r]); } catch (e) { today = []; }
   const opt = r => `<option value="${r}" ${r === sel ? 'selected' : ''}>${esc(itemLabel(r))}</option>`;
   const bySub = {}; S.items.forEach(it => { if (!today.includes(it.row)) (bySub[it.subject] = bySub[it.subject] || []).push(it.row); });
-  return (today.length ? `<optgroup label="今天的計畫">${today.map(opt).join('')}</optgroup>` : '') + opt(0)
+  return (today.length ? `<optgroup label="${date === S.today ? '今天' : '那天'}的計畫">${today.map(opt).join('')}</optgroup>` : '') + opt(0)
     + Object.keys(bySub).map(k => `<optgroup label="${esc(k)}">${bySub[k].map(opt).join('')}</optgroup>`).join('');
 }
 function glassText(min, date) {
@@ -9151,20 +9153,22 @@ function mdtCheck(m, ms) {   // moveTick 每秒叫一次；過了提醒時間 3 
   if (over <= 3000 && document.visibilityState === 'visible') mdtBell();
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && mdtWant && (moveActive() || {}).k === 'medit') mdtLockGet(); });
-/* ===== HANDLOG_v1 計時補登（11/5）：忘了按計時，可以補今天和前兩天，填開始、結束時間；綠點換算和計時一樣。
+/* ===== HANDLOG_v1 計時補登（11/5）：忘了按計時，可以補以前的日子（HANDFREE_v1 不限天數和單筆長度），填開始、結束時間；綠點換算和計時一樣。
    紀錄寫進同一個 focus:／move:日期，多一個 src:'hand'；後端（handCheck_）再擋一次天數、重疊、跨午夜。 ===== */
-const HAND_DAYS = 2;   // HANDLOG_FREE_v1（爸爸 12/23）：不限一天幾筆、合計幾分鐘；經驗值本來就有每天段數上限
+const HAND_MIN_DATE = '2026-10-25';   // HANDFREE_v1：補登不限單筆長度和天數，只擋未來、早於讀書計時上線日（防打錯年份）
+const HAND_DAYS = 2;   // 快捷鍵只有今天、昨天、前天；HANDLOG_FREE_v1（爸爸 12/23）：不限一天幾筆、合計幾分鐘；經驗值本來就有每天段數上限
 const HAND_CSS = `<style>.hl-opt{background:#fff;color:var(--ink);border:1px solid var(--c-gray-light-85);border-radius:10px;padding:8px 6px;font-weight:400;line-height:1.25;min-height:44px}
 .hl-opt small{display:block;font-size:11px;color:var(--muted)}.hl-opt[aria-checked="true"]{background:var(--plum-light);border:2px solid var(--plum);color:var(--plum);font-weight:700}
 .hl-opt[aria-checked="true"]::before{content:"✓ "}.hl-off{background:var(--c-kinari-95_13)!important;color:var(--c-nezumi-39)!important;border:1px dashed var(--c-gray-light-85)!important}
-#hlBox input[aria-invalid="true"]{border:2px solid var(--c-beni-40)}#hlBox .hl-g3 .hl-opt small{font-size:12px;white-space:nowrap}.hl-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.hl-g2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.hl-q{margin-top:12px;font-weight:700}</style>`;
+#hlBox input{min-height:44px;box-sizing:border-box}#hlBox .hl-g2 .hl-opt small{font-size:12px}#hlBox input[aria-invalid="true"]{border:2px solid var(--c-beni-40)}#hlBox .hl-g3 .hl-opt small{font-size:12px;white-space:nowrap}.hl-g3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:6px}.hl-g2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}.hl-q{margin-top:12px;font-weight:700}</style>`;
 function handName(k) { return k === 'focus' ? (ownMode() ? '專心' : '讀書') : mk(k === 'move' ? null : { k }).did === '練習' ? '藝文' : k === 'read' ? '閱讀' : k === 'medit' ? '冥想' : '運動'; }
 function handLink(k) { return (isFamily() || (ownMode() && !(S && S.b1Ok))) ? '' :   /* HANDLOG_FAM_v1：家人島島主 B1 開了也能補登（反套 HANDLINK_OWN） */ `<div style="text-align:center;margin-top:4px"><a href="#" onclick="handOpen('${k}');return false" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;color:var(--plum);font-size:14px;text-decoration:underline;text-underline-offset:3px">🕘 忘了計時？補記一筆</a></div>`; }
 function handOpen(k) {
   if (isFamily()) return;
   draft = { hand: { k, t: 'play', day: 0, row: 0, a: '', b: hhmm(Date.now()), done: 0 } }; tab = 'hand'; render(); window.scrollTo(0, 0);
 }
-function handSet(f, v) { const h = draft.hand; if (!h) return; h[f] = f === 'a' || f === 'b' || f === 't' ? String(v) : Number(v); render(); }
+function handPick(v) { const h = draft.hand; if (!h || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return; const d = Math.round((parseD(S.today).getTime() - parseD(v).getTime()) / 86400000); h.day = d; h.picked = 1; h.row = 0; render(); }   // HANDFREE_v1
+function handSet(f, v) { const h = draft.hand; if (!h) return; if (f === 'day') { h.more = 0; h.row = 0; } if (f === 'more' && !h.more) h.picked = 0; h[f] = f === 'a' || f === 'b' || f === 't' ? String(v) : Number(v); render(); }
 function handWho(h) { if (h.k === 'focus') { const w = h.row ? focusWho(h.row) : guide(); return w.emoji + ' ' + esc(w.name); } const kp = keeperOf(MOVE_KIND[h.k].page); return kp ? kpPic(kp) + ' ' + esc(kp.name) : guide().emoji + ' ' + esc(guide().name); }
 function handTw(ms) { const d = new Date(ms), h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0'); return (h < 12 ? '上午 ' : '下午 ') + ((h + 11) % 12 + 1) + ':' + m; }
 function handRange(a, b) { const x = handTw(a), y = handTw(b); return x + '～' + (x.slice(0, 2) === y.slice(0, 2) ? y.slice(3) : y); }
@@ -9172,12 +9176,13 @@ function handRange(a, b) { const x = handTw(a), y = handTw(b); return x + '～' 
 function handCalc(h) {
   const date = addD(S.today, -h.day), t = v => { const m = String(v || '').match(/^(\d{2}):(\d{2})$/); return m ? parseD(date).getTime() + (Number(m[1]) * 60 + Number(m[2])) * 60000 : null; };
   const start = t(h.a), end = t(h.b), r = { date, start, end, min: 0, err: '', bad: false };
+  if (h.more && !h.picked) { r.wait = true; r.noDate = true; return r; }
+  if (h.day < 0) { r.err = '這一天還沒到喔，換一天吧。'; r.badDate = true; return r; }
+  if (date < HAND_MIN_DATE) { r.err = '計時是 ' + HAND_MIN_DATE.replace(/-/g, '/') + ' 才有的，選那天或之後的日子吧。'; r.badDate = true; return r; }   // HANDFREE_v1
   if (start == null || end == null) { r.wait = true; return r; }
   if (end <= start) { r.err = '補記要在同一天裡喔。過了半夜 12 點的部分，可以選隔天再補一筆。'; r.bad = true; return r; }
   if (end > Date.now() + 60000) { r.err = '這個時間還沒到喔，改一下結束的時間吧。'; r.bad = true; return r; }
   r.min = Math.floor((end - start) / 60000);
-  const one = h.k === 'focus' ? FOCUS_MAX : MOVE_MAX;
-  if (r.min > one) { r.err = '一筆最多算 ' + one + ' 分鐘，可以分成幾筆補。'; r.bad = true; return r; }
   const kindOf = x => h.k === 'focus' ? 'focus' : (x.k || 'move');
   const fl = (S.save['focus:' + date] || {}).list || [], ml = (S.save['move:' + date] || {}).list || [];
   const live = [focusActive(), moveActive()].filter(x => x && x.date === date).map(x => ({ start: x.segs ? x.segs[0].start : x.start, end: Date.now() }));
@@ -9196,17 +9201,18 @@ function viewHand() {
   const lg = h.k === 'focus' && h.row ? logOf(r.date)[h.row] || 0 : 0;
   return HAND_CSS + `<div class="card" id="hlBox"><h2 style="margin:0">🕘 補記一筆${name}時間</h2>
     <div class="speech" style="margin-top:8px">${who}：「忘了按也沒關係，跟我說是什麼時候就好。」</div>
-    <div class="hl-q" id="hlDayQ">哪一天</div><div class="hl-g3" role="radiogroup" aria-labelledby="hlDayQ">${['今天', '昨天', '前天'].slice(0, HAND_DAYS + 1).map((t, i) => opt(h.day === i, t, `handSet('day',${i})`, short(addD(S.today, -i)))).join('')}</div>
+    <div class="hl-q" id="hlDayQ">哪一天</div><div class="hl-g2" role="radiogroup" aria-labelledby="hlDayQ">${['今天', '昨天', '前天'].slice(0, HAND_DAYS + 1).map((t, i) => opt(h.day === i && !h.more, t, `handSet('day',${i})`, short(addD(S.today, -i)))).join('')}${opt(!!h.more, '📅 其他天', `handSet('more',1)`, h.more && h.picked && !r.badDate ? short(r.date) : '自己選日期')}</div>
+    ${h.more ? `<div class="row" style="margin-top:8px"><label class="grow" style="margin:0" for="hlD">選日期</label><input type="date" lang="zh-TW" id="hlD" value="${h.picked ? r.date : ''}"${r.badDate ? ' aria-invalid="true"' : ''} min="${HAND_MIN_DATE}" max="${S.today}" style="width:auto" onchange="handPick(this.value)"></div>` : ''}
     ${h.k === 'art' ? `<div class="hl-q" id="hlTQ">做了什麼</div><div class="hl-g2" role="radiogroup" aria-labelledby="hlTQ">${Object.keys(ART_T).map(t => opt(h.t === t, ART_T[t].ic + ' ' + ART_T[t].name, `handSet('t','${t}')`)).join('')}</div>` : ''}
-    ${h.k === 'focus' ? `<div class="hl-q"><label for="hlRow">讀了哪一項</label></div><select id="hlRow" style="margin-top:6px" onchange="handSet('row',this.value)">${focusOptions(h.row)}</select>` : ''}
+    ${h.k === 'focus' ? `<div class="hl-q"><label for="hlRow">讀了哪一項</label></div><select id="hlRow" style="margin-top:6px" onchange="handSet('row',this.value)">${focusOptions(h.row, r.date)}</select>` : ''}
     <div class="row" style="margin-top:12px"><label class="grow" style="margin:0" for="hlA">開始</label><input type="time" lang="zh-TW" id="hlA" value="${h.a}"${inv} style="width:auto" onchange="handSet('a',this.value)"></div>
     <div class="row" style="margin-top:8px"><label class="grow" style="margin:0" for="hlB">結束</label><input type="time" lang="zh-TW" id="hlB" value="${h.b}"${inv} style="width:auto" onchange="handSet('b',this.value)"></div>
-    ${r.wait ? `<div class="muted" id="hlWhy" style="margin-top:10px">填好開始的時間，就會算出幾分鐘。</div>`
+    ${r.wait ? `<div class="muted" id="hlWhy" style="margin-top:10px">${r.noDate ? '先選是哪一天，再填時間。' : '填好開始的時間，就會算出幾分鐘。'}</div>`
       : r.err ? `<div class="speech" id="hlWhy" style="margin-top:12px">${who}：「${r.err}」</div>`
-      : `<div class="focus" style="margin-top:12px"><b>${r.min} 分鐘</b>${gain ? '・' + step.repeat(gain) + ' ' + ['', '一', '兩', '三', '四'][gain] + stepName + '，+' + gain * (h.k === 'focus' ? FOCUS_GREEN : MOVE_GREEN) + ' 綠點' : ''}</div>`}
+      : `<div class="focus" style="margin-top:12px"><b>${r.min} 分鐘</b>${gain ? '・' + (gain <= 4 ? step.repeat(gain) + ' ' + ['', '一', '兩', '三', '四'][gain] : step + ' ' + gain + ' ') + stepName + '，+' + gain * (h.k === 'focus' ? FOCUS_GREEN : MOVE_GREEN) + ' 綠點' : ''}</div>`}
     ${h.k === 'focus' && h.row && ok ? (lg === 2 ? '<div class="muted" style="margin-top:10px">✓ 這一項那天已經記過完成了</div>' : `<div class="hl-q" id="hlDoneQ">這一項讀完了嗎？</div><div class="hl-g3" role="radiogroup" aria-labelledby="hlDoneQ">${[[0, '還沒完'], [1, '部分'], [2, '讀完了']].map(([v, t]) => opt(h.done === v, t, `handSet('done',${v})`)).join('')}</div>`) : ''}
     <div class="row" style="margin-top:12px">${ok ? '<button class="grow" onclick="handSave()">存起來 ✨</button>' : '<button class="grow hl-off" aria-disabled="true" aria-describedby="hlWhy">存起來 ✨</button>'}<button class="ghost" onclick="handBack()">不補了</button></div>
-    <div class="muted" style="margin-top:8px">${h.k === 'move' ? '運動補記滿 ' + MOVE_STAMP + ' 分鐘，一樣會蓋那天的章。' : `可以補今天和前兩天。補記的會標「🕘 補記」。家人看得到的時間紀錄，也會標「🕘 補記」。`}</div></div>`;
+    <div class="muted" style="margin-top:8px">${h.k === 'move' ? '以前的日子都可以補，時間長短不限；經驗值一筆最多算 120 分鐘。補記滿 ' + MOVE_STAMP + ' 分鐘，一樣會蓋那天的章。' : h.k === 'focus' ? '以前的日子都可以補，時間長短不限；經驗值一筆最多算 120 分鐘。補記的會標「🕘 補記」，家人看得到的時間紀錄也一樣。' : '以前的日子都可以補，時間長短不限。補記的會標「🕘 補記」，家人看得到的時間紀錄也一樣。'}</div></div>`;
 }
 function handBack() { const k = (draft.hand || {}).k; draft = {}; if (k === 'focus') focusOpen(); else moveBack(k); }
 function handSave() {
@@ -11468,7 +11474,7 @@ function viewGuide() {
   ${sec('⏳', '讀書計時（集中の砂時計）', p('開始讀書時，在「📝 讀書計畫」裡按項目旁邊的 ⏳，讀完按「⏹ 停止」。每專心 ' + FOCUS_GLASS + ' 分鐘集一顆砂時計，一顆 +' + FOCUS_GREEN + ' 🌱 綠點，讀多久都算。中間想喝水就按「☕ 休息一下」，休息的時間不算。') +
     p('綠點可以拿到碼頭旁的「🌱 植木屋」種樹，首頁上方也看得到你有幾綠點。') +
     p('砂時計只看<b>讀了多久</b>，給的是綠點；經驗值還是從完成的項目來，讀完一項要勾「讀完了」才算完成。一項分好幾次讀完，每次的時間都會算進砂時計，最後一次再勾讀完了；一次讀好幾項，就按「換下一項」，或停止時一起勾。完成的經驗值每一項每天只算一次，所以自己按「完成」或停止時勾「讀完了」，都是同一份，不會重複算。') +
-    p('關掉 App 也會繼續計時。一次最多算 ' + FOCUS_MAX + ' 分鐘；忘了按停止的話，停止時可以把結束時間改早一點。週末確認這週時，每一項旁邊會寫這週計時了幾分鐘，給你參考。') + p('⏳ 首頁讀書計畫下面有一顆按鈕，寫著接下來要讀的那一項，按一下就開始計時。') + p('🏫 記一次上課：數理課、英文課、日文課上完，可以在讀書計時按「記一次上課」，把時間記進讀書時間，也會集砂時計，紀錄會標「🏫 上課」，家人看得到的時間紀錄也會這樣標；想改誰看得到，在「更多 → 誰看得到什麼」。') + p('🕘 補記一筆：忘了按計時，可以在計時卡片下面補今天和前兩天，填開始和結束的時間，綠點跟計時一樣算。同一天、同一種計時分兩次也會合起來算，每 25 分鐘一個。') /* GUIDE_SYNC_v1 */)}
+    p('關掉 App 也會繼續計時。一次最多算 ' + FOCUS_MAX + ' 分鐘；忘了按停止的話，停止時可以把結束時間改早一點。週末確認這週時，每一項旁邊會寫這週計時了幾分鐘，給你參考。') + p('⏳ 首頁讀書計畫下面有一顆按鈕，寫著接下來要讀的那一項，按一下就開始計時。') + p('🏫 記一次上課：數理課、英文課、日文課上完，可以在讀書計時按「記一次上課」，把時間記進讀書時間，也會集砂時計，紀錄會標「🏫 上課」，家人看得到的時間紀錄也會這樣標；想改誰看得到，在「更多 → 誰看得到什麼」。') + p('🕘 補記一筆：忘了按計時，可以在計時卡片下面補，以前的日子都可以，填開始和結束的時間，長短不限。綠點跟計時一樣算，同一天、同一種計時分兩次也會合起來算，每 25 分鐘一個；經驗值一筆最多算 120 分鐘。' + (ownMode() ? '' : '已經寫好的「本週三句話」和「燈塔的話」不會跟著改。')) /* GUIDE_SYNC_v1 */)}
   ${sec('✅', '週末確認這週', `<ol style="padding-left:20px;line-height:1.8;margin:6px 0">
       <li>到「📅 計畫」頁，按「✅ 確認這週」。</li>
       <li>每一項做了幾次，已經從每天的紀錄帶進來了。漏記的用 ＋／－ 補，做一半就按「½」。</li>
