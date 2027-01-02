@@ -176,6 +176,25 @@
   .dsigns:empty { display: none; }
   .dgo { display: inline-block; margin-top: 4px; padding: 10px 0 0; font-size: 14px; color: var(--plum); text-decoration: none; }
   @media (max-width: 360px) { .drow { gap: 6px; padding-left: 8px; } .drow .avatar { width: 36px; height: 36px; font-size: 26px; } .drow .grade { padding: 2px 5px; } .drw .chv { font-size: 12px; padding: 0 8px 0 0; } .drw .rcb { margin: 0 -6px; } }
+  /* MOBILE_SHORT1_v1 首頁島民頭像列、我的家三行小卡（美術 12/19 樣稿 B） */
+  .dav { display: flex; justify-content: space-between; gap: 4px; }
+  .davb { flex: 1 1 0; min-width: 0; min-height: 76px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; padding: 6px 2px; background: rgba(255,255,255,.85); border: 2px solid transparent; border-radius: 14px; color: inherit; font: inherit; cursor: pointer; }
+  .davb[aria-expanded="true"] { border-color: var(--plum); }
+  .avatar.davav { width: 44px; height: 44px; font-size: 30px; background: #fff; border-radius: 50%; flex: none; }
+  .davsn { font-size: 12px; line-height: 1.2; white-space: nowrap; }
+  .grade.davgr { position: absolute; top: 2px; right: 2px; margin: 0; padding: 1px 5px; font-size: 11px; line-height: 1.4; }
+  .davhint { font-size: 12px; color: var(--muted); margin: 6px 2px 0; }
+  .davbody { margin-top: 8px; border-radius: 14px; padding: 10px 12px 12px; }
+  .davbody .dvh { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+  .hmini { padding: 0; overflow: hidden; }
+  .hmrow { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 14px; background: none; border: 0; border-top: 1px solid var(--c-gray-light-85, #ddd); border-radius: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .hmrow:first-child { border-top: 0; }
+  .hmic { font-size: 22px; flex: none; }
+  .hmn { display: block; font-size: 16px; }
+  .hms { display: block; font-size: 13px; color: #5f5a55; }
+  .hmchv { color: var(--muted); font-size: 14px; flex: none; }
+  .hmbody > .card { margin: 0 8px 8px; }
+  .hmbody .row > button { flex: 1 1 0; min-width: 0; white-space: nowrap; }   /* 美術 12/20：320 寬冥想中兩顆鈕 1:1、「🏁 結束了」不換行 */
   /* MORE_FOLD_v1 更多頁收納（美術 11/4 兩輪、爸爸 11/4 21:49～21:59） */
   .mtop { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .mtop button { min-height: 44px; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; }
@@ -771,12 +790,13 @@ let tab = 'home';
 let draft = {};        // 表單暫存
 
 /* ===== 版本與更新紀錄：每次改版都要更新這裡和 viewGuide() 的玩法說明 ===== */
-const APP_VERSION = '2.52.106';
+const APP_VERSION = '2.52.107';
 // 下次預計更新（爸爸，2026-10-26：每週五 16:30 更新，每次同時公告下一次的內容）；發版時改這裡
 const NEXT_UP = { when: '', items: [] };
 // 會影響操作的項目照常寫；小修加 minor: true，畫面上摺起來（爸爸，2026-10-26）
 const GUIDE_FROM = '2.51.5';   // GUIDE_SYNC_v1：這條（含）以上、非 minor 的更新紀錄都要寫 guide（改到的玩法說明章節名，或「無」）
 const CHANGELOG = [
+  { v: '2.52.107', date: '2027-01-02', fam: [1], guide: ['我的家'], items: ['🏠 我的家整理過了，手機上不用滑那麼久：3D 房間回到最上面，日めくり、喝水、冥想計時收在三行小卡裡，點一行就在原地打開。', '👥 首頁清單模式的島民改成一排頭像，點頭像就在下面看到島民近況，再點一次收起。'] },   // MOBILE_SHORT1_v1
   { v: '2.52.106', date: '2027-01-02', fam: true, guide: ['我的家'], items: ['🏠 家升到 Lv.10 以後，第一次回到小島會跳出一張卡，問你要不要把家改建成別的風格；不想改就按「先不用」，之後隨時能在「🎨 改外觀」換，家具都會搬過去。'] },
   { v: '2.52.105', date: '2027-01-02', fam: false, guide: ['無'], items: ['📝 每天的計畫項目旁多了一個「備註」鍵，可以寫一行小筆記（50 個字以內），例如哪裡還不懂、做到哪裡。'] },
   { v: '2.52.104', date: '2027-01-02', fam: true, guide: ['無'], items: ['🏷️ 3D 小島上，名牌偶爾不見、只剩細線的狀況修好了；重疊時變淡的名牌，底下的線也會一起變淡。'] },
@@ -1999,9 +2019,26 @@ function distRow(s) {
       ${streetTrial(s)}${streetRcSlot(s, rc)}
       ${BETA3D ? `<a class="dgo" href="javascript:void 0" onclick="distGo('${s}')">去${st} ›</a>` : ''}</div>` : ''}</div>`;
 }
+// ===== MOBILE_SHORT1_v1 首頁清單模式：島民一排頭像（美術 12/19；文案 365）。點頭像在下面打開原本的展開內容，沿用 distOpen；
+// 家人自己的島（ownMode）照舊一位一行。等級小圓牌和原本那一行同一個 streetGrade（家人看她的島原本就看得到，沒有擴大）
+function distAvRow() {
+  const one = s => { const r = resident(s), gr = D.grades[s], open = distOpen === s;
+    return `<button class="davb" aria-expanded="${open}" onclick="distTap('${s}')" aria-label="${esc(r.name)}，${SUBJECT_NAME[s]}，等級${gr && gr.level && String(gr.level).trim() !== '?' ? ' ' + esc(gr.level) : '未定'}，點一下${open ? '收起' : '展開'}">
+      <span class="avatar davav">${r.pic}</span>${streetGrade(s).replace('class="grade', 'class="grade davgr')}<span class="davsn">${SUBJECT_NAME[s]}</span></button>`; };
+  const s = SUBJECTS.includes(distOpen) ? distOpen : '';
+  return `<div class="dav" role="group" aria-label="島民">${SUBJECTS.map(one).join('')}</div>
+    <div class="davhint">${isFamily() ? '點頭像，看島民近況' : '點頭像，看島民近況和快問快答'}</div>${s ? distAvBody(s) : ''}`;
+}
+function distAvBody(s) {
+  const r = resident(s), n = houseN(s), k = D.kizuna && D.kizuna.her[s], st = streetName(SUBJECT_NAME[s]), rc = rcEntry(s);
+  return `<div class="dbody davbody"><div class="dvh"><b>${esc(r.name)}</b><span class="muted">${SUBJ_IC[s]} ${k ? esc(k.name) : st}</span><span class="muted" style="margin-left:auto">🏠 ${n}</span></div>
+    <div class="muted" style="margin-bottom:4px">${SUBJ_IC[s]} ${st}</div>${streets(s)}
+    ${streetTrial(s)}${streetRcSlot(s, rc)}
+    ${BETA3D ? `<a class="dgo" href="javascript:void 0" onclick="distGo('${s}')">去${st} ›</a>` : ''}</div>`;
+}
 function viewHomeBody() {
   const g = guide(), ev = residentEvent();
-  const districts = SUBJECTS.map(distRow).join('');   // DIST_ROW_v1 一位一行，點開一次一張
+  const districts = ownMode() ? SUBJECTS.map(distRow).join('') : distAvRow();   // DIST_ROW_v1 一位一行，點開一次一張；MOBILE_SHORT1_v1 她的島、家人看她的島改一排頭像
   const toggle = BETA3D ? `<div class="row" style="margin-bottom:10px">
       <button class="${use3D() ? '' : 'ghost'}" onclick="local.set('islandView','3d'); render()">🏝️ 3D 小島</button>
       <button class="${use3D() ? 'ghost' : ''}" onclick="local.set('islandView','list'); render()">📋 清單</button>
@@ -4283,6 +4320,28 @@ function visitRow(except) {
     return `<button class="ghost" style="padding:6px 8px;display:flex;flex-direction:column;align-items:center;min-width:58px" onclick="openHouse('${s}')"><span style="font-size:28px">${r.ipic}</span><small>${esc(r.name)}</small></button>`; }).join('')}</div>
     ${except && except !== 'me' ? `<button class="ghost" style="width:100%;margin-top:8px" onclick="openHouse('me')">🏠 回我的家</button>` : ''}</div>`;
 }
+// ===== MOBILE_SHORT1_v1 我的家：日めくり、喝水、冥想計時收成三行小卡（美術 12/19 B；文案 365 定稿）。只在她自己的島；
+// 家人看她的島、家人自己的島照原本排法（hmOn 為 false）。每行照原本的 card()（periodHides、FamIsle）判斷，被藏的那行不出現。
+// 一次只開一張；冥想計時進行中，沒有自己點過時預設打開冥想那行。不加紅點、不報 0（文案 365、學習策略 12/20）
+let hmOpen = null;   // null＝沒點過；'' 全部收起；diary／water／medit
+function hmOn() { return !isFamily() && !ownMode(); }
+function hmTap(k) { const cur = hmOpen === null ? hmDefault() : hmOpen; hmOpen = cur === k ? '' : k; render(); }
+function hmDefault() { const m = moveActive(); return m && m.k === 'medit' ? 'medit' : ''; }
+function waterCups(cc) { return Math.round(cc / WATER_CUP * 10) / 10; }   // 和運動健康頁（文案 358）同一種進位：到 0.1 杯
+function meditWeekMin() { let n = 0; for (let d = mondayOf(S.today); d <= S.today; d = addD(d, 1)) ((S.save['move:' + d] || {}).list || []).forEach(r => { if (r && r.k === 'medit') n += Number(r.min) || 0; }); return n; }
+function houseMini() {
+  const wd = d => '日一二三四五六'.charAt(parseD(d).getDay()), m = moveActive(), run = m && m.k === 'medit';
+  const dy = S.save['diary:' + S.today] || {}, cc = waterList().reduce((a, w) => a + w.cc, 0), wm = meditWeekMin(), md = S.today.split('-');
+  const rows = [
+    ['diary', '📆', '日めくり', card('diary', diaryCard()), dy.text ? ['今天寫好了', '今天寫好了'] : [short(S.today) + '（' + wd(S.today) + '）', Number(md[1]) + ' 月 ' + Number(md[2]) + ' 日星期' + wd(S.today)]],
+    ['water', '🥤', '喝水', card('water', waterCard()), cc > 0 ? ['今天 ' + waterCups(cc) + ' 杯', '今天 ' + waterCups(cc) + ' 杯'] : ['記喝了幾杯', '記喝了幾杯']],
+    ['medit', '⏱️', '冥想計時', card('medit', moveBlock('medit')), run ? ['冥想中 <span class="moveClock">' + moveClockText(moveMs(m)) + '</span>', '冥想中，已經 ' + Math.floor(moveMs(m) / 60000) + ' 分 ' + Math.floor(moveMs(m) / 1000) % 60 + ' 秒'] : wm > 0 ? ['這週 ' + wm + ' 分鐘', '這週 ' + wm + ' 分鐘'] : ['從這裡開始計時', '從這裡開始計時']]
+  ].filter(r => r[3]);
+  if (!rows.length) return '';
+  const open = hmOpen === null ? hmDefault() : hmOpen;
+  return `<div class="card hmini">${rows.map(([k, ic, name, html, [sum, say]]) => { const o = open === k;
+    return `<button class="hmrow" aria-expanded="${o}" onclick="hmTap('${k}')" aria-label="${name}，${say}${run && k === 'medit' ? '' : '，點一下' + (o ? '收起' : '打開')}"><span class="hmic" aria-hidden="true">${ic}</span><span class="grow"><b class="hmn">${name}</b><span class="hms">${sum}</span></span><span class="hmchv" aria-hidden="true">${o ? '▴' : '▾'}</span></button>${o ? `<div class="hmbody">${html}</div>` : ''}`; }).join('')}</div>`;
+}
 function viewHouse() {
   if (houseWho !== 'me' && RES_FURNITURE[houseWho]) return viewResHouse(houseWho);
   homePeakSync();   // HOUSE3_v1：沒經過 3D 小島也記下歷來最高等級
@@ -4298,15 +4357,16 @@ function viewHouse() {
     <div class="htabs">${[['room', '🛋️ 房間'], ['shop', '🛒 家具店'], ['keep', '🏅 收藏']].map(([k, n]) =>
       `<button class="${houseTab === k ? '' : 'ghost'}" onclick="houseTab='${k}';draft.arrange=false;render()">${n}</button>`).join('')}</div>
     ${houseTab === 'room' ? `
-    ${card('homeMate', homeMateCard())}
+    ${hmOn() ? '' : `${card('homeMate', homeMateCard())}
     ${card('chore', choreCard()) /* HOUSE_CHORE_v1 */}
     ${card('diary', diaryCard())}
     ${card('water', waterCard())}
-    ${card('medit', moveBlock('medit'))}
+    ${card('medit', moveBlock('medit'))}`}
     <div class="card"><h3>🛋️ 房間</h3>${roomTabs()}${roomHtml(curRoom(), vs)}
       <div class="speech" style="margin-top:10px"><b>${esc(vr.name)}</b>來作客：${esc(vline)}</div>
       ${isFamily() ? '' : draft.arrange ? arrangeHtml() : `<button class="ghost" style="width:100%;margin-top:10px" onclick="draft.arrange=true;draft.pick=null;render()">🧩 自己擺家具</button>`}
       <div class="muted" style="margin-top:6px">${curRoom() === 'me' ? `${roomsOpen().length > 1 ? '客廳' : '房間'}可以擺 ${tier.slots} 件家具，房子越大擺越多。` : `這間可以擺 ${ROOM_SLOTS} 件家具。`}買家具、把家具擺出來或收起來，在「🛒 家具店」和「🏅 收藏」。${roomsOpen().length > 1 ? '擺出來的家具會放進你最後打開的那一間，一件家具一次只會在一間。' : ''}</div></div>
+    ${hmOn() ? card('chore', choreCard()) + card('homeMate', homeMateCard()) + houseMini() : ''}
     ${visitRow('me')}
     ${card('wardrobe', wardrobeCard())}`
       : houseTab === 'shop' ? furnShop('me') + card('wearShop', wearShopCard()) + `<div class="row" style="margin-bottom:10px"><button class="ghost grow" onclick="houseTab='room';render();window.scrollTo(0,0)">🛋️ 回房間看看擺好的樣子</button></div>`
@@ -4655,7 +4715,7 @@ function habitCard() {
 /* ===== HEALTH_ENTRY_v1 運動健康頁的「生活小紀錄」（12/19，文案 358 定稿）：只放入口，點了走到原本的畫面，不搬卡、不動後端。
    她的島：睡眠（sleepOn）、喝水、吃藥；家人島：由 family.js 的 healthLinksOwn 照開著的模組給；家人看她的島：整張不出現 ===== */
 function healthSleepSub() { const m = S.save && S.save['sleep:' + S.today.slice(0, 7)], r = m && m.d && m.d[S.today.slice(8, 10)]; return r ? '昨晚記好了' : '記昨晚睡了多久'; }
-function healthWaterSub() { const cc = waterList().reduce((a, w) => a + w.cc, 0); return cc > 0 ? '今天 ' + (Math.round(cc / WATER_CUP * 10) / 10) + ' 杯・在「我的家」' : '在「我的家」'; }
+function healthWaterSub() { const cc = waterList().reduce((a, w) => a + w.cc, 0); return cc > 0 ? '今天 ' + waterCups(cc) + ' 杯・在「我的家」' : '在「我的家」'; }
 /* BACK_WALK_v1：兩顆鈕並列（右鈕字同 App 現有的回首頁鈕：她的島「回到小島 🏝️」、家人自己的島「回到我的島 🏝️」）。左「← 回上一頁」：從運動健康頁的小紀錄進來回運動健康，其他回更多；SUB_BACK 不存檔，重新整理就回更多 */
 window.subBackBar = function (pre, top) {
   const back = window.SUB_BACK === 'walk' ? "go('walk')" : "go('more')";
@@ -11471,7 +11531,7 @@ function viewGuide() {
     p('可以邀一位同住的夥伴（寵物或室友都可以，自己取名、選樣子或上傳圖、寫個性）。第一次進門他會跟你說明家裡有什麼，之後你回家他會說「おかえり」。') +
     p('牆上的 📆 日めくり（撕頁日曆）：睡前可以寫今天的一句話或心情，大約 30 字，寫完同住夥伴會回你一個表情；按 ◀ ▶ 可以翻回去看。不寫也沒關係，不會提醒、也沒有獎勵。每一頁預設只有你自己看得到，想給家人看的那頁，在「這一頁給誰看」選人，隨時可以收回。') +
     p('在家裡下面的「🏘️ 去島民家作客」，可以拜訪五位島民的家（3D 小島點一個街區也可以去）。每位島民都有三件最想要的專屬家具，你送的家具會擺在他的客廳，牆壁顏色也可以幫他換。送越多，他越開心。') +
-    p('家裡上面有三個分頁：🛋️ 房間（日めくり、喝水、3D 房間、去島民家作客）、🛒 家具店、🏅 收藏（運動獎勵、燈塔和智慧島送的家具、徽章）。') + p('🌬️ 冥想計時：在你的家開始冥想，開始前可以選時間到了輕輕響一聲。每 25 分鐘一朵蓮花 🪷 +10 綠點，同一天分幾次也會加起來算；忘了按也可以補記。你在「誰看得到什麼」為哪位家人打開了「計畫和讀書紀錄」，那位家人也看得到冥想的分鐘數。') + p('🌙 <b>晚安熄燈</b>：家裡有同住的夥伴的話，晚上 9 點半到清晨 4 點回家時，夥伴會問「今天先到這裡？」。按「熄燈」，房間的燈會慢慢暗下來，夥伴跟你說晚安，點一下畫面就回到小島；按「再待一下」，今晚就不再問。一個晚上只問一次，不記時間、不算天數。') + p('🧹 <b>每週一件家事</b>：這週還沒選的話，回家時夥伴會問「這週要不要幫家裡做一件事？」，6 件挑一件，也可以按「這週不用」。做好了自己按「✓ 做好了」，🌱 +10 綠點，一週算一次。週日前沒勾也沒關係，過了週日就會自己收起來，下週再問。家人本來看不到。做好了按「📨 告訴家人」選人，那位家人的島上才會出現；這週之內都可以收回。12/16～12/22、寒假合宿期間和 4/16 起到會考不會問。') /* GUIDE_SYNC_v1 */ + p('「房間」最下面有 🧥 衣櫃，收著你買和做的衣物，說明在「衣物」那一節。'))}
+    p('家裡上面有三個分頁：🛋️ 房間（3D 房間、去島民家作客；日めくり、喝水、冥想計時收在三行小卡裡，點一行就打開）、🛒 家具店、🏅 收藏（運動獎勵、燈塔和智慧島送的家具、徽章）。') + p('🌬️ 冥想計時：在你的家開始冥想，開始前可以選時間到了輕輕響一聲。每 25 分鐘一朵蓮花 🪷 +10 綠點，同一天分幾次也會加起來算；忘了按也可以補記。你在「誰看得到什麼」為哪位家人打開了「計畫和讀書紀錄」，那位家人也看得到冥想的分鐘數。') + p('🌙 <b>晚安熄燈</b>：家裡有同住的夥伴的話，晚上 9 點半到清晨 4 點回家時，夥伴會問「今天先到這裡？」。按「熄燈」，房間的燈會慢慢暗下來，夥伴跟你說晚安，點一下畫面就回到小島；按「再待一下」，今晚就不再問。一個晚上只問一次，不記時間、不算天數。') + p('🧹 <b>每週一件家事</b>：這週還沒選的話，回家時夥伴會問「這週要不要幫家裡做一件事？」，6 件挑一件，也可以按「這週不用」。做好了自己按「✓ 做好了」，🌱 +10 綠點，一週算一次。週日前沒勾也沒關係，過了週日就會自己收起來，下週再問。家人本來看不到。做好了按「📨 告訴家人」選人，那位家人的島上才會出現；這週之內都可以收回。12/16～12/22、寒假合宿期間和 4/16 起到會考不會問。') /* GUIDE_SYNC_v1 */ + p('「房間」最下面有 🧥 衣櫃，收著你買和做的衣物，說明在「衣物」那一節。'))}
   ${sec('⏱️', '運動計時', p('到運動健康頁按「🏃 出發！」開始，回來按「🏁 回來了」。中途可以按「☕ 休息一下」，休息的時間不算。') + p('每運動 ' + MOVE_STEP + ' 分鐘留下一個足あと 👣，+' + MOVE_GREEN + ' 綠點，動多久都算；綠點可以去植木屋種樹。' + '運動計時不給島幣。') + p('每累積 20 分鐘，多 10 點經驗值，一天最多 50 點。運動章和足あと照舊。') /* EX_XP_v1 玩法說明 */ + p('一次運動滿 ' + MOVE_STAMP + ' 分鐘，會自動幫你蓋今天的章。一次最多算 ' + MOVE_MAX + ' 分鐘，忘了按「回來了」可以把結束時間改早一點。讀書計時和運動計時一次只能開一個。') + p('沒帶手機（體育課、校隊練習）也沒關係，照樣按「今天運動了」蓋章，只是沒有綠點。') + p('運動計時結束的時候，可以選動了什麼、感覺怎麼樣，也可以都不選。感覺在 App 裡只有你自己看得到；動了什麼，你在「誰看得到什麼」把「計畫和讀書紀錄」分享給誰，誰就看得到。週六、日，海邊步道的管理員會說這週動了什麼；每月第一個週末，會說說上個月的樣子。') + p('🎼 藝文活動也算：到「音樂廳」選「🎻 練習、上課」「🎫 聽音樂會、看展演」「🥁 樂團排練」或「🎨 畫畫、書法、創作」開始計時，每 ' + MOVE_STEP + ' 分鐘一個音符 🎵，+' + MOVE_GREEN + ' 綠點，多久都算，不用證明。藝文計時不會蓋運動的章，運動和藝文一次只能開一個計時。') + p('一週藝文計時滿 ' + ART_WEEK_MIN + ' 分鐘就算一週，累積幾週就解鎖藝文家具，不用島幣，拿到的也不會收回：') +
     `<table><tr><th>累積週數</th><th>解鎖的家具</th></tr>${ART_REWARDS.map(r => `<tr><td>${r.weeks} 週</td><td>${r.ic} ${esc(r.name)}</td></tr>`).join('')}</table>` + p('音樂廳在 3D 小島碼頭廣場的正前方，這週有來計時，晚上大玻璃會亮。') + p('忘了按也可以在卡片下面「補記一筆」，藝文、閱讀計時也一樣。') /* GUIDE_SYNC_v1 */)}
   ${sec('💊', '吃藥', p('首頁「今日のおつとめ」有一行「💊 吃藥」。早上和晚上各有一段時間（一開始是早上 7～10 點、晚上 7～10 點，可以自己改），這段時間打開小島，它會問一聲；吃了就按一下。時間過了也可以補勾，按錯再按一次就取消。補勾只是補記；忘了吃要不要補吃，請照醫師或藥師說的做。') + p('到了你設的提醒時間還沒勾，每一頁最上面會出現一條小提醒；按「我吃了」就記下，按「今天不用」，這個時段今天就不再出現。提醒從幾點開始，可以在吃藥的設定裡選。') + p('這裡不給綠點、島幣或經驗值，也不算連續天數，只是幫你記得。小島沒打開不會叫你，要準時提醒，可以用手機鬧鐘，或在設定裡按「📅 加到 Google 日曆」。') + p('只記有沒有勾、幾點勾的，不記吃什麼藥，也不會送給 AI。預設只有你自己看得到；想讓爸爸看到，可以在設定裡打開，隨時可以關。'))}
