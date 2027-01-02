@@ -282,6 +282,8 @@
     return null; }
   // ② 名牌連線
   let tags = [], tagLines = null, tagDots = null, tagDirty = true, tagLast = -1e9, tagNight = null;
+  let tagRedo = false, tagRedoAt = -1e9, tagScan = -1e9;   // TAG_ORPHAN_v1：名牌被換掉卻沒重收時，下一幀自己重收（2 秒內最多 1 次）
+  const tagIn = o => { while (o) { if (o === scene) return true; o = o.parent; } return false; };   // TAG_ORPHAN_v1：沿 parent 找得到場景才算在
   const TAG_GAP = 16;   // 名牌底邊離屋頂幾個 CSS 像素（連線的長度）
   const TAG_INK = P1C.sumi_17_2, TAG_INK_A = 0.55, TAG_NIGHT = P1C.washi_99_2, TAG_NIGHT_A = 0.6, TAG_PX = 2, TAG_DOT = 5, TAG_TIP = 5;   // 色票：美術 10/29（墨、和紙白）
   const placeDeclutter = labelDeclutter(() => tags.filter(t => t.sp.visible).map(t => t.sp));
@@ -338,7 +340,7 @@
       tagLines.renderOrder = 9; tagLines.frustumCulled = false; tagDots.frustumCulled = false; tagLines.userData.tagLine = tagDots.userData.tagLine = true;
       lin(tagLines.material.color); lin(tagDots.material.color); scene.add(tagLines); scene.add(tagDots); }
     tagLines.geometry.dispose(); tagDots.geometry.dispose();
-    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 9 * 3), 3)); tagLines.geometry = lg;   // 每條：長條 2 個三角形＋尖角 1 個
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 9 * 3), 3)); lg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 9 * 4).fill(1), 4)); tagLines.geometry = lg;   // TAG_ORPHAN_v1：第 4 個值是透明度   // 每條：長條 2 個三角形＋尖角 1 個
     const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); tagDots.geometry = dg;
     tagDirty = true; placeDeclutter.mark();
   }
@@ -348,7 +350,7 @@
     if (!tagEdgeDirty || now - tagEdgeAt < 100) return; tagEdgeDirty = false; tagEdgeAt = now;
     const W = container.clientWidth || 1, H = container.clientHeight || 1; let moved = false;
     // 沒推之前的位置：直接投影屋頂上那一點（不用「現在位置減 shift」反推，透視下推得很遠時會越推越偏）；離畫面太遠的不推
-    tags.forEach(t => { const U = t.sp.userData; if (U.base) { _p.copy(U.base); t.sp.parent.localToWorld(_p); _p.y = t.top; } else t.sp.getWorldPosition(_p); _p.project(camera);
+    tags.forEach(t => { if (!t.sp.parent) return;   /* TAG_ORPHAN_v1 */ const U = t.sp.userData; if (U.base) { _p.copy(U.base); t.sp.parent.localToWorld(_p); _p.y = t.top; } else t.sp.getWorldPosition(_p); _p.project(camera);
       const x = (_p.x + 1) / 2 * W, half = (U.px || 20) * (U.ar || 1) / 2, far = _p.z > 1 || _p.z < -1 || x < -W || x > 2 * W || Math.abs(_p.y) > 1.2;
       const s = far ? 0 : x - half < 8 ? 8 - (x - half) : x + half > W - 8 ? (W - 8) - (x + half) : 0; if (Math.abs(s - (t.sp.userData.shift || 0)) > 0.5) { t.sp.userData.shift = s; moved = true; } });
     if (moved) { tagDirty = true; placeDeclutter.mark(); }
@@ -356,13 +358,18 @@
   function updateTags(now) {
     if (!tagLines) return;
     const low = window.FpsGuard && FpsGuard.level() >= 2; tagLines.visible = tagDots.visible = !low && tags.length > 0; if (low) return;
+    if (tagRedo) { tagRedo = false; collectTags(); }   // TAG_ORPHAN_v1
+    if (now - tagScan > 500) { tagScan = now; if (tags.some(t => !tagIn(t.sp))) tagDirty = true; }   // TAG_ORPHAN_v1：每 0.5 秒查一次有沒有名牌離開了場景
+    { const C = tagLines.geometry.attributes.color; if (C) { let ch = false; tags.forEach((t, i) => { const a = Math.min(1, Math.max(0, t.sp.material.opacity)); if (t.ao !== a) { t.ao = a; for (let j = 0; j < 9; j++) C.array[(i * 9 + j) * 4 + 3] = a; ch = true; } }); if (ch) C.needsUpdate = true; const vc = tags.some(t => t.ao < 1); if (vc !== tagLines.material.vertexColors) { tagLines.material.vertexColors = vc; tagLines.material.needsUpdate = true; } } }   // TAG_ORPHAN_v1：引線透明度乘上名牌透明度；平常（全是 1）不開 vertexColors，畫面和改版前逐像素相同
     const night = envNow.phase === 'night'; if (night !== tagNight) { tagNight = night;
       tagLines.material.color.setHex(night ? TAG_NIGHT : TAG_INK); tagLines.material.opacity = night ? TAG_NIGHT_A : TAG_INK_A; tagDots.material.color.setHex(night ? TAG_NIGHT : TAG_INK); lin(tagLines.material.color); lin(tagDots.material.color); }
     if (!tagDirty && !flyAnim) return; tagDirty = false; tagLast = now;   // 鏡頭動了才算（工程顧問 10/29：頂點只在 change 時算；淡化另外每 100ms 一次）
     const H = container.clientHeight || 1, k = 2 * Math.tan(camera.fov * Math.PI / 360) / H;   // 一個 CSS 像素在距離 1 的世界長度
     _r.setFromMatrixColumn(camera.matrixWorld, 0).setY(0).normalize();
     const L = tagLines.geometry.attributes.position.array, D = tagDots.geometry.attributes.position.array;
-    tags.forEach((t, i) => { if (t.anchor) t.top = t.anchor.getWorldPosition(_p).y + t.dy;   // 錨點被搬了，屋頂高度跟著
+    tags.forEach((t, i) => {
+      if (!tagIn(t.sp)) { L.fill(0, i * 27, i * 27 + 27); D[i * 3] = D[i * 3 + 1] = D[i * 3 + 2] = NaN; if (now - tagRedoAt > 2000) { tagRedo = true; tagRedoAt = now; } return; }   // TAG_ORPHAN_v1：名牌已不在場景：線、尖角、點都不畫，並排下一幀重收
+      if (t.anchor) t.top = t.anchor.getWorldPosition(_p).y + t.dy;   // 錨點被搬了，屋頂高度跟著
       t.sp.getWorldPosition(_p); const d = _p.distanceTo(camera.position), px = d * k, hp = t.sp.userData.px || 22;
       // 名牌浮在屋頂上方 TAG_GAP 像素（螢幕上的距離固定，拉遠拉近都看得到連線）
       // 錨點正上方（貼邊的名牌照 userData.shift 像素往內推，連線斜過去還是指到屋頂）
@@ -375,7 +382,7 @@
       put(0, x0, z0, y0, -w); put(1, x0, z0, y0, w); put(2, x, z, ys, w); put(3, x0, z0, y0, -w); put(4, x, z, ys, w); put(5, x, z, ys, -w);   // 連線（屋頂到尖角）
       put(6, x, z, yb, -tw); put(7, x, z, yb, tw); put(8, x, z, ys, 0);   // 名牌底邊中央的小尖角
       D[i * 3] = x0; D[i * 3 + 1] = y0; D[i * 3 + 2] = z0;
-      if (!t.sp.visible) { L.fill(0, o, o + 27); D[i * 3] = D[i * 3 + 1] = D[i * 3 + 2] = NaN; }   // PLACEAT_v2 藏起來的名牌不畫連線
+      if (!t.sp.visible || !t.sp.material.map || t.sp.material.opacity < 0.05) { L.fill(0, o, o + 27);   /* TAG_ORPHAN_v1 沒貼圖或幾乎透明的名牌也不畫連線 */ D[i * 3] = D[i * 3 + 1] = D[i * 3 + 2] = NaN; }   // PLACEAT_v2 藏起來的名牌不畫連線
     });
     tagLines.geometry.attributes.position.needsUpdate = true; tagDots.geometry.attributes.position.needsUpdate = true;
     tagLines.geometry.computeBoundingSphere();
@@ -806,7 +813,7 @@
     lin(seasonFx.material.color.setHex(t.fx === 'maple' ? 0xc8452d : t.fx === 'firefly' ? 0xf6f08a : 0xf2c6cf));
     seasonFx.material.size = t.fx === 'firefly' ? 0.16 : 0.22;
     showSeasonFx();
-    if (gardenLayer && ctx) buildGarden();
+    if (gardenLayer && ctx) { buildGarden(); tagRedo = true; }   // TAG_ORPHAN_v1
   }
   function showSeasonFx() {
     if (!seasonFx) return;
@@ -2381,8 +2388,8 @@ function isletTreeAt(it, k, placeAt) {   // 小島 it（slot、style、key）第
       if (!home3Loading) {
         home3Loading = true;
         const s = document.createElement('script'); s.src = 'home3d.js';
-        s.onload = () => { homeSig = ''; buildHome(); shadowDirty = true; };
-        s.onerror = () => { home3Loading = false; homeSig = ''; buildHome3Fail = true; buildHome(); };
+        s.onload = () => { homeSig = ''; buildHome(); shadowDirty = true; tagRedo = true; };   // TAG_ORPHAN_v1
+        s.onerror = () => { home3Loading = false; homeSig = ''; buildHome3Fail = true; buildHome(); tagRedo = true; };   // TAG_ORPHAN_v1
         document.head.appendChild(s);
       }
       return !buildHome3Fail;   // 載入中先不畫；載不到就退回 classic
