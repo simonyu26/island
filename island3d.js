@@ -409,6 +409,7 @@
   }
   // 天色與天氣
   let homeLayer, homeSig = '', walkLayer, walkSig = '';
+  let mateSp = null, mateSig = '', mateW = null, mateMoving = false;   /* HOME_MATE3D_v1 */
   // 燈塔（學習中心）：岬角上的燈塔、海灘的漂流瓶、海上的紙燈籠
   let lightLayer, lightSig = null, lamp = null, beam = null, floats = [];
   // 節氣：草地、樹葉的顏色與飄落的花瓣／楓葉／螢火蟲
@@ -2549,6 +2550,7 @@ function isletTreeAt(it, k, placeAt) {   // 小島 it（slot、style、key）第
     const hits = ray.intersectObjects(root.children, true);
     const tagAt = hits.findIndex(h => h.object.visible && h.object.parent && h.object.parent.userData.laneTag);   // FAM_LANES_v1
     if (tagAt > 0) hits.unshift(Object.assign({}, hits.splice(tagAt, 1)[0], { distance: 0 }));
+    if (mateHit(e)) { if (ctx.mate && !ctx.mate.noClick && ctx.onMate) ctx.onMate(); return; }   // HOME_MATE3D_v1：點夥伴先算；家人看 本人 的島（noClick）點了沒有反應，也不穿到主屋
     const tg = placeTagAt(e.clientX, e.clientY);   // PLACE_PICK_v1：名牌（44px 方框）先算
     if (tg) { tg.sp.getWorldPosition(_p); firePlace(tg.key, tg.arg, _p.clone().setY(tg.top)); return; }
     for (let i = hits.length - 1; i >= 0; i--) if (tags.some(t => t.sp === hits[i].object)) hits.splice(i, 1);   // 名牌只用上面的方框判斷（淡掉的名牌不擋下面的東西）
@@ -2693,6 +2695,90 @@ function isletTreeAt(it, k, placeAt) {   // 小島 it（slot、style、key）第
     for (const g of walkList) { const av = g.children[0]; if (av.userData.ox) av.position.x += av.userData.ox; }
   }
   function walkState() { return (walkList || []).map(g => ({ s: g.userData.subject, x: g.children[0].position.x, y: g.children[0].position.y, z: g.children[0].position.z, lx: g.children[1].position.x, ly: g.children[1].position.y, lz: g.children[1].position.z })); }
+  // ---------- HOME_MATE3D_v1 同住夥伴在家附近走動（B 小身影：貼紙白邊＋腳下影子，大小 1.3，1 個 sprite＝1 個 draw call） ----------
+  // 夥伴只在「我的家」庭院 1.2～2.0 的範圍走；晚上 19:00～5:00、CALM、FpsGuard 降級時停在門口右前方。點選不靠 sprite 的 raycast（它不看透明度），改用比身體小一點的圓形 hitbox。
+  const MATE_SIZE = 1.3, MATE_HIT = 0.7, _mq = new THREE.Quaternion(), _me = new THREE.Euler(), _mp2 = new THREE.Vector3(), _mp3 = new THREE.Vector3();
+  function mateHash(n, k) { const x = Math.sin(n * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); }
+  function mateSpot(n) {   // 相對家的局部座標（z>0 是家的正前方）；正前方中間會被前面的建物擋住，抽到就丟掉重抽，最多 5 次，不行就退到左右兩側
+    for (let t = 0; t < 5; t++) {
+      const a = mateHash(n, t * 2 + 1) * Math.PI * 2, r = 1.2 + 0.8 * mateHash(n, t * 2 + 2), lx = Math.cos(a) * r, lz = Math.sin(a) * r;
+      if (!(lz > 0 && Math.abs(lx) < 0.8)) return { x: lx, z: lz };
+    }
+    return { x: (mateHash(n, 9) < 0.5 ? -1 : 1) * 1.6, z: 0.2 };
+  }
+  const MATE_DOOR = { x: 1.0, z: 1.25 };
+  function mateArc(A, B, f) {   // 沿著家的外圍走弧線（角度走最短邊、半徑線性變），不會穿過家
+    const a1 = Math.atan2(A.z, A.x), a2 = Math.atan2(B.z, B.x), r1 = Math.hypot(A.x, A.z), r2 = Math.hypot(B.x, B.z);
+    let da = a2 - a1; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    const a = a1 + da * f, r = r1 + (r2 - r1) * f; return { x: Math.cos(a) * r, z: Math.sin(a) * r };
+  }
+  function matePos(t) {   // 一輪 P 秒：走 dw 秒到新落點，其餘時間停著；起步停步各 15% 緩衝
+    const P = 26 + 8 * mateHash(0, 3), dw = 12, n = Math.floor(t / P), u = t - n * P, B = mateSpot(n);
+    if (u >= dw) return { x: B.x, z: B.z, moving: false };
+    const A = mateSpot(n - 1), f = u / dw, r = 0.15, e = f < r ? f * f / (2 * r * (1 - r)) : f > 1 - r ? 1 - (1 - f) * (1 - f) / (2 * r * (1 - r)) : (f - r / 2) / (1 - r);
+    const q = mateArc(A, B, e); q.moving = true; return q;
+  }
+  function mateDraw(m, img) {   // 256×256：影子、白邊（剪影往 16 個方向各位移 9px）、本體；照片裁成圓角方形
+    const N = 256, cv = document.createElement('canvas'); cv.width = cv.height = N; const g = cv.getContext('2d');
+    g.fillStyle = 'rgba(58,42,51,0.28)'; g.beginPath(); g.ellipse(N / 2, N - 22, N * 0.30, 16, 0, 0, Math.PI * 2); g.fill();
+    const o = document.createElement('canvas'); o.width = o.height = N; const og = o.getContext('2d');
+    if (img) { const sz = N * 0.66, x = (N - sz) / 2, y = N / 2 - 4 - sz / 2, r = sz * 0.22;
+      og.beginPath(); og.moveTo(x + r, y); og.arcTo(x + sz, y, x + sz, y + sz, r); og.arcTo(x + sz, y + sz, x, y + sz, r); og.arcTo(x, y + sz, x, y, r); og.arcTo(x, y, x + sz, y, r); og.closePath(); og.clip();
+      const k = Math.max(sz / img.width, sz / img.height); og.drawImage(img, x + (sz - img.width * k) / 2, y + (sz - img.height * k) / 2, img.width * k, img.height * k);
+    } else { og.font = `${N * 0.70}px "Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji",sans-serif`; og.textAlign = 'center'; og.textBaseline = 'middle'; og.fillText(m.emoji || '🙂', N / 2, N / 2 - 4); }
+    const w = document.createElement('canvas'); w.width = w.height = N; const wg = w.getContext('2d'); wg.drawImage(o, 0, 0); wg.globalCompositeOperation = 'source-in'; wg.fillStyle = '#ffffff'; wg.fillRect(0, 0, N, N);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; g.drawImage(w, Math.cos(a) * 9, Math.sin(a) * 9); }
+    g.drawImage(o, 0, 0);
+    const tex = new THREE.CanvasTexture(cv); tex.anisotropy = 4; if (CM) tex.encoding = THREE.sRGBEncoding; return tex;
+  }
+  function mateEnsure(m) {
+    const sig = (m.src || '') + '|' + (m.emoji || '');
+    if (mateSp && sig === mateSig) return;
+    mateSig = sig; mateW = null;
+    if (mateSp) { root.remove(mateSp); drop(mateSp); mateSp = null; }
+    const make = img => {
+      if (sig !== mateSig) return;   // 等圖片時已經換了
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: mateDraw(m, img), transparent: true, toneMapped: false, depthWrite: false }));
+      sp.scale.set(MATE_SIZE, MATE_SIZE, 1); sp.renderOrder = 9; sp.userData.mate = true; sp.visible = false; root.add(sp); mateSp = sp;
+    };
+    if (m.src) { const im = new Image(); if (/^https?:/.test(m.src)) im.crossOrigin = 'anonymous'; im.onload = () => make(im); im.onerror = () => make(null); im.src = m.src; } else make(null);
+  }
+  function mateTick(dt, now) {
+    const m = ctx && ctx.mate;
+    if (!m || !homeLayer) { if (mateSp) mateSp.visible = false; return; }
+    mateEnsure(m);
+    const hg = homeLayer.children.find(c => c.userData.home && !c.isSprite);
+    if (!mateSp || !hg || !hg.visible) { if (mateSp) mateSp.visible = false; return; }
+    hg.getWorldPosition(_mp2); hg.getWorldQuaternion(_mq); _me.setFromQuaternion(_mq, 'YXZ');
+    const yaw = _me.y, cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const K = window.WALK_TS || 1, h = walkHour(), night = h >= 19 || h < 5;
+    const still = CALM || ctx.walkOff || window.WALK_OFF || night || (window.FpsGuard && FpsGuard.level() >= 2);
+    let tx = MATE_DOOR.x, tz = MATE_DOOR.z, mv = false;
+    if (!still) { const p = matePos(now * K); tx = p.x; tz = p.z; mv = p.moving; }
+    const w = mateW || (mateW = { x: tx, z: tz });   // 第一幀直接放到位置（局部座標）
+    const step = 0.8 * dt * K, ar = Math.atan2(w.z, w.x), rr = Math.hypot(w.x, w.z), tr = Math.hypot(tx, tz);   // 追目標也沿著弧線（極座標），中途不會切過家
+    let da = Math.atan2(tz, tx) - ar; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI;
+    const dr = tr - rr, d = Math.hypot(dr, rr * da);
+    if (d <= step) { w.x = tx; w.z = tz; } else { const f = step / d, a2 = ar + da * f, r2 = rr + dr * f; w.x = Math.cos(a2) * r2; w.z = Math.sin(a2) * r2; mv = true; }
+    mateMoving = mv;
+    const wx = _mp2.x + w.x * cy + w.z * sy, wz = _mp2.z - w.x * sy + w.z * cy;
+    mateSp.position.set(wx, _mp2.y + 0.05 + MATE_SIZE * 0.41 + (mv ? Math.abs(Math.sin(now * 7)) * 0.06 : 0), wz);
+    mateSp.visible = true;
+  }
+  function mateHit(e) {   // 點在夥伴身上（比身體小一點的圓，至少 22px 半徑）
+    if (!mateSp || !mateSp.visible || !ctx || !ctx.mate) return false;
+    const rect = renderer.domElement.getBoundingClientRect();
+    mateSp.getWorldPosition(_mp3); const c = _mp3.clone().project(camera); if (c.z > 1) return false;
+    const px = rect.left + (c.x + 1) / 2 * rect.width, py = rect.top + (1 - c.y) / 2 * rect.height;
+    const right = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0).multiplyScalar(MATE_SIZE * 0.5 * MATE_HIT).add(_mp3).project(camera);
+    const rad = Math.max(22, Math.abs((right.x - c.x) / 2 * rect.width));
+    return Math.hypot(e.clientX - px, e.clientY - py) <= rad;
+  }
+  function mateState() {   // 測試用：世界座標、螢幕座標、離家多遠
+    if (!mateSp) return null;
+    const rect = renderer.domElement.getBoundingClientRect(), c = mateSp.getWorldPosition(new THREE.Vector3()).project(camera), hg = homeLayer && homeLayer.children.find(o => o.userData.home && !o.isSprite), hp = hg ? hg.getWorldPosition(new THREE.Vector3()) : null;
+    return { x: mateSp.position.x, y: mateSp.position.y, z: mateSp.position.z, visible: mateSp.visible, moving: mateMoving, sx: rect.left + (c.x + 1) / 2 * rect.width, sy: rect.top + (1 - c.y) / 2 * rect.height, dist: hp ? Math.hypot(mateSp.position.x - hp.x, mateSp.position.z - hp.z) : null, home: hp && { x: hp.x, z: hp.z }, inScene: (o => { while (o) { if (o === scene) return true; o = o.parent; } return false; })(mateSp) };
+  }
   // ---------- CARRY_v1 跨科連結搬運：a 科島民頭像（0.8 倍）頭頂箱子，在 a 街和 b 街之間來回 ----------
   let carryList = [], carryBoxes = null;
   function carryRoute(it) {
@@ -2774,6 +2860,7 @@ function isletTreeAt(it, k, placeAt) {   // 小島 it（slot、style、key）第
     spinners.forEach(sp => { sp.m.rotation[sp.axis] += sp.v * dt; });
     walkTick(dt, now);   // WALK_v1
     carryTick(dt, now);   // CARRY_v1
+    mateTick(dt, now);   // HOME_MATE3D_v1
     if (ferryBoat) { ferryBoat.position.y = 1.1 + Math.sin(now * 1.3) * 0.05; ferryBoat.rotation.z = Math.sin(now * 0.9) * 0.02; }   // AIRSHIP_v1：飛船輕輕上下晃
     if (ferryShadow) { ferryShadow.visible = !!(water && water.visible); if (ferryShadow.visible) { ferryShadow.position.y = waterY + 0.13; ferryShadow.material.color.copy(water.material.color).multiplyScalar(0.82); } }
     popping = popping.filter(p => {
@@ -2862,5 +2949,5 @@ function isletTreeAt(it, k, placeAt) {   // 小島 it（slot、style、key）第
   // 12/10 搬建物的介面（PLACE_PICK_v1）：placeAnchor(key, arg) 回傳那個地方的錨點 group；只改它的 position／rotation.y，改完呼叫 placesMoved()
   function placeAnchor(key, arg) { const t = tags.find(x => x.key === key && (arg == null || x.arg === arg)); return t ? t.anchor : null; }
   function placesMoved() { scene.updateMatrixWorld(true); tagDirty = true; placeDeclutter.mark(); }
-  window.Island3D = { __plates: () => ({ off: plateOff, anchors: Object.keys(anchors), plates: Object.keys(plates), color: Object.keys(plates).reduce((o, k) => { o[k] = plates[k].material.color.getHexString(); return o; }, {}), layers: root.children.filter(c => c === plateLayer).length }), __cam(x, y, z, tx, ty, tz) { controls.enableDamping = false; camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); camera.updateMatrixWorld(); renderer.render(scene, camera); }, __isle: (s, x, z) => isleXZ(ISLET_A[s], x, z), HQ, walkPos: (s, t) => walkPos(s, t), walkState, carryState, mount, tagsAt, flying: () => !!flyAnim, placeAnchor, placesMoved, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
+  window.Island3D = { __mate: () => mateState(), __plates: () => ({ off: plateOff, anchors: Object.keys(anchors), plates: Object.keys(plates), color: Object.keys(plates).reduce((o, k) => { o[k] = plates[k].material.color.getHexString(); return o; }, {}), layers: root.children.filter(c => c === plateLayer).length }), __cam(x, y, z, tx, ty, tz) { controls.enableDamping = false; camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); camera.updateMatrixWorld(); renderer.render(scene, camera); }, __isle: (s, x, z) => isleXZ(ISLET_A[s], x, z), HQ, walkPos: (s, t) => walkPos(s, t), walkState, carryState, mount, tagsAt, flying: () => !!flyAnim, placeAnchor, placesMoved, mainIsleAt, pointAt, setWeek, setEnvironment, setSeason, pointsUntil: w => pointsUntil(w), select, plantMesh: (k, ti, st) => plantMesh(k, ti, st), get selected() { return selected; } };
 })();
